@@ -8,22 +8,23 @@ const services = [
 
 export default function Services() {
   return (
-    <section id="services" className="site-container relative overflow-hidden py-16 md:py-28" aria-label="Our services">
-      <div className="grid items-center gap-10 md:grid-cols-[1fr_1.1fr]">
-        <h2 className="text-5xl font-bold leading-none md:hidden">Our Services</h2>
-        <ul className="order-2 space-y-8 text-xs leading-6 text-bone/85 md:order-1 md:max-w-xs md:space-y-12">
-          {services.map(s => (
-            <li key={s.lead}>
-              <b className="font-semibold text-[#00f23a]">{s.lead}</b>{" "}
-              {s.text}
-            </li>
-          ))}
-        </ul>
-        <div className="relative order-1 mx-auto w-full max-w-[520px] md:order-2 md:max-w-none">
-          <h2 className="pointer-events-none absolute -top-2 right-0 z-0 hidden text-6xl font-bold leading-none md:block lg:text-7xl">Our Services</h2>
-          <div className="relative mx-auto mt-0 aspect-square w-[88%] md:mt-16 md:w-[80%]">
-            <div className="absolute inset-0 rounded-full bg-[#00f23a] shadow-[0_0_120px_rgba(0,242,58,.35)]" />
-            <Image src="/services-cutout.png" alt="Encrypted menswear model" width={946} height={1335} sizes="(max-width: 768px) 70vw, 32vw" className="absolute bottom-[-6%] left-1/2 z-10 h-[118%] w-auto max-w-none -translate-x-1/2" priority={false} />
+    <section id="services" className="site-container relative overflow-hidden py-16 md:py-24" aria-label="Our services">
+      <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
+        <div>
+          <h2 className="section-title">Our Services</h2>
+          <ul className="mt-8 space-y-7 text-sm leading-7 text-bone/85 md:mt-10 md:space-y-9 md:text-base md:leading-8">
+            {services.map(s => (
+              <li key={s.lead} className="border-l-2 border-[#00f23a]/60 pl-4">
+                <b className="font-semibold text-[#00f23a]">{s.lead}</b>{" "}
+                {s.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="relative mx-auto w-full max-w-[520px]">
+          <div className="relative mx-auto aspect-square w-[82%] md:mt-10">
+            <div className="absolute inset-0 rounded-full bg-[#00f23a] shadow-[0_0_120px_rgba(0,242,58,.3)]" />
+            <Image src="/services-cutout.png" alt="Encrypted menswear model" width={946} height={1335} sizes="(max-width: 768px) 70vw, 32vw" className="absolute bottom-[-4%] left-1/2 z-10 h-[112%] w-auto max-w-none -translate-x-1/2" priority={false} />
           </div>
         </div>
       </div>

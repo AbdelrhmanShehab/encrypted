@@ -1,41 +1,40 @@
-import Image from "next/image";
-import TypeWriter from "./TypeWriter";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import type { Product } from "@/data/product";
+import TypeWriter from "./TypeWriter";
+import ColorSlides from "./ColorSlides";
 
-function PhotoTile({ product, imageIndex = 0, label, className = "" }: { product?: Product; imageIndex?: number; label: ReactNode; className?: string }) {
-  const src = product?.images?.[imageIndex] ?? product?.images?.[0];
-  return <Link href={product ? `/product/${product.id}` : "/products"} className={`hero-tile group ${className}`}>
-    {src && <Image src={src} alt={product?.title ?? ""} fill sizes="(max-width: 768px) 50vw, 24vw" className="object-cover transition duration-700 group-hover:scale-105"/>}
-    <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-ink/10 transition group-hover:from-ink/55"/>
-    <span className="hero-photo-title">{label}</span>
-  </Link>;
-}
-
-/** Desktop mosaic: four tiles built from the real products (cycled, using different photos when there are few). */
+/** Desktop hero: terminal/brand panel on the left, the three products (cycling through their colours) on the right. */
 export default function Hero({ products = [] }: { products?: Product[] }) {
-  const list = products.filter(Boolean);
-  const tile = (i: number) => {
-    const n = list.length;
-    if (!n) return { product: undefined as Product | undefined, imageIndex: 0 };
-    const product = list[i % n];
-    const imageIndex = Math.floor(i / n) % Math.max(product.images?.length ?? 1, 1);
-    return { product, imageIndex };
-  };
-  const [a, b, c, d] = [tile(0), tile(1), tile(2), tile(3)];
-  const name = (p?: Product, fallback = "Shop") => p?.title ?? fallback;
-  return <section className="hidden bg-ink py-5 md:block md:py-8">
-    <div className="site-container hero-mosaic">
-      <PhotoTile {...a} label={name(a.product)} className="hero-popular"/>
-      <PhotoTile {...b} label={name(b.product)} className="hero-fresh"/>
-      <div className="hero-tile hero-code">
-        <Image src="/encrypted-mask-hero.png" alt="Anonymous mask, a symbol of digital resistance" fill sizes="(max-width: 768px) 40vw, 25vw" className="hero-mask"/>
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-ink/30 to-ink"/>
-        <p className="hero-code-copy"><TypeWriter lines={["Encrypted Style", "Decrypted for You"]} /></p>
+  const list = products.filter(Boolean).slice(0, 3);
+  return (
+    <section className="hidden bg-ink py-6 md:block lg:py-8">
+      <div className="site-container grid items-stretch gap-3 lg:gap-4" style={{ gridTemplateColumns: `minmax(0,1.25fr) repeat(${Math.max(list.length, 1)}, minmax(0,1fr))` }}>
+        <div className="relative overflow-hidden rounded-2xl border border-[#00f23a]/25 bg-[#050805]">
+          <Image src="/encrypted-mask-hero.png" alt="" fill priority sizes="30vw" className="object-cover object-[20%_20%] opacity-40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
+          <div className="relative flex h-full flex-col justify-between p-6 lg:p-8">
+            <p className="font-[family-name:var(--font-terminal)] text-lg tracking-[.18em] text-[#00f23a]/80">&gt; SYSTEM_STATUS: ONLINE</p>
+            <div>
+              <p className="font-[family-name:var(--font-terminal)] text-[clamp(26px,2.6vw,42px)] leading-[1.35] tracking-[.05em] text-[#00f23a] [text-shadow:0_0_10px_#00f23a99,0_0_26px_#00f23a44]">
+                <TypeWriter lines={["Encrypted Style", "Decrypted for You"]} />
+              </p>
+              <Link href="/products" className="btn-green mt-6 inline-flex !px-5 !py-3 !text-sm">Shop the collection <ArrowUpRight size={16} /></Link>
+            </div>
+          </div>
+        </div>
+        {list.map((p, i) => (
+          <Link key={p.id} href={`/product/${p.id}`} className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-bone/10 bg-[#0c110d]">
+            <ColorSlides product={p} offset={i} sizes="(max-width: 1280px) 22vw, 300px" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />
+            <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 text-sm font-bold uppercase leading-tight text-bone lg:text-base">
+              {p.title}
+              <ArrowUpRight size={18} className="shrink-0 text-[#00f23a] opacity-0 transition group-hover:opacity-100" />
+            </span>
+          </Link>
+        ))}
       </div>
-      <PhotoTile {...c} label={name(c.product)} className="hero-men"/>
-      <PhotoTile {...d} label={name(d.product)} className="hero-collection"/>
-    </div>
-  </section>;
+    </section>
+  );
 }

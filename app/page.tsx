@@ -12,6 +12,7 @@ import CatalogRetry from "@/components/home/CatalogRetry";
 import BrandSignal from "@/components/home/BrandSignal";
 import Services from "@/components/home/Services";
 import Newsletter from "@/components/home/Newsletter";
+import MobileMask from "@/components/home/MobileMask";
 
 export const metadata: Metadata = {
   title: { absolute: "Encrypted | Menswear, decoded." },
@@ -44,7 +45,7 @@ export default function Home() {
         name: "Encrypted",
         logo: {
           "@type": "ImageObject",
-          url: "/encrypted-symbol.png",
+          url: "/encrypted-icon.png",
         },
       },
     ],
@@ -73,6 +74,7 @@ export default function Home() {
         </ErrorBoundary>
         <Newsletter />
       </main>
+      <MobileMask />
       <Footer />
     </div>
   );
