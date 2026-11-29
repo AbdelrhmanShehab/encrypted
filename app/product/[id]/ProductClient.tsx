@@ -1,7 +1,7 @@
 "use client";
 
 import { Product } from "@/data/product";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Heart, ChevronRight, ChevronLeft, ShoppingCart, Check, Facebook, Link2, Plus, Minus } from "lucide-react";
 import Link from "next/link";
@@ -55,6 +55,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const [selectedSize, setSelectedSize] = useState("");
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
+  const touchX = useRef<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -131,7 +132,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                 ))}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white">
+                <div className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-white" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) < 40) return; setActiveImg((p) => dx < 0 ? Math.min(p + 1, images.length - 1) : Math.max(p - 1, 0)); }}>
                   <Image src={images[activeImg] ?? images[0]} alt={product.title} fill priority sizes="(max-width:1024px) 100vw, 55vw" className="object-cover" />
                   {activeImg > 0 && <button onClick={() => setActiveImg((p) => p - 1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronLeft size={20} /></button>}
                   {activeImg < images.length - 1 && <button onClick={() => setActiveImg((p) => p + 1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronRight size={20} /></button>}
