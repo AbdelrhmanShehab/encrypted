@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { fetchProductById, fetchRelatedProducts } from "@/lib/firestore-server";
+import { getProductById, getRelatedProducts, getAllProducts } from "@/lib/catalog";
 import ProductClient from "./ProductClient";
 import { Product } from "@/data/product";
 import { notFound } from "next/navigation";
@@ -16,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const product = await fetchProductById(id);
+  const product = getProductById(id);
 
   if (!product) {
     return {
@@ -60,6 +60,10 @@ export async function generateMetadata({
 /* ──────────────────────────────────────────
    Page — passes product and related products to client component.
 ────────────────────────────────────────── */
+export function generateStaticParams() {
+  return getAllProducts().map(p => ({ id: p.id }));
+}
+
 export default async function ProductPage({
   params,
 }: {
@@ -68,13 +72,13 @@ export default async function ProductPage({
   const { id } = await params;
 
   // Fetch both product and related products in parallel
-  const product = await fetchProductById(id);
-  
+  const product = getProductById(id);
+
   if (!product) {
     notFound();
   }
 
-  const relatedProducts = await fetchRelatedProducts(product.category as string, id, 4);
+  const relatedProducts = getRelatedProducts(id, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",

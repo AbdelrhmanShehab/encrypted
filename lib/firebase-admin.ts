@@ -10,7 +10,7 @@ function adminApp() {
   catch { throw Object.assign(new Error('Firebase Admin credentials are invalid'), { code: 'STORE_FIREBASE_CONFIGURATION' }); }
 }
 export const adminDb = () => getFirestore(adminApp());
-export const adminStorage = () => getStorage(adminApp()).bucket(process.env.FIREBASE_STORAGE_BUCKET || 'hedoomyy.firebasestorage.app');
+export const adminStorage = () => getStorage(adminApp()).bucket(process.env.FIREBASE_STORAGE_BUCKET || `${process.env.FIREBASE_PROJECT_ID}.firebasestorage.app`);
 export const adminAuth = () => getAuth(adminApp());
 export async function requestIdentity(request: Request) {
   const header = request.headers.get('Authorization');

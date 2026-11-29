@@ -50,7 +50,7 @@ export default function PromoCode() {
     <div id="promo-feedback" aria-live="polite" aria-atomic="true" className="mt-2 text-sm">
       {checking ? <p role="status" className="text-bone/60">{ar ? 'جاري التحقق من الكود...' : 'Checking promo code...'}</p>
         : error ? <p role="alert" className="text-red-400">{error}</p>
-        : activeCode && result?.key === key && discount !== undefined ? <p role="status" className="text-[#00f23a]">{ar ? `تم تطبيق الكود ${activeCode}. وفرت ${discount.toLocaleString()} جنيه.` : `Promo code ${activeCode} applied. You save EGP ${discount.toLocaleString()}.`}</p>
+        : activeCode && result?.key === key && discount !== undefined ? <p role="status" className="text-[#00f23a]">{ar ? `تم تطبيق الكود ${activeCode}. وفرت ${discount.toLocaleString("en-US")} جنيه.` : `Promo code ${activeCode} applied. You save EGP ${discount.toLocaleString("en-US")}.`}</p>
         : null}
       {!checking && !error && quoteError && <p role="alert" className="text-red-400">{quoteError}</p>}
     </div>

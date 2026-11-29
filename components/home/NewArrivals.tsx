@@ -25,7 +25,7 @@ export default function NewArrivals({ products }: { products: Product[] }) {
     return (
       <div key={product.id} className={`group relative overflow-hidden bg-[#0c110d] ${isBig ? "col-span-2 aspect-[4/5] md:col-span-1 md:row-span-2 md:aspect-auto" : "aspect-square md:aspect-auto"}`}>
         <Link href={`/product/${product.id}`} className="absolute inset-0" aria-label={title}>
-          <Image src={product.images?.[0] ?? "/1.png"} alt={title} fill sizes={isBig ? "(max-width: 768px) 100vw, 36vw" : "(max-width: 768px) 50vw, 22vw"} className={`object-cover transition duration-700 group-hover:scale-105 ${sold ? "opacity-60 grayscale" : ""}`} />
+          <Image src={product.images?.[0] ?? "/placeholder-product.jpg"} alt={title} fill sizes={isBig ? "(max-width: 768px) 100vw, 36vw" : "(max-width: 768px) 50vw, 22vw"} className={`object-cover transition duration-700 group-hover:scale-105 ${sold ? "opacity-60 grayscale" : ""}`} />
         </Link>
         {/* Mobile caption (no hover on touch) */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent p-3 pt-8 md:hidden">

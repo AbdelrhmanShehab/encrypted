@@ -60,7 +60,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
 
   const selectedVariant = variants.find((v) => v.color === selectedColor && v.size === selectedSize);
   const isOutOfStock = !selectedVariant || (selectedVariant.stock ?? 0) <= 0 || product.status !== "active";
-  const images = product.images?.length ? product.images : ["/1.png"];
+  const images = product.images?.length ? product.images : ["/placeholder-product.jpg"];
   const onSale = !!product.originalPrice && product.originalPrice > product.price;
 
   const handleAdd = () => {
@@ -70,7 +70,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
       variantId: selectedVariant.id || `${selectedVariant.color}-${selectedVariant.size}`,
       title: product.title,
       price: product.price,
-      image: product.images?.[0] ?? "/1.png",
+      image: product.images?.[0] ?? "/placeholder-product.jpg",
       color: selectedVariant.color,
       size: selectedVariant.size,
       qty,
@@ -163,7 +163,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                     const ok = variants.some((v) => v.color === color && (v.stock ?? 0) > 0);
                     const on = selectedColor === color;
                     return (
-                      <button key={color} title={color} aria-label={color} disabled={!ok} onClick={() => { setSelectedColor(color); setSelectedSize(""); }}
+                      <button key={color} title={color} aria-label={color} disabled={!ok} onClick={() => { setSelectedColor(color); setSelectedSize(""); const img = product.colorImages?.[color]; const at = img ? images.indexOf(img) : -1; if (at >= 0) setActiveImg(at); }}
                         className={`grid h-10 w-10 place-items-center rounded-full border transition ${on ? "border-[#00f23a] ring-2 ring-[#00f23a]/50" : "border-bone/25 hover:border-bone/60"} ${!ok ? "cursor-not-allowed opacity-30" : ""}`}
                         style={{ background: swatch(color) }}>
                         {on && <Check size={16} className="text-[#00f23a] drop-shadow-[0_0_3px_#000]" />}

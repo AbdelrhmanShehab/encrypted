@@ -6,9 +6,10 @@ export async function GET(request: NextRequest) {
   const source = request.nextUrl.searchParams.get("url");
   let url: URL;
   try { url = new URL(source ?? ""); } catch { return new Response("Invalid image", { status: 400 }); }
-  const allowed = url.protocol === "https:" && !url.username && !url.password && !url.port && (
-    (url.hostname === "firebasestorage.googleapis.com" && /^\/v0\/b\/hedoomyy\.(firebasestorage\.app|appspot\.com)\/o\//.test(url.pathname)) ||
-    (url.hostname === "storage.googleapis.com" && /^\/hedoomyy\.(firebasestorage\.app|appspot\.com)\//.test(url.pathname))
+  const bucket = (process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ?? "").replace(/^gs:\/\//, "");
+  const allowed = !!bucket && url.protocol === "https:" && !url.username && !url.password && !url.port && (
+    (url.hostname === "firebasestorage.googleapis.com" && url.pathname.startsWith(`/v0/b/${bucket}/o/`)) ||
+    (url.hostname === "storage.googleapis.com" && url.pathname.startsWith(`/${bucket}/`))
   );
   if (!allowed) return new Response("Unsupported image source", { status: 400 });
   try {

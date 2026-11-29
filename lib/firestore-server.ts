@@ -1,9 +1,10 @@
+import { getAllProducts, getProductById, getRelatedProducts, getProductsByIds } from "./catalog";
 /**
  * Server-side Firestore helpers using the Firestore REST API.
  * These can be used in async Server Components without the Firebase client SDK.
  */
 
-const PROJECT_ID = "hedoomyy";
+const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || "";
 const BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
 // ---------- Generic helpers ----------
@@ -123,25 +124,10 @@ async function listCollection(collection: string, fresh = false) {
 
 // ---------- Domain queries ----------
 
-export async function fetchCategories(fresh = false) {
-    return listCollection("categories", fresh);
-}
+export async function fetchCategories(_fresh = false) { return [] as { id: string; name: string; slug: string; image?: string }[]; }
 
-/** All active products — used by /api/products route */
-export async function fetchActiveProducts(fresh = false) {
-    return runQuery({
-        structuredQuery: {
-            from: [{ collectionId: "products" }],
-            where: {
-                fieldFilter: {
-                    field: { fieldPath: "status" },
-                    op: "EQUAL",
-                    value: { stringValue: "active" },
-                },
-            },
-        },
-    }, fresh);
-}
+/** Products are static (lib/catalog.ts) until a database is added. */
+export async function fetchActiveProducts(_fresh = false) { return getAllProducts(); }
 
 /** Reviews for a single product — used by /api/reviews route */
 export async function fetchReviewsByProduct(productId: string) {
@@ -159,98 +145,13 @@ export async function fetchReviewsByProduct(productId: string) {
     });
 }
 
-export async function fetchNewArrivals(limitCount = 5) {
-    const results = await runQuery({
-        structuredQuery: {
-            from: [{ collectionId: "products" }],
-            where: {
-                fieldFilter: {
-                    field: { fieldPath: "status" },
-                    op: "EQUAL",
-                    value: { stringValue: "active" },
-                },
-            },
-        },
-    });
-    // Sort newest-first in JS
-    return results
-        .sort((a, b) => ((b.createdAt as number) ?? 0) - ((a.createdAt as number) ?? 0))
-        .slice(0, limitCount);
-}
+export async function fetchNewArrivals(limitCount = 5) { return getAllProducts().slice(0, limitCount); }
 
-export async function fetchBestSellers(limitCount = 8) {
-    return runQuery({
-        structuredQuery: {
-            from: [{ collectionId: "products" }],
-            where: {
-                compositeFilter: {
-                    op: "AND",
-                    filters: [
-                        {
-                            fieldFilter: {
-                                field: { fieldPath: "status" },
-                                op: "EQUAL",
-                                value: { stringValue: "active" },
-                            },
-                        },
-                        {
-                            fieldFilter: {
-                                field: { fieldPath: "isBestSeller" },
-                                op: "EQUAL",
-                                value: { booleanValue: true },
-                            },
-                        },
-                    ],
-                },
-            },
-            limit: limitCount,
-        },
-    });
-}
+export async function fetchBestSellers(limitCount = 8) { return getAllProducts().filter(p => p.isBestSeller).slice(0, limitCount); }
 
-export async function fetchProductById(id: string) {
-    const res = await fetch(`${BASE_URL}/products/${id}`, {
-        next: { revalidate: 60 },
-    });
-    if (!res.ok) return null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const doc: any = await res.json();
-    if (!doc.fields) return null;
-    return docToObject(doc) as Record<string, any>;
-}
+export async function fetchProductById(id: string) { return getProductById(id); }
 
-export async function fetchRelatedProducts(categoryId: string, currentProductId: string, limitCount = 4) {
-    if (!categoryId) return [];
-    
-    // Fetch active products in the same category
-    return runQuery({
-        structuredQuery: {
-            from: [{ collectionId: "products" }],
-            where: {
-                compositeFilter: {
-                    op: "AND",
-                    filters: [
-                        {
-                            fieldFilter: {
-                                field: { fieldPath: "status" },
-                                op: "EQUAL",
-                                value: { stringValue: "active" },
-                            },
-                        },
-                        {
-                            fieldFilter: {
-                                field: { fieldPath: "category" },
-                                op: "EQUAL",
-                                value: { stringValue: categoryId },
-                            },
-                        },
-                    ],
-                },
-            },
-            limit: limitCount + 1, // Get one extra to account for potentially filtering out the current product
-        },
-    }).then(products => products.filter(p => p.id !== currentProductId).slice(0, limitCount));
-}
+export async function fetchRelatedProducts(_categoryId: string, currentProductId: string, limitCount = 4) { return getRelatedProducts(currentProductId, limitCount); }
 
 /** Fetch website settings — used for maintenance mode */
 export async function fetchWebsiteSettings() {
@@ -292,17 +193,7 @@ export async function fetchCities() {
     return listCollection("cities");
 }
 
-/** Fetch products by a list of IDs — used for favorites */
-export async function fetchProductsByIds(ids: string[]) {
-    if (!ids || ids.length === 0) return [];
-
-    // The REST API doesn't have a direct 'in' operator for document IDs in a simple way like the SDK.
-    // We can fetch them in parallel or use a more complex runQuery.
-    // Let's use parallel fetch for simplicity since favorites lists are usually small.
-    const promises = ids.map(id => fetchProductById(id));
-    const results = await Promise.all(promises);
-    return results.filter(p => p !== null);
-}
+export async function fetchProductsByIds(ids: string[]) { return getProductsByIds(ids || []); }
 
 /** Fetch orders for a user — sorted in JS to avoid requiring a composite Firestore index */
 export async function fetchUserOrders(uid: string) {
@@ -501,18 +392,4 @@ export async function runBatchUpdate(collectionPath: string, updates: { id: stri
     }
 }
 
-/** Fetch products by a specific field value (e.g. category or offerId) */
-export async function fetchProductsByField(field: string, value: string | boolean) {
-    return runQuery({
-        structuredQuery: {
-            from: [{ collectionId: "products" }],
-            where: {
-                fieldFilter: {
-                    field: { fieldPath: field },
-                    op: "EQUAL",
-                    value: typeof value === "string" ? { stringValue: value } : { booleanValue: value },
-                },
-            },
-        },
-    });
-}
+export async function fetchProductsByField(field: string, value: string | boolean) { return getAllProducts().filter(p => (p as unknown as Record<string, unknown>)[field] === value); }

@@ -88,7 +88,7 @@ export default function OrderHistory() {
                         {item.image && (
                           <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md bg-white">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={item.image} alt={item.title} className="h-full w-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.src = "/1.png"; }} />
+                            <img src={item.image} alt={item.title} className="h-full w-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.src = "/placeholder-product.jpg"; }} />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">

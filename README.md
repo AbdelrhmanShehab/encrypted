@@ -40,7 +40,7 @@ Hedoomy is a modern, multilingual e-commerce platform built with Next.js and Fir
 1. **Clone the repository** (if not already done):
    ```bash
    git clone <repository-url>
-   cd hedoomyy
+   cd encrypted
    ```
 
 2. **Install dependencies**:

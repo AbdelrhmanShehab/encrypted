@@ -97,10 +97,10 @@ export default function ConfirmationClient() {
                   </span>
                 </div>
                 {payment?.depositAmount && (
-                  <div className="flex justify-between border-t border-bone/10 pt-3 text-xs"><p className="text-bone/55">{t("confirmation_amount_paid")}</p><p className="font-bold text-[#00f23a]">EGP {payment.depositAmount.toLocaleString()}</p></div>
+                  <div className="flex justify-between border-t border-bone/10 pt-3 text-xs"><p className="text-bone/55">{t("confirmation_amount_paid")}</p><p className="font-bold text-[#00f23a]">EGP {payment.depositAmount.toLocaleString("en-US")}</p></div>
                 )}
                 {payment?.depositType === "deposit" && payment?.depositAmount && (
-                  <div className="flex justify-between text-xs"><p className="text-bone/55">{t("confirmation_remaining")}</p><p className="font-bold text-bone">EGP {((totals?.total ?? 0) - (payment?.depositAmount ?? 0)).toLocaleString()}</p></div>
+                  <div className="flex justify-between text-xs"><p className="text-bone/55">{t("confirmation_remaining")}</p><p className="font-bold text-bone">EGP {((totals?.total ?? 0) - (payment?.depositAmount ?? 0)).toLocaleString("en-US")}</p></div>
                 )}
               </div>
             )}

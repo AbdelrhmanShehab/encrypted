@@ -39,12 +39,12 @@ export default function FavoritesClient() {
               <div key={p.id} className="relative">
                 <Link href={`/product/${p.id}`} className="block">
                   <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white">
-                    <Image src={p.images?.[0] ?? "/1.png"} alt={p.title} fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover" />
+                    <Image src={p.images?.[0] ?? "/placeholder-product.jpg"} alt={p.title} fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover" />
                   </div>
                   <p className="mt-3 truncate text-[11px] text-bone">{p.title}</p>
                 </Link>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="bg-[#00f23a] px-2 py-1 font-mono text-xs font-semibold text-black">EGP {p.price.toLocaleString()}</span>
+                  <span className="bg-[#00f23a] px-2 py-1 font-mono text-xs font-semibold text-black">EGP {p.price.toLocaleString("en-US")}</span>
                   <button onClick={() => toggleFavorite(p.id)} aria-label="Remove from favorites"><Heart size={18} className="text-[#00f23a]" /></button>
                 </div>
                 <button onClick={() => toggleFavorite(p.id)} aria-label="Remove" className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-[#9a9a9a]/80 text-white"><X size={12} /></button>

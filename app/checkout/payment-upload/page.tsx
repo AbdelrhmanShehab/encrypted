@@ -189,8 +189,8 @@ export default function PaymentUploadPage() {
     if (amountDue === 0) return <Shell>
         <div className={card}>
             <h1 className="page-title">Confirm your order</h1>
-            <p className="text-sm text-bone/70">No payment is due now. Order total: <span className="text-[#00f23a]">EGP {total.toLocaleString()}</span>.</p>
-            {discount > 0 && <p className="text-sm text-bone/70">Promo {order.couponCode}: - EGP {discount.toLocaleString()}</p>}
+            <p className="text-sm text-bone/70">No payment is due now. Order total: <span className="text-[#00f23a]">EGP {total.toLocaleString("en-US")}</span>.</p>
+            {discount > 0 && <p className="text-sm text-bone/70">Promo {order.couponCode}: - EGP {discount.toLocaleString("en-US")}</p>}
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             <div className="flex gap-3">
                 <button onClick={() => router.push('/checkout')} className="btn-outline">Back</button>
@@ -224,12 +224,12 @@ export default function PaymentUploadPage() {
 
                 <div className="rounded-xl bg-ink p-5">
                     <p className="text-xs text-bone/55">{isCOD ? "Deposit to send now" : "Amount to send"}</p>
-                    <p className="mt-1 text-3xl font-semibold text-bone">EGP {amountDue.toLocaleString()}</p>
+                    <p className="mt-1 text-3xl font-semibold text-bone">EGP {amountDue.toLocaleString("en-US")}</p>
                     <div className="mt-4 space-y-1.5 border-t border-bone/10 pt-4 text-sm text-bone/60">
-                        <div className="flex justify-between"><span>Order subtotal</span><span>EGP {subtotal.toLocaleString()}</span></div>
+                        <div className="flex justify-between"><span>Order subtotal</span><span>EGP {subtotal.toLocaleString("en-US")}</span></div>
                         <div className="flex justify-between"><span>Shipping</span><span>EGP {shipping}</span></div>
-                        {discount > 0 && <div className="flex justify-between"><span>Promo {order.couponCode}</span><span>- EGP {discount.toLocaleString()}</span></div>}
-                        {isCOD && <div className="flex justify-between pt-1 text-bone"><span>Pay on delivery</span><span>EGP {remainingOnDelivery.toLocaleString()}</span></div>}
+                        {discount > 0 && <div className="flex justify-between"><span>Promo {order.couponCode}</span><span>- EGP {discount.toLocaleString("en-US")}</span></div>}
+                        {isCOD && <div className="flex justify-between pt-1 text-bone"><span>Pay on delivery</span><span>EGP {remainingOnDelivery.toLocaleString("en-US")}</span></div>}
                     </div>
                 </div>
 
@@ -270,7 +270,7 @@ export default function PaymentUploadPage() {
                                 {preview ? (
                                     <>
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img src={preview} alt="Payment receipt preview" className="mx-auto max-h-52 w-full rounded-lg object-contain" loading="lazy" onError={(e) => { e.currentTarget.srcset = ""; e.currentTarget.src = "/1.png"; }} />
+                                        <img src={preview} alt="Payment receipt preview" className="mx-auto max-h-52 w-full rounded-lg object-contain" loading="lazy" onError={(e) => { e.currentTarget.srcset = ""; e.currentTarget.src = "/placeholder-product.jpg"; }} />
                                         <p className="flex items-center gap-1.5 text-xs text-[#00f23a]"><Check size={14} /> Screenshot added. Tap to change it.</p>
                                     </>
                                 ) : (

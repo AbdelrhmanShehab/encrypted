@@ -3,12 +3,12 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCQa6Nx0YPRM6v4A9-mXlIFP0-Gw_MSPCg",
-  authDomain: "hedoomyy.firebaseapp.com",
-  projectId: "hedoomyy",
-  storageBucket: "gs://hedoomyy.firebasestorage.app",
-  messagingSenderId: "298566845163",
-  appId: "1:298566845163:web:5c284e9ce1f53bc33474ae",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "not-configured",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);

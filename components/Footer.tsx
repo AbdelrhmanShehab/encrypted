@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Facebook, Instagram } from "lucide-react";
-import useCategories from "../usecategories";
 import Logo from "./Logo";
 
 const socials = {
@@ -16,7 +15,6 @@ function TikTok({ size = 20 }: { size?: number }) {
 }
 
 export default function Footer() {
-  const { categories = [] } = useCategories();
   const heading = "mb-4 text-xs font-semibold text-bone";
   const link = "text-[11px] text-bone/65 transition hover:text-[#00f23a]";
   const social = "text-bone transition hover:text-[#00f23a]";
@@ -30,7 +28,7 @@ export default function Footer() {
           </div>
           <div><h3 className={heading}>Shop Now</h3><ul className="space-y-3">
             <li><Link className={link} href="/products?sort=new">New Arrivals</Link></li>
-            {categories.slice(0, 3).map(c => <li key={c.id}><Link className={`${link} capitalize`} href={`/products?category=${c.slug}`}>{c.name}</Link></li>)}
+            <li><Link className={link} href="/products">All Products</Link></li>
           </ul></div>
           <div><h3 className={heading}>Know us</h3><ul className="space-y-3">
             <li><Link className={link} href="/about">About Us</Link></li>

@@ -69,7 +69,7 @@ export default function QuickAddModal({
         `${selectedVariant.color}-${selectedVariant.size}`,
       title: product.title,
       price: product.price,
-      image: product.images?.[0] ?? "/1.png",
+      image: product.images?.[0] ?? "/placeholder-product.jpg",
       color: selectedVariant.color,
       size: selectedVariant.size,
       qty: qty,

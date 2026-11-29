@@ -9,7 +9,6 @@ import Footer from "../../components/Footer";
 import { Search, ChevronLeft, ChevronRight, Minus, Plus, SlidersHorizontal, X } from "lucide-react";
 import { swatch } from "@/lib/colors";
 import { useLanguage } from "@/context/LanguageContext";
-import { isMenswearCategory, isMenswearProduct } from "@/lib/menswear";
 
 /* ---------------- TYPES ---------------- */
 
@@ -41,9 +40,8 @@ async function fetchProductsOnce() {
       return res.json();
     })
     .then(data => {
-      const allCategories: Category[] = Array.isArray(data.categories) ? data.categories : [];
-      _cachedProducts = (Array.isArray(data.products) ? data.products : []).filter((p: Product) => isMenswearProduct(p, allCategories));
-      _cachedCategories = allCategories.filter(isMenswearCategory);
+            _cachedProducts = (Array.isArray(data.products) ? data.products : []).filter((p: Product) => p && p.id);
+      _cachedCategories = [];
       return { products: _cachedProducts!, categories: _cachedCategories! };
     })
     .catch(err => {
@@ -64,7 +62,7 @@ const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
 
 const Paginator = memo(function Paginator({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (p: number) => void }) {
   if (totalPages <= 1) return null;
-  const arrow = "grid h-8 w-8 place-items-center rounded-[3px] bg-gradient-to-b from-[#0aa82c] to-[#00f23a] text-black disabled:opacity-30";
+  const arrow = "grid h-8 w-8 place-items-center rounded-[3px] bg-gradient-to-b from-[#0aa82c] to-[#00f23a] text-ink disabled:opacity-30";
   return (
     <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
       <button onClick={() => onPage(page - 1)} disabled={page === 1} className={arrow} aria-label="Previous page"><ChevronLeft size={18} /></button>
@@ -94,10 +92,10 @@ function Section({ title, open, onToggle, children }: { title: string; open: boo
 
 function Check({ checked, label, onChange }: { checked: boolean; label: React.ReactNode; onChange: () => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-[11px] text-white/60 hover:text-bone">
+    <label className="flex cursor-pointer items-center gap-2 text-[11px] text-bone/60 hover:text-bone">
       <input type="checkbox" checked={checked} onChange={onChange} className="sr-only" />
-      <span className={`grid h-3.5 w-3.5 place-items-center rounded-[3px] border ${checked ? "border-[#00f23a] bg-[#00f23a]" : "border-white/40"}`}>
-        {checked && <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-black"><path d="M2 6l3 3 5-6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>}
+      <span className={`grid h-3.5 w-3.5 place-items-center rounded-[3px] border ${checked ? "border-[#00f23a] bg-[#00f23a]" : "border-bone/40"}`}>
+        {checked && <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-ink"><path d="M2 6l3 3 5-6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>}
       </span>
       {label}
     </label>
@@ -225,31 +223,26 @@ function ProductsContent() {
   const sidebar = (
     <aside className="text-bone">
       <div className="relative mb-6">
-        <input type="text" placeholder={t("search_placeholder") || "Search products..."} value={searchQuery} onChange={e => { setSearchQuery(e.target.value); resetPage(); }} className="field !border-white/20 pl-9" />
+        <input type="text" placeholder={t("search_placeholder") || "Search products..."} value={searchQuery} onChange={e => { setSearchQuery(e.target.value); resetPage(); }} className="field !border-bone/20 pl-9" />
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00f23a]" />
       </div>
       <Section title="Sort By" open={open.sort} onToggle={() => setOpen(o => ({ ...o, sort: !o.sort }))}>
         {sortOptions.map(o => (
-          <button key={o.value} onClick={() => { setSort(sort === o.value ? "" : o.value); resetPage(); }} className={`block text-left text-[11px] transition hover:text-bone ${sort === o.value ? "border-b border-[#00f23a] text-bone" : "text-white/55"}`}>{o.label}</button>
+          <button key={o.value} onClick={() => { setSort(sort === o.value ? "" : o.value); resetPage(); }} className={`block text-left text-[11px] transition hover:text-bone ${sort === o.value ? "border-b border-[#00f23a] text-bone" : "text-bone/55"}`}>{o.label}</button>
         ))}
       </Section>
-      <p className="pb-2 text-[11px] text-white/60">Filter by:</p>
-      <Section title="Category" open={open.category} onToggle={() => setOpen(o => ({ ...o, category: !o.category }))}>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-          {categories.map(c => <Check key={c.id} checked={draftCategory === c.slug} onChange={() => setDraftCategory(draftCategory === c.slug ? null : c.slug)} label={<span className="capitalize">{c.name}</span>} />)}
-        </div>
-      </Section>
+      <p className="pb-2 text-[11px] text-bone/60">Filter by:</p>
       {allSizes.length > 0 && (
         <Section title="Size" open={open.size} onToggle={() => setOpen(o => ({ ...o, size: !o.size }))}>
           <div className="flex flex-wrap gap-2">
-            {allSizes.map(s => <button key={s} onClick={() => toggle(draftSizes, setDraftSizes, s)} aria-pressed={draftSizes.includes(s)} className={`grid h-8 min-w-9 place-items-center rounded-[4px] border px-2 text-[11px] ${draftSizes.includes(s) ? "border-[#00f23a] bg-[#00f23a] font-bold text-black" : "border-white/20 bg-[#161616] text-white/70"}`}>{s}</button>)}
+            {allSizes.map(s => <button key={s} onClick={() => toggle(draftSizes, setDraftSizes, s)} aria-pressed={draftSizes.includes(s)} className={`grid h-8 min-w-9 place-items-center rounded-[4px] border px-2 text-[11px] ${draftSizes.includes(s) ? "border-[#00f23a] bg-[#00f23a] font-bold text-ink" : "border-bone/20 bg-[#161616] text-bone/70"}`}>{s}</button>)}
           </div>
         </Section>
       )}
       {allColors.length > 0 && (
         <Section title="Color" open={open.color} onToggle={() => setOpen(o => ({ ...o, color: !o.color }))}>
           <div className="flex flex-wrap gap-2">
-            {allColors.map(c => <button key={c} title={c} aria-label={c} aria-pressed={draftColors.includes(c)} onClick={() => toggle(draftColors, setDraftColors, c)} className={`h-6 w-6 rounded-full border-2 ${draftColors.includes(c) ? "border-[#00f23a]" : "border-white/30"}`} style={{ background: swatch(c) }} />)}
+            {allColors.map(c => <button key={c} title={c} aria-label={c} aria-pressed={draftColors.includes(c)} onClick={() => toggle(draftColors, setDraftColors, c)} className={`h-6 w-6 rounded-full border-2 ${draftColors.includes(c) ? "border-[#00f23a]" : "border-bone/30"}`} style={{ background: swatch(c) }} />)}
           </div>
         </Section>
       )}
@@ -264,7 +257,7 @@ function ProductsContent() {
     return (
       <section className="site-container py-10">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-white/5" />)}
+          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-bone/5" />)}
         </div>
       </section>
     );
@@ -273,7 +266,7 @@ function ProductsContent() {
   return (
     <section className="site-container py-8 md:py-10">
       {/* VIEW AS (desktop) */}
-      <div className="mb-8 hidden items-center justify-center gap-3 text-[10px] uppercase text-white/70 md:flex">
+      <div className="mb-8 hidden items-center justify-center gap-3 text-[10px] uppercase text-bone/70 md:flex">
         View as:
         <button onClick={() => setDense(false)} aria-pressed={!dense} aria-label="3 columns" className={`flex gap-[3px] border p-1.5 ${!dense ? "border-[#00f23a]" : "border-[#00f23a]/40"}`}>{[0, 1, 2].map(i => <span key={i} className={`h-5 w-1.5 ${!dense ? "bg-[#00f23a]" : "bg-[#00f23a]/40"}`} />)}</button>
         <button onClick={() => setDense(true)} aria-pressed={dense} aria-label="4 columns" className={`flex gap-[3px] border p-1.5 ${dense ? "border-[#00f23a]" : "border-[#00f23a]/40"}`}>{[0, 1, 2, 3].map(i => <span key={i} className={`h-5 w-1 ${dense ? "bg-[#00f23a]" : "bg-[#00f23a]/40"}`} />)}</button>
@@ -290,7 +283,7 @@ function ProductsContent() {
 
         <div>
           {visibleProducts.length === 0 ? (
-            <p className="py-16 text-center text-white/50">{t("search_no_results") || "No products found."}</p>
+            <p className="py-16 text-center text-bone/50">{t("search_no_results") || "No products found."}</p>
           ) : (
             <>
               <ProductGrid products={visibleProducts} dense={dense} />
@@ -310,7 +303,7 @@ export default function ProductsClient() {
     <div className="page-shell">
       <Header />
       <div className="flex-1">
-        <Suspense fallback={<section className="site-container py-10"><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-white/5" />)}</div></section>}>
+        <Suspense fallback={<section className="site-container py-10"><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-bone/5" />)}</div></section>}>
           <ProductsContent />
         </Suspense>
       </div>

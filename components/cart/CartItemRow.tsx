@@ -23,8 +23,8 @@ export default function CartItemRow({ item, compact = false }: { item: CartItem;
             <span className="w-4 text-center">{item.qty}</span>
             <button className={btn} onClick={() => updateQty(item.productId, item.variantId, -1)} disabled={item.qty <= 1} aria-label="Decrease quantity">−</button>
           </div>
-          <p className="text-[11px] text-bone">Price: <span className="text-[#00f23a]">EGP {item.price.toLocaleString()}</span></p>
-          <p className="text-[11px] text-bone">Total: <span className="text-[#00f23a]">EGP {(item.price * item.qty).toLocaleString()}</span></p>
+          <p className="text-[11px] text-bone">Price: <span className="text-[#00f23a]">EGP {item.price.toLocaleString("en-US")}</span></p>
+          <p className="text-[11px] text-bone">Total: <span className="text-[#00f23a]">EGP {(item.price * item.qty).toLocaleString("en-US")}</span></p>
         </div>
       </div>
       <button onClick={() => removeItem(item.productId, item.variantId)} aria-label="Remove item" className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-[#7a7a7a] text-bone transition hover:bg-red-500"><X size={12} /></button>

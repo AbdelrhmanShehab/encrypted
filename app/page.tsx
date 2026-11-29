@@ -1,25 +1,17 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Categories from "@/components/home/Categories";
 import Hero from "@/components/home/Hero";
 import MobileLanding from "@/components/home/MobileLanding";
-import NewArrivals from "@/components/home/NewArrivals";
-import BestSeller from "@/components/home/BestSeller";
-import {
-  fetchCategories,
-  fetchNewArrivals,
-  fetchBestSellers,
-} from "@/lib/firestore-server";
+import Collection from "@/components/home/Collection";
+import { getAllProducts } from "@/lib/catalog";
 import { Product } from "@/data/product";
 import type { Metadata } from "next";
 import Script from "next/script";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CatalogRetry from "@/components/home/CatalogRetry";
-import { loadHomeData } from "@/lib/home-data";
 import BrandSignal from "@/components/home/BrandSignal";
 import Services from "@/components/home/Services";
 import Newsletter from "@/components/home/Newsletter";
-import { isMenswearCategory, isMenswearProduct } from "@/lib/menswear";
 
 export const metadata: Metadata = {
   title: { absolute: "Encrypted | Menswear, decoded." },
@@ -32,16 +24,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Home() {
-  // Keep the storefront available if one or more catalog requests fail.
-  const { categories, newArrivals, bestSellers, unavailable } = await loadHomeData({
-    categories: fetchCategories,
-    newArrivals: () => fetchNewArrivals(20),
-    bestSellers: () => fetchBestSellers(8),
-  });
-  const menswearCategories = categories.filter(isMenswearCategory);
-  const menswearNewArrivals = newArrivals.filter(product => isMenswearProduct(product as Product, categories));
-  const menswearBestSellers = bestSellers.filter(product => isMenswearProduct(product as Product, categories));
+export default function Home() {
+  // Product-first storefront: the catalogue is static (lib/catalog.ts) until a database is added.
+  const products: Product[] = getAllProducts();
+  const unavailable = false;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -72,24 +58,18 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <MobileLanding products={menswearNewArrivals.slice(0, 4) as Product[]} />
+      <MobileLanding products={products.slice(0, 4)} />
       <ErrorBoundary fallback={null}>
-        <Hero products={menswearNewArrivals.slice(0, 4) as Product[]} />
+        <Hero products={products.slice(0, 4)} />
       </ErrorBoundary>
       <BrandSignal />
       <main className="mainContainer">
         {unavailable && <CatalogRetry />}
         <ErrorBoundary fallback={null}>
-          <BestSeller products={menswearBestSellers as Product[]} />
-        </ErrorBoundary>
-        <ErrorBoundary fallback={null}>
-          <NewArrivals products={menswearNewArrivals as Product[]} />
+          <Collection products={products} />
         </ErrorBoundary>
         <ErrorBoundary fallback={null}>
           <Services />
-        </ErrorBoundary>
-        <ErrorBoundary fallback={null}>
-          <Categories categories={menswearCategories} />
         </ErrorBoundary>
         <Newsletter />
       </main>

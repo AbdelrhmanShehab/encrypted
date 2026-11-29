@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 type Value = { stringValue?: string; integerValue?: string; doubleValue?: number; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
 type Document = { fields?: Record<string, Value>; updateTime?: string };
-const project = "hedoomyy";
+const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || "";
 const base = "https://firestore.googleapis.com/v1/projects/" + project + "/databases/(default)/documents";
 const resource = "projects/" + project + "/databases/(default)/documents/";
 const number = (value?: Value) => Number(value?.integerValue ?? value?.doubleValue ?? 0);
