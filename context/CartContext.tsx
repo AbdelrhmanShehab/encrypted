@@ -11,7 +11,8 @@ import { trackEvent } from "@/lib/trackEvent";
 
 type CartContextType = {
   items: CartItem[];
-  addItem: (item: CartItem) => void;
+  /** Opens the cart drawer unless `open: false` (used when the item flies into the bag instead). */
+  addItem: (item: CartItem, options?: { open?: boolean }) => void;
   removeItem: (productId: string, variantId: string) => void;
   updateQty: (productId: string, variantId: string, delta: number) => void;
   clearCart: () => void;
@@ -56,7 +57,7 @@ export function CartProvider({
   }, [items]);
 
   /* ADD ITEM (SYNC + FAST) */
-  const addItem = (item: CartItem) => {
+  const addItem = (item: CartItem, options?: { open?: boolean }) => {
     trackEvent(item.productId, "cart");
     setItems(prev => {
       const existing = prev.find(
@@ -90,7 +91,7 @@ export function CartProvider({
       return [...prev, { ...item, qty: newItemQty }];
     });
 
-    setIsOpen(true);
+    if (options?.open !== false) setIsOpen(true);
   };
 
   const removeItem = (

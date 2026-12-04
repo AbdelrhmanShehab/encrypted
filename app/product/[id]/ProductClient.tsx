@@ -17,6 +17,8 @@ import ReviewSection from "@/components/product/ReviewSection";
 import { trackEvent } from "@/lib/trackEvent";
 import { useLanguage } from "@/context/LanguageContext";
 import { swatch } from "@/lib/colors";
+import { colorAt, colorImage } from "@/lib/productImages";
+import { flyToCart } from "@/lib/flyToCart";
 
 type Props = { product: Product; relatedProducts: Product[] };
 
@@ -36,7 +38,7 @@ function WhatsAppIcon({ size = 18 }: { size?: number }) {
 }
 
 export default function ProductClient({ product, relatedProducts }: Props) {
-  const { addItem, openCart } = useCart();
+  const { addItem } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { toggleFavorite, isFavorite } = useFavorites();
   const { t } = useLanguage();
@@ -56,6 +58,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
   const touchX = useRef<number | null>(null);
+  const photoRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -64,6 +67,24 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const images = product.images?.length ? product.images : ["/placeholder-product.jpg"];
   const onSale = !!product.originalPrice && product.originalPrice > product.price;
 
+  /** Shows a gallery photo and keeps the selected colour in step with it. */
+  const showImage = (i: number) => {
+    const at = Math.max(0, Math.min(i, images.length - 1));
+    setActiveImg(at);
+    const color = colorAt(product, at);
+    if (color && color !== selectedColor) { setSelectedColor(color); setSelectedSize(""); }
+  };
+
+  // Arriving from a storefront card with a colour already picked (?color=Gray).
+  useEffect(() => {
+    const color = new URLSearchParams(window.location.search).get("color");
+    if (!color || !colors.includes(color)) return;
+    setSelectedColor(color);
+    setSelectedSize("");
+    setActiveImg(Math.max(0, images.indexOf(colorImage(product, color))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product.id]);
+
   const handleAdd = () => {
     if (!selectedVariant) return;
     addItem({
@@ -71,14 +92,14 @@ export default function ProductClient({ product, relatedProducts }: Props) {
       variantId: selectedVariant.id || `${selectedVariant.color}-${selectedVariant.size}`,
       title: product.title,
       price: product.price,
-      image: product.images?.[0] ?? "/placeholder-product.jpg",
+      image: colorImage(product, selectedVariant.color),
       color: selectedVariant.color,
       size: selectedVariant.size,
       qty,
       stock: selectedVariant.stock,
-    });
+    }, { open: false });
     trackEvent(product.id, "cart", user ? { email: user.email || undefined, name: user.displayName || undefined } : undefined);
-    openCart();
+    flyToCart(photoRef.current, colorImage(product, selectedVariant.color));
   };
 
   const share = (kind: "facebook" | "whatsapp" | "copy") => {
@@ -126,21 +147,21 @@ export default function ProductClient({ product, relatedProducts }: Props) {
             <div className="flex gap-3 md:gap-4">
               <div className="hidden w-[84px] shrink-0 flex-col gap-2.5 md:flex">
                 {images.map((img, i) => (
-                  <button key={i} onClick={() => setActiveImg(i)} aria-label={`Image ${i + 1}`} className={`relative aspect-[6/5] overflow-hidden rounded-md bg-white transition ${activeImg === i ? "ring-2 ring-[#00f23a]" : "opacity-80 hover:opacity-100"}`}>
+                  <button key={i} onClick={() => showImage(i)} aria-label={`Image ${i + 1}`} className={`relative aspect-[6/5] overflow-hidden rounded-md bg-white transition ${activeImg === i ? "ring-2 ring-[#00f23a]" : "opacity-80 hover:opacity-100"}`}>
                     <Image src={img} alt="" fill sizes="84px" className="object-cover" />
                   </button>
                 ))}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-white" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) < 40) return; setActiveImg((p) => dx < 0 ? Math.min(p + 1, images.length - 1) : Math.max(p - 1, 0)); }}>
+                <div ref={photoRef} className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-white" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) < 40) return; showImage(activeImg + (dx < 0 ? 1 : -1)); }}>
                   <Image src={images[activeImg] ?? images[0]} alt={product.title} fill priority sizes="(max-width:1024px) 100vw, 55vw" className="object-cover" />
-                  {activeImg > 0 && <button onClick={() => setActiveImg((p) => p - 1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronLeft size={20} /></button>}
-                  {activeImg < images.length - 1 && <button onClick={() => setActiveImg((p) => p + 1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronRight size={20} /></button>}
+                  {activeImg > 0 && <button onClick={() => showImage(activeImg - 1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronLeft size={20} /></button>}
+                  {activeImg < images.length - 1 && <button onClick={() => showImage(activeImg + 1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronRight size={20} /></button>}
                   {onSale && <span className="absolute left-3 top-3 rounded-full bg-[#00f23a] px-3 py-1 text-xs font-bold uppercase text-ink">Sale</span>}
                 </div>
                 <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto md:hidden">
                   {images.map((img, i) => (
-                    <button key={i} onClick={() => setActiveImg(i)} aria-label={`Image ${i + 1}`} className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-md bg-white ${activeImg === i ? "ring-2 ring-[#00f23a]" : "opacity-80"}`}>
+                    <button key={i} onClick={() => showImage(i)} aria-label={`Image ${i + 1}`} className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-md bg-white ${activeImg === i ? "ring-2 ring-[#00f23a]" : "opacity-80"}`}>
                       <Image src={img} alt="" fill sizes="64px" className="object-cover" />
                     </button>
                   ))}

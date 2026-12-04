@@ -6,6 +6,7 @@ import Image from "next/image";
 import { X, ShoppingBag } from "lucide-react";
 import HeartRating from "./HeartRating";
 import { useCart } from "@/context/CartContext";
+import { colorImage } from "@/lib/productImages";
 import { useAuth } from "@/context/AuthContext";
 import { trackEvent } from "@/lib/trackEvent";
 import { useLanguage } from "@/context/LanguageContext";
@@ -69,7 +70,7 @@ export default function QuickAddModal({
         `${selectedVariant.color}-${selectedVariant.size}`,
       title: product.title,
       price: product.price,
-      image: product.images?.[0] ?? "/placeholder-product.jpg",
+      image: colorImage(product, selectedVariant.color),
       color: selectedVariant.color,
       size: selectedVariant.size,
       qty: qty,
