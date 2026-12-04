@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getProductById, getRelatedProducts, getAllProducts } from "@/lib/catalog";
 import ProductClient from "./ProductClient";
 import { Product } from "@/data/product";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 /* ──────────────────────────────────────────
    generateMetadata — runs at build / request time on the server.
@@ -77,6 +77,8 @@ export default async function ProductPage({
   if (!product) {
     notFound();
   }
+  // The encrypted hoodie needs a message, so it is bought from the customizer.
+  if (product.customizable) redirect("/encrypt");
 
   const relatedProducts = getRelatedProducts(id, 4);
 

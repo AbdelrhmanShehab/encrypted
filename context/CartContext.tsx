@@ -13,8 +13,8 @@ type CartContextType = {
   items: CartItem[];
   /** Opens the cart drawer unless `open: false` (used when the item flies into the bag instead). */
   addItem: (item: CartItem, options?: { open?: boolean }) => void;
-  removeItem: (productId: string, variantId: string) => void;
-  updateQty: (productId: string, variantId: string, delta: number) => void;
+  removeItem: (productId: string, variantId: string, message?: string) => void;
+  updateQty: (productId: string, variantId: string, delta: number, message?: string) => void;
   clearCart: () => void;
   subtotal: number;
   isOpen: boolean;
@@ -27,6 +27,9 @@ const CartContext = createContext<CartContextType | null>(
 );
 
 const STORAGE_KEY = "encrypted_cart";
+/** Same product + variant + message = same line (custom hoodies with different messages stay apart). */
+const sameLine = (i: CartItem, productId: string, variantId: string, message?: string) =>
+  i.productId === productId && i.variantId === variantId && (i.customization?.message || "") === (message || "");
 
 export function CartProvider({
   children,
@@ -60,18 +63,11 @@ export function CartProvider({
   const addItem = (item: CartItem, options?: { open?: boolean }) => {
     trackEvent(item.productId, "cart");
     setItems(prev => {
-      const existing = prev.find(
-        i =>
-          i.productId === item.productId &&
-          i.variantId === item.variantId
-      );
+      const existing = prev.find(i => sameLine(i, item.productId, item.variantId, item.customization?.message));
 
       if (existing) {
         return prev.map(i => {
-          if (
-            i.productId === item.productId &&
-            i.variantId === item.variantId
-          ) {
+          if (sameLine(i, item.productId, item.variantId, item.customization?.message)) {
             const newQty = i.qty + item.qty;
             const cappedQty =
               item.stock !== undefined
@@ -94,29 +90,14 @@ export function CartProvider({
     if (options?.open !== false) setIsOpen(true);
   };
 
-  const removeItem = (
-    productId: string,
-    variantId: string
-  ) => {
-    setItems(prev =>
-      prev.filter(
-        i =>
-          !(
-            i.productId === productId &&
-            i.variantId === variantId
-          )
-      )
-    );
+  const removeItem = (productId: string, variantId: string, message?: string) => {
+    setItems(prev => prev.filter(i => !sameLine(i, productId, variantId, message)));
   };
 
-  const updateQty = (
-    productId: string,
-    variantId: string,
-    delta: number
-  ) => {
+  const updateQty = (productId: string, variantId: string, delta: number, message?: string) => {
     setItems(prev =>
       prev.map(i => {
-        if (i.productId === productId && i.variantId === variantId) {
+        if (sameLine(i, productId, variantId, message)) {
           const newQty = Math.max(1, i.qty + delta);
           const cappedQty =
             i.stock !== undefined ? Math.min(newQty, i.stock) : newQty;

@@ -130,6 +130,7 @@ export default function PaymentUploadPage() {
                 image: item.image,
                 color: item.color,
                 size: item.size,
+                ...(item.customization ? { customization: { message: item.customization.message } } : {}),
             }));
 
             const response = await authenticatedFetch("/api/orders", {

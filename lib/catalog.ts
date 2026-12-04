@@ -10,6 +10,20 @@ const variants = (id: string, colors: string[]) =>
 
 export const PRODUCTS: Product[] = [
   {
+    id: "encrypted-hoodie",
+    title: "Encrypted Hoodie",
+    description: "Black heavyweight hoodie, made to order. Your message is encrypted into 24 binary digits on one sleeve, with the key on the other. Only encrypted can decode it.",
+    category: "hoodies",
+    brandName: "Encrypted",
+    price: 950,
+    status: "active",
+    isBestSeller: false,
+    customizable: true,
+    images: ["/sleeves/sleeve-code-green.jpg", "/sleeves/sleeve-code-pink.jpg"],
+    colorImages: { "Neon green": "/sleeves/sleeve-code-green.jpg", "Neon pink": "/sleeves/sleeve-code-pink.jpg" },
+    variants: variants("encrypted-hoodie", ["Neon green", "Neon pink"]),
+  },
+  {
     id: "zero-trust-hoodie",
     title: "Zero Trust Hoodie",
     description: "Heavyweight oversized pullover hoodie with the Encrypted wordmark on the chest and the Zero Trust graphic across the back. Washed finish, relaxed fit.",
@@ -54,7 +68,9 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export const getAllProducts = (): Product[] => PRODUCTS.filter(p => p.status === "active");
+// The made-to-order hoodie is sold from /encrypt, so it stays out of the regular grids and quick-add.
+export const getAllProducts = (): Product[] => PRODUCTS.filter(p => p.status === "active" && !p.customizable);
+export const ENCRYPTED_HOODIE_ID = "encrypted-hoodie";
 export const getProductById = (id: string): Product | null => PRODUCTS.find(p => p.id === id) ?? null;
 export const getRelatedProducts = (id: string, limit = 4): Product[] => getAllProducts().filter(p => p.id !== id).slice(0, limit);
 export const getProductsByIds = (ids: string[]): Product[] => ids.map(getProductById).filter((p): p is Product => !!p);

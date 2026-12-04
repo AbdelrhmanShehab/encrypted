@@ -1,15 +1,16 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
-const LINES = ["INITIALIZING ENCRYPTED...", "ESTABLISHING CONNECTION...", "ACCESSING COLLECTION..."];
+const LINES = ["INITIALIZING STREETWEAR...", "ENCODING YOUR IDENTITY...", "CUSTOMIZATION UNLOCKED"];
 type Stage = "cursor" | "typing" | "scan" | "title";
 
 // Plays on every fresh load / refresh; only skipped when you navigate back to the home page without reloading.
 let bootPlayed = false;
-const HOLD = 3000; // ms the finished boot design stays on screen
-const GLITCH = 750; // ms of the glitch-out before the page appears
+const HOLD = 2200; // ms the finished boot design stays on screen
+const GLITCH = 500; // ms of the glitch-out before the page appears
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isDesktop = () => window.matchMedia("(min-width: 768px)").matches;
 
@@ -110,17 +111,17 @@ export default function BootHero({ children }: { children?: ReactNode }) {
       ci += 1;
       const text = LINES[l].slice(0, ci);
       setTyped((prev) => { const n = [...prev]; n[l] = text; return n; });
-      if (ci < LINES[l].length) { at(28 + Math.random() * 22, tick); return; }
+      if (ci < LINES[l].length) { at(16 + Math.random() * 10, tick); return; }
       if (l + 1 < LINES.length) {
         li += 1; ci = 0;
         setTyped((prev) => [...prev, ""]);
         if (li === 1) setRain(true);
-        at(260, tick);
+        at(320, tick); // short pause so each line can be read before the next one types
       } else {
-        at(350, () => { setStage("scan"); at(1000, () => setStage("title")); });
+        at(450, () => { setStage("scan"); at(600, () => setStage("title")); });
       }
     };
-    at(1500, () => { setStage("typing"); tick(); });
+    at(500, () => { setStage("typing"); tick(); });
     return () => { timers.forEach(clearTimeout); document.documentElement.style.overflow = ""; };
   }, []);
 
@@ -154,11 +155,18 @@ export default function BootHero({ children }: { children?: ReactNode }) {
     }, GLITCH);
   };
 
+  // buttons fade in, then the tagline types after a short beat
+  useEffect(() => {
+    if (step !== 2) return;
+    const t = setTimeout(() => setStep((s) => Math.max(s, 3)), 400);
+    return () => clearTimeout(t);
+  }, [step]);
+
   const last = typed.length - 1;
-  const title = "ENCRYPTED";
+  const headline = ["Your words.", "Encoded in binary"];
   return (
     <>
-      <section className={`relative flex flex-col overflow-hidden bg-ink md:hidden ${glitching ? "boot-out" : ""}`} style={{ minHeight: collapsed ? 0 : "calc(100svh - 57px)" }}>
+      <section dir="ltr" lang="en" className={`relative flex flex-col overflow-hidden bg-ink md:hidden ${glitching ? "boot-out" : ""}`} style={{ minHeight: collapsed ? 0 : "calc(100svh - 57px)" }}>
         {!collapsed && <HexRain active={rain} />}
         {!collapsed && <div className="absolute inset-0" style={{ background: "radial-gradient(60% 26% at 50% 52%, rgba(0,0,0,.8), transparent 75%)" }} />}
         {stage === "scan" && <div className="boot-scan" />}
@@ -174,24 +182,26 @@ export default function BootHero({ children }: { children?: ReactNode }) {
 
         {stage === "title" && (
           <div className="relative z-10 flex flex-1 flex-col justify-center px-5 font-[family-name:var(--font-terminal)]" style={{ paddingTop: collapsed ? 28 : 0, paddingBottom: collapsed ? 24 : 48 }}>
-            <p className="text-[17px] tracking-[.18em] text-[#00f23a]" style={{ textShadow: "0 0 8px #00f23a88" }}>
-              <Typed text="SYSTEM STATUS: ONLINE" active instant={skip || fast} speed={32} onDone={() => setStep((s) => Math.max(s, 1))} />
+            <p className="font-[family-name:var(--font-display)] text-[clamp(26px,8vw,40px)] font-extrabold leading-tight tracking-tight text-bone">
+              <Typed text={headline[0]} active instant={skip || fast} speed={30} onDone={() => setStep((s) => Math.max(s, 1))} />
             </p>
-            <h1 className={`boot-glitch mt-3 text-[clamp(44px,14.6vw,84px)] ${step >= 2 ? "is-in" : ""}`} data-text={title}>
-              <Typed text={title} active={step >= 1} instant={skip || fast} speed={85} onDone={() => setStep((s) => Math.max(s, 2))} />
+            <h1 className={`boot-glitch mt-1 text-[clamp(32px,10vw,58px)] ${step >= 2 ? "is-in" : ""}`} data-text={headline[1]}>
+              <Typed text={headline[1]} active={step >= 1} instant={skip || fast} speed={34} onDone={() => setStep((s) => Math.max(s, 2))} />
             </h1>
-            <p className="mt-4 font-[family-name:var(--font-display)] text-[clamp(20px,6vw,28px)] font-extrabold uppercase tracking-tight text-bone">
-              <Typed text="Style decrypted." active={step >= 2} instant={skip || fast} speed={45} onDone={() => setStep((s) => Math.max(s, 3))} />
-            </p>
+            <div className={`mt-7 flex flex-col gap-3 ${step >= 2 ? "boot-in" : "invisible"}`}>
+              <Link href="/encrypt" className="flex h-12 items-center justify-center rounded-md bg-[#00f23a] text-[20px] tracking-[.16em] text-ink shadow-[0_0_18px_rgba(0,242,58,.45)] transition active:scale-[.98]">
+                ENCRYPT YOUR HOODIE
+              </Link>
+              <Link href="/products" className="flex h-12 items-center justify-center rounded-md border border-[#00f23a] bg-ink/60 text-[20px] tracking-[.16em] text-[#00f23a] transition active:scale-[.98]">
+                EXPLORE COLLECTION
+              </Link>
+            </div>
             <div className="mt-6 flex items-center gap-3">
               <span className={`h-px flex-1 bg-[#00f23a] ${step >= 3 ? "boot-grow" : "opacity-0"}`} style={{ boxShadow: "0 0 8px #00f23a" }} />
               <span className="text-[15px] tracking-[.14em] text-[#00f23a]">
-                <Typed text="ACCESS GRANTED" active={step >= 3} instant={skip || fast} speed={40} onDone={() => setStep((s) => Math.max(s, 4))} />
+                <Typed text="SAME HOODIE: DIFFERENT STORY" active={step >= 3} instant={skip || fast} speed={26} onDone={() => setStep((s) => Math.max(s, 5))} />
               </span>
             </div>
-            <p className="mt-3 text-[15px] uppercase tracking-[.14em] text-bone/55">
-              <Typed text="Your next identity starts here." active={step >= 4} instant={skip || fast} speed={28} onDone={() => setStep((s) => Math.max(s, 5))} />
-            </p>
           </div>
         )}
         {stage === "title" && !collapsed && !leaving && (

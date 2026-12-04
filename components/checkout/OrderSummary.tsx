@@ -32,6 +32,7 @@ export default function OrderSummary({ children }: { children?: ReactNode }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium uppercase text-bone">{item.title}</p>
                 <p className="mt-2 text-xs text-[#00f23a]">{item.size} / {item.color}</p>
+                {item.customization?.message && <p dir="auto" className="mt-1 truncate font-[family-name:var(--font-terminal)] text-[13px] tracking-[.06em]" style={{ color: /pink/i.test(item.color) ? "#ff3ec8" : "#00f23a" }}>&gt; {item.customization.message}</p>}
               </div>
               <p className="shrink-0 text-xs font-medium text-[#00f23a]">EGP {(item.price * item.qty).toLocaleString("en-US")}</p>
             </li>

@@ -135,6 +135,12 @@ export default function ConfirmationClient() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium uppercase">{item.title}</p>
                   {item.variant && <p className="mt-2 text-xs text-[#00f23a]">{item.variant}</p>}
+                  {item.customization?.bits && (() => { const c = /pink/i.test(item.customization.thread || "") ? "#ff3ec8" : "#00f23a"; return (
+                    <div className="mt-2 rounded border px-2.5 py-2 font-[family-name:var(--font-terminal)] text-[14px] leading-snug tracking-[.06em]" style={{ borderColor: `${c}55`, color: c }}>
+                      <p dir="auto" className="text-bone">&gt; {item.customization.message}</p>
+                      <p className="mt-1">{item.customization.bits.slice(0, 3).join(" ")}<br />{item.customization.bits.slice(3).join(" ")}</p>
+                      <p>KEY {item.customization.key}</p>
+                    </div>); })()}
                 </div>
                 <p className="shrink-0 text-xs font-medium text-[#00f23a]">EGP {item.price * item.qty}</p>
               </li>

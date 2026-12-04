@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { Facebook, Instagram } from "lucide-react";
 import Logo from "./Logo";
+import { useCopy } from "@/context/LanguageContext";
+
+const COPY = {
+  en: { tagline: "Where Cairo streetwear meets cyber style.", shop: "Shop Now", newIn: "New Arrivals", all: "All Products", know: "Know us", about: "About Us", contact: "Contact Us", help: "Help", policy: "Encrypted policy", track: "Track your order", faqs: "FAQs", encrypt: "Encrypt your hoodie", decode: "Decode a hoodie" },
+  ar: { tagline: "ستريت وير القاهرة… بروح سايبر.", shop: "تسوّق", newIn: "نزل جديد", all: "كل المنتجات", know: "اعرفنا", about: "إحنا مين", contact: "كلّمنا", help: "مساعدة", policy: "سياسة Encrypted", track: "تابع أوردرك", faqs: "أسئلة بتتسأل كتير", encrypt: "شفّر هوديك", decode: "فك شفرة هودي" },
+};
 
 const socials = {
   facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL,
@@ -15,6 +21,7 @@ function TikTok({ size = 20 }: { size?: number }) {
 }
 
 export default function Footer() {
+  const c = useCopy(COPY);
   const heading = "mb-4 text-xs font-semibold text-bone";
   const link = "text-[11px] text-bone/65 transition hover:text-[#00f23a]";
   const social = "text-bone transition hover:text-[#00f23a]";
@@ -24,20 +31,22 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="col-span-2 space-y-4 md:col-span-1">
             <Logo size="md" href={null} />
-            <p className="text-xs text-bone/80">Where Cairo streetwear meets cyber style.</p>
+            <p className="text-xs text-bone/80">{c.tagline}</p>
           </div>
-          <div><h3 className={heading}>Shop Now</h3><ul className="space-y-3">
-            <li><Link className={link} href="/products?sort=new">New Arrivals</Link></li>
-            <li><Link className={link} href="/products">All Products</Link></li>
+          <div><h3 className={heading}>{c.shop}</h3><ul className="space-y-3">
+            <li><Link className={link} href="/products?sort=new">{c.newIn}</Link></li>
+            <li><Link className={link} href="/products">{c.all}</Link></li>
+            <li><Link className={link} href="/encrypt">{c.encrypt}</Link></li>
+            <li><Link className={link} href="/decode">{c.decode}</Link></li>
           </ul></div>
-          <div><h3 className={heading}>Know us</h3><ul className="space-y-3">
-            <li><Link className={link} href="/about">About Us</Link></li>
-            <li><Link className={link} href="/about?tab=contact">Contact Us</Link></li>
+          <div><h3 className={heading}>{c.know}</h3><ul className="space-y-3">
+            <li><Link className={link} href="/about">{c.about}</Link></li>
+            <li><Link className={link} href="/about?tab=contact">{c.contact}</Link></li>
           </ul></div>
-          <div><h3 className={heading}>Help</h3><ul className="space-y-3">
-            <li><Link className={link} href="/about?tab=shipping">Encrypted policy</Link></li>
-            <li><Link className={link} href="/account">Track your order</Link></li>
-            <li><Link className={link} href="/about?tab=faqs">FAQs</Link></li>
+          <div><h3 className={heading}>{c.help}</h3><ul className="space-y-3">
+            <li><Link className={link} href="/about?tab=shipping">{c.policy}</Link></li>
+            <li><Link className={link} href="/account">{c.track}</Link></li>
+            <li><Link className={link} href="/about?tab=faqs">{c.faqs}</Link></li>
           </ul></div>
         </div>
         <div className="mt-12 flex items-center justify-between gap-4 border-t border-bone/25 pt-5 text-[10px] text-bone/80">

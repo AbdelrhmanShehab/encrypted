@@ -13,6 +13,8 @@ import BrandSignal from "@/components/home/BrandSignal";
 import Services from "@/components/home/Services";
 import Newsletter from "@/components/home/Newsletter";
 import MobileMask from "@/components/home/MobileMask";
+import SleeveStory from "@/components/home/SleeveStory";
+import SecretCards from "@/components/home/SecretCards";
 
 export const metadata: Metadata = {
   title: { absolute: "Encrypted | Menswear, decoded." },
@@ -64,6 +66,8 @@ export default function Home() {
         <Hero products={products.slice(0, 4)} />
       </ErrorBoundary>
       <BrandSignal />
+      <SleeveStory />
+      <SecretCards />
       <main className="mainContainer">
         {unavailable && <CatalogRetry />}
         <ErrorBoundary fallback={null}>

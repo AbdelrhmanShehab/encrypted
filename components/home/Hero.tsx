@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Product } from "@/data/product";
 import TypeWriter from "./TypeWriter";
 import ColorSlides from "./ColorSlides";
+import T from "@/components/T";
 
 /** Desktop hero: terminal/brand panel on the left, the three products (cycling through their colours) on the right. */
 export default function Hero({ products = [] }: { products?: Product[] }) {
@@ -14,13 +15,13 @@ export default function Hero({ products = [] }: { products?: Product[] }) {
         <div className="relative overflow-hidden rounded-2xl border border-[#00f23a]/25 bg-[#050805]">
           <Image src="/encrypted-mask-hero.png" alt="" fill priority sizes="30vw" className="object-cover object-[20%_20%] opacity-40" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
-          <div className="relative flex h-full flex-col justify-between p-6 lg:p-8">
+          <div dir="ltr" className="relative flex h-full flex-col justify-between p-6 lg:p-8">
             <p className="font-[family-name:var(--font-terminal)] text-lg tracking-[.18em] text-[#00f23a]/80">&gt; SYSTEM_STATUS: ONLINE</p>
             <div>
               <p className="font-[family-name:var(--font-terminal)] text-[clamp(26px,2.6vw,42px)] leading-[1.35] tracking-[.05em] text-[#00f23a] [text-shadow:0_0_10px_#00f23a99,0_0_26px_#00f23a44]">
                 <TypeWriter lines={["Encrypted Style", "Decrypted for You"]} />
               </p>
-              <Link href="/products" className="btn-green mt-6 inline-flex !px-5 !py-3 !text-sm">Shop the collection <ArrowUpRight size={16} /></Link>
+              <Link href="/products" className="btn-green mt-6 inline-flex !px-5 !py-3 !text-sm"><T en="Shop the collection" ar="شوف الكولكشن" /> <ArrowUpRight size={16} /></Link>
             </div>
           </div>
         </div>

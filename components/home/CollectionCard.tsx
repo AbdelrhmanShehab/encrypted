@@ -9,12 +9,16 @@ import { useCart } from "@/context/CartContext";
 import { swatch } from "@/lib/colors";
 import { backImage, colorImage } from "@/lib/productImages";
 import { flyToCart } from "@/lib/flyToCart";
+import { useLanguage } from "@/context/LanguageContext";
+import { formatPrice } from "@/lib/price";
 
 const SIZES_ATTR = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
 /** One storefront product: pick or swipe a colour, then add it to the cart in a chosen size. */
 export default function CollectionCard({ product, priority }: { product: Product; priority: boolean }) {
   const { addItem } = useCart();
+  const { lang } = useLanguage();
+  const ar = lang === "ar";
   const variants = Array.isArray(product.variants) ? product.variants : [];
   const colors = [...new Set(variants.map(v => v.color).filter(Boolean))];
   const sold = product.status !== "active" || variants.every(v => !v.stock);
@@ -100,7 +104,7 @@ export default function CollectionCard({ product, priority }: { product: Product
         onClickCapture={e => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }}
         onDragStart={e => e.preventDefault()}
       >
-        <Link href={href} className="absolute inset-0 block" draggable={false}>
+        <Link href={href} dir="ltr" className="absolute inset-0 block" draggable={false}>
           <div
             className={`flex h-full ${drag ? "" : "transition-transform duration-500 ease-out"} ${sold ? "opacity-50 grayscale" : ""}`}
             style={{ transform: `translateX(calc(${-index * 100}% + ${drag}px))` }}
@@ -117,8 +121,8 @@ export default function CollectionCard({ product, priority }: { product: Product
           </div>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
         </Link>
-        {sold && <span className="absolute left-3 top-3 rounded-full border border-bone/30 bg-ink/80 px-3 py-1 text-xs text-bone">Sold out</span>}
-        {colors.length > 1 && !sold && <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-[#00f23a]/50 bg-ink/80 px-3 py-1 font-[family-name:var(--font-terminal)] text-base tracking-wider text-[#00f23a]">{colors.length} COLORS</span>}
+        {sold && <span className="absolute start-3 top-3 rounded-full border border-bone/30 bg-ink/80 px-3 py-1 text-xs text-bone">{ar ? "خلصت" : "Sold out"}</span>}
+        {colors.length > 1 && !sold && <span className="pointer-events-none absolute start-3 top-3 rounded-full border border-[#00f23a]/50 bg-ink/80 px-3 py-1 font-[family-name:var(--font-terminal)] text-base tracking-wider text-[#00f23a]">{ar ? `${colors.length} ألوان` : `${colors.length} COLORS`}</span>}
       </div>
 
       <div className="mt-4 flex items-start justify-between gap-3">
@@ -127,7 +131,7 @@ export default function CollectionCard({ product, priority }: { product: Product
             <Link href={href} className="hover:text-[#00f23a]">{product.title}</Link>
           </h3>
           {colors.length > 0 && (
-            <div className="mt-2 flex items-center gap-2" role="group" aria-label="Available colors">
+            <div className="mt-2 flex items-center gap-2" role="group" aria-label={ar ? "الألوان المتاحة" : "Available colors"}>
               {colors.map((c, i) => (
                 <button key={c} type="button" title={c} aria-label={c} aria-pressed={i === index} onClick={() => select(i)} suppressHydrationWarning
                   className={`h-6 w-6 rounded-full border transition ${i === index ? "border-[#00f23a] ring-2 ring-[#00f23a]/60" : "border-bone/40 hover:border-bone"}`}
@@ -136,16 +140,16 @@ export default function CollectionCard({ product, priority }: { product: Product
             </div>
           )}
         </div>
-        <p className="shrink-0 text-right font-mono text-sm font-semibold text-[#00f23a] md:text-base">
-          EGP {price.toLocaleString("en-US")}
-          {old && <span className="block text-[11px] font-normal text-bone/40 line-through">EGP {old.toLocaleString("en-US")}</span>}
+        <p className="shrink-0 text-end font-mono text-sm font-semibold text-[#00f23a] md:text-base">
+          {formatPrice(price, lang)}
+          {old && <span className="block text-[11px] font-normal text-bone/40 line-through">{formatPrice(old, lang)}</span>}
         </p>
       </div>
 
       {!sold && (
         <div className="mt-3 h-11">
           {picking ? (
-            <div className="flex h-full gap-2" role="group" aria-label="Choose a size">
+            <div className="flex h-full gap-2" role="group" aria-label={ar ? "اختار المقاس" : "Choose a size"}>
               {sizes.map(size => {
                 const ok = (variants.find(v => v.color === color && v.size === size)?.stock ?? 0) > 0;
                 return (
@@ -155,11 +159,11 @@ export default function CollectionCard({ product, priority }: { product: Product
                   </button>
                 );
               })}
-              <button type="button" onClick={() => setPicking(false)} aria-label="Cancel" className="w-11 rounded border border-bone/20 text-bone/60 hover:text-bone">✕</button>
+              <button type="button" onClick={() => setPicking(false)} aria-label={ar ? "إلغاء" : "Cancel"} className="w-11 rounded border border-bone/20 text-bone/60 hover:text-bone">✕</button>
             </div>
           ) : (
             <button type="button" onClick={() => setPicking(true)} suppressHydrationWarning className="btn-green h-full w-full">
-              {added ? <><Check size={16} /> Added ({color}, {added})</> : <><ShoppingBag size={16} /> Add to cart</>}
+              {added ? <><Check size={16} /> {ar ? "اتضاف" : "Added"} ({color}, {added})</> : <><ShoppingBag size={16} /> {ar ? "ضيف للشنطة" : "Add to cart"}</>}
             </button>
           )}
         </div>

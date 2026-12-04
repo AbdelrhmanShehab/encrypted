@@ -40,6 +40,8 @@ export interface Product {
   shareCount?: number;
 
   variants: ProductVariant[];
+  /** Made to order with the customer's message (the encrypted hoodie). Bought from /encrypt, not the product page. */
+  customizable?: boolean;
   averageRating?: number;
   reviewCount?: number;
 

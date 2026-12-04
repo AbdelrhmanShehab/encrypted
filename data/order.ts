@@ -5,6 +5,8 @@ export type OrderItem = {
   qty: number;
   image: string;
   variant?: string;
+  /** Encrypted hoodie: the message and the sleeve code + key issued with the order. */
+  customization?: { message: string; thread?: string; code?: string; key?: string; bits?: string[] };
 };
 
 export type Order = {

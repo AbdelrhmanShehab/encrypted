@@ -4,9 +4,10 @@ import { CartProvider } from "../context/CartContext";
 import { CartSidebar } from "../components/CardSiderbar";
 import { AuthProvider } from "../context/AuthContext";
 import { FavoritesProvider } from "../context/FavoritesContext";
-import { Manrope, IBM_Plex_Mono, IBM_Plex_Sans, VT323 } from "next/font/google";
+import { Manrope, IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Arabic, VT323 } from "next/font/google";
 import { LanguageProvider } from "../context/LanguageContext";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import ScrollToTop from "../components/ScrollToTop";
 import { Suspense } from "react";
 import MaintenanceGuard from "../components/MaintenanceGuard";
@@ -32,6 +33,14 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   display: "swap",
   variable: "--font-plex-mono",
+});
+
+// Arabic messages and copy: the Latin fonts have no Arabic glyphs, so Arabic falls through to this.
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+  variable: "--font-arabic",
 });
 
 const plexSans = IBM_Plex_Sans({
@@ -94,16 +103,17 @@ export const viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const lang = (await cookies()).get("lang")?.value === "ar" ? "ar" : "en";
   return (
-  <html lang="en" dir="ltr" className={`${manrope.variable} ${plexMono.variable} ${plexSans.variable} ${terminal.variable}`}>
+  <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning className={`${manrope.variable} ${plexMono.variable} ${plexSans.variable} ${plexArabic.variable} ${terminal.variable}`}>
       <body className="font-body">
         <ErrorBoundary>
-          <LanguageProvider>
+          <LanguageProvider initialLang={lang}>
             <AuthProvider>
               <FavoritesProvider>
                 <CartProvider>

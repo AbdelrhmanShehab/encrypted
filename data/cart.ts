@@ -12,4 +12,7 @@ export interface CartItem {
 
   qty: number;
   stock?: number;
+
+  /** Encrypted hoodie: the message stitched as code. Lines with different messages stay separate. */
+  customization?: { message: string };
 }

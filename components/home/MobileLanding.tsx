@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Product } from "@/data/product";
 import BootHero from "./BootHero";
 import ColorSlides from "./ColorSlides";
+import T from "@/components/T";
 
 /** Mobile-only landing after the boot sequence: the real products as big photo cards. Desktop keeps the mosaic hero. */
 export default function MobileLanding({ products = [] }: { products?: Product[] }) {
@@ -24,7 +25,7 @@ export default function MobileLanding({ products = [] }: { products?: Product[] 
             </div>
           );
         })}
-        {list.length === 0 && <Link href="/products" className="col-span-2 grid aspect-[4/3] place-items-center rounded-lg border border-[#00f23a]/40 text-[#00f23a]">Shop all</Link>}
+        {list.length === 0 && <Link href="/products" className="col-span-2 grid aspect-[4/3] place-items-center rounded-lg border border-[#00f23a]/40 text-[#00f23a]"><T en="Shop all" ar="شوف كل الحاجات" /></Link>}
       </div>
       </section>
       </BootHero>

@@ -1,5 +1,6 @@
 import type { Product } from "@/data/product";
 import CollectionCard from "./CollectionCard";
+import T from "@/components/T";
 
 /** Product-first storefront section: every piece is a big card with its colours — no category browsing. */
 export default function Collection({ products }: { products: Product[] }) {
@@ -9,8 +10,8 @@ export default function Collection({ products }: { products: Product[] }) {
   return (
     <section id="collection" className="site-container py-12 md:py-16">
       <div className="mb-7 md:mb-10">
-        <p className="font-[family-name:var(--font-terminal)] text-lg tracking-[.18em] text-[#00f23a]/80">&gt; THE_COLLECTION</p>
-        <h2 className="section-title mt-1">Wear it. Decoded.</h2>
+        <p className="font-[family-name:var(--font-terminal)] text-lg tracking-[.18em] text-[#00f23a]/80" dir="ltr">&gt; THE_COLLECTION</p>
+        <h2 className="section-title mt-1"><T en="Wear it. Decoded." ar="البسها. متفكّكة." /></h2>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
         {list.map((p, i) => <CollectionCard key={p.id} product={p} priority={i === 0} />)}
