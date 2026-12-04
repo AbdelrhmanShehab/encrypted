@@ -128,7 +128,7 @@ export default function WholeLook() {
     if (pieces.some(piece => items.filter(i => i.productId === piece.productId && i.variantId === piece.variantId).reduce((sum, i) => sum + i.qty, 0) >= piece.stock!)) {
       setMessage(say("Your bag already has all available stock for one of these pieces.", "الكمية المتاحة من إحدى القطع موجودة بالفعل في حقيبتك.")); return;
     }
-    pieces.forEach(addItem);
+    pieces.forEach((item) => addItem(item));
     setMessage(say("Your whole look is in the bag!", "الإطلالة كاملة في حقيبتك."));
   };
   return <section id="whole-look" className={styles.section} aria-labelledby="whole-look-title">
