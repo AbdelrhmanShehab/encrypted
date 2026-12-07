@@ -35,6 +35,26 @@ test('checkout rejects missing/malformed contact and delivery fields, quantities
   const body = input(); body.delivery.firstName = ' '; body.delivery.phone = '01912345678'; body.items[0].variantId = '../bad';
   assert.ok(checkoutErrors(body).firstName); assert.ok(checkoutErrors(body).phone); assert.ok(checkoutErrors(body).items);
 });
+test('guest checkout needs a valid delivery contact and a receipt when payment is due', async () => {
+  const h = database(), body = input();
+  delete body.delivery.secondPhone;
+  delete body.delivery.apartment;
+  assert.deepEqual(checkoutErrors(body), {});
+  const reference = 'guest-checkout-reference';
+  await assert.rejects(createCheckout(h.db, body, reference, null, new Date(), false, false, true), /payment screenshot/);
+  assert.equal(h.commits, 0);
+
+  body.payment.paymentPhotoUrl = 'https://example.test/payment.png';
+  body.userId = 'other';
+  const result = await createCheckout(h.db, body, reference, null, new Date(), false, false, true);
+  assert.equal(result.order.userId, null);
+  assert.equal(result.order.contact.phone, '01012345678');
+  assert.equal(result.order.delivery.address, '10 Main Street');
+  assert.equal(result.order.delivery.secondPhone, '');
+  assert.equal(result.order.delivery.apartment, '');
+  assert.ok(checkoutErrors({ ...body, delivery: { ...body.delivery, secondPhone: 'bad' } }).secondPhone);
+});
+
 test('server ignores forged price, shipping, discounts, status, payment flags and identity', async () => {
   const { db, states } = database(); const body = input();
   Object.assign(body, { status: 'delivered', userId: 'victim', isManual: true, totals: { shipping: 0, discount: 200, total: 0 } });

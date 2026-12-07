@@ -1,4 +1,6 @@
 "use client";
+import { catalogArabic } from "@/lib/catalogCopy";
+import T from "@/components/T";
 
 import { Product } from "@/data/product";
 import { useState, useMemo, useEffect, useRef } from "react";
@@ -18,7 +20,6 @@ import { trackEvent } from "@/lib/trackEvent";
 import { useLanguage } from "@/context/LanguageContext";
 import { swatch } from "@/lib/colors";
 import { colorAt, colorImage } from "@/lib/productImages";
-import { flyToCart } from "@/lib/flyToCart";
 
 type Props = { product: Product; relatedProducts: Product[] };
 
@@ -38,6 +39,8 @@ function WhatsAppIcon({ size = 18 }: { size?: number }) {
 }
 
 export default function ProductClient({ product, relatedProducts }: Props) {
+  const { lang: translationLanguage } = useLanguage();
+  const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
   const { addItem } = useCart();
   const { user, loading: authLoading } = useAuth();
   const { toggleFavorite, isFavorite } = useFavorites();
@@ -58,7 +61,9 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
   const touchX = useRef<number | null>(null);
-  const photoRef = useRef<HTMLDivElement>(null);
+  const [added, setAdded] = useState(0);
+  const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(addedTimer.current), []);
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -91,7 +96,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
       productId: product.id,
       variantId: selectedVariant.id || `${selectedVariant.color}-${selectedVariant.size}`,
       title: product.title,
-      price: product.price,
+      price: selectedVariant.price ?? product.price,
       image: colorImage(product, selectedVariant.color),
       color: selectedVariant.color,
       size: selectedVariant.size,
@@ -99,7 +104,9 @@ export default function ProductClient({ product, relatedProducts }: Props) {
       stock: selectedVariant.stock,
     }, { open: false });
     trackEvent(product.id, "cart", user ? { email: user.email || undefined, name: user.displayName || undefined } : undefined);
-    flyToCart(photoRef.current, colorImage(product, selectedVariant.color));
+    setAdded(count => count + 1);
+    clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(0), 2000);
   };
 
   const share = (kind: "facebook" | "whatsapp" | "copy") => {
@@ -128,17 +135,17 @@ export default function ProductClient({ product, relatedProducts }: Props) {
           {/* Breadcrumb + share */}
           <div className="flex flex-wrap items-center justify-between gap-3 py-5 md:py-7">
             <nav className="flex min-w-0 items-center gap-2 text-sm font-medium">
-              <Link href="/" className="hover:text-[#00f23a]">Home</Link>
+              <Link href="/" className="hover:text-[#00f23a]"><T en="Home" ar="الرئيسية" /></Link>
               <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#00f23a]" />
-              <Link href="/products" className="hover:text-[#00f23a]">All Clothing</Link>
+              <Link href="/products" className="hover:text-[#00f23a]"><T en="All Clothing" ar="كل الملابس" /></Link>
               <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#00f23a]" />
-              <span className="truncate text-bone/90">{product.title}</span>
+              <span className="truncate text-bone/90"><T en={product.title} ar={catalogArabic(product.title)} /></span>
             </nav>
             <div className="flex items-center gap-4 rounded-lg border border-bone/10 bg-[#050705] px-4 py-2.5 shadow-[0_0_24px_rgba(0,242,58,.05)]">
-              <span className="hidden text-sm font-medium text-[#00f23a] sm:inline">Share item with friends</span>
-              <button onClick={() => share("facebook")} aria-label="Share on Facebook" className="text-bone transition hover:text-[#00f23a]"><Facebook size={18} /></button>
-              <button onClick={() => share("whatsapp")} aria-label="Share on WhatsApp" className="text-bone transition hover:text-[#00f23a]"><WhatsAppIcon size={18} /></button>
-              <button onClick={() => share("copy")} aria-label="Copy link" className="text-bone transition hover:text-[#00f23a]">{copied ? <Check size={18} className="text-[#00f23a]" /> : <Link2 size={18} />}</button>
+              <span className="hidden text-sm font-medium text-[#00f23a] sm:inline"><T en="Share item with friends" ar="شارك القطعة مع أصدقائك" /></span>
+              <button onClick={() => share("facebook")} aria-label={translateText("Share on Facebook", "مشاركة على فيسبوك")} className="text-bone transition hover:text-[#00f23a]"><Facebook size={18} /></button>
+              <button onClick={() => share("whatsapp")} aria-label={translateText("Share on WhatsApp", "مشاركة على واتساب")} className="text-bone transition hover:text-[#00f23a]"><WhatsAppIcon size={18} /></button>
+              <button onClick={() => share("copy")} aria-label={translateText("Copy link", "نسخ الرابط")} className="text-bone transition hover:text-[#00f23a]">{copied ? <Check size={18} className="text-[#00f23a]" /> : <Link2 size={18} />}</button>
             </div>
           </div>
 
@@ -153,11 +160,11 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                 ))}
               </div>
               <div className="min-w-0 flex-1">
-                <div ref={photoRef} className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-white" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) < 40) return; showImage(activeImg + (dx < 0 ? 1 : -1)); }}>
+                <div className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-white" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) < 40) return; showImage(activeImg + (dx < 0 ? 1 : -1)); }}>
                   <Image src={images[activeImg] ?? images[0]} alt={product.title} fill priority sizes="(max-width:1024px) 100vw, 55vw" className="object-cover" />
-                  {activeImg > 0 && <button onClick={() => showImage(activeImg - 1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronLeft size={20} /></button>}
-                  {activeImg < images.length - 1 && <button onClick={() => showImage(activeImg + 1)} aria-label="Next image" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronRight size={20} /></button>}
-                  {onSale && <span className="absolute left-3 top-3 rounded-full bg-[#00f23a] px-3 py-1 text-xs font-bold uppercase text-ink">Sale</span>}
+                  {activeImg > 0 && <button onClick={() => showImage(activeImg - 1)} aria-label={translateText("Previous image", "الصورة السابقة")} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronLeft size={20} /></button>}
+                  {activeImg < images.length - 1 && <button onClick={() => showImage(activeImg + 1)} aria-label={translateText("Next image", "الصورة التالية")} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronRight size={20} /></button>}
+                  {onSale && <span className="absolute left-3 top-3 rounded-full bg-[#00f23a] px-3 py-1 text-xs font-bold uppercase text-ink"><T en="Sale" ar="خصم" /></span>}
                 </div>
                 <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto md:hidden">
                   {images.map((img, i) => (
@@ -171,15 +178,15 @@ export default function ProductClient({ product, relatedProducts }: Props) {
 
             {/* Info */}
             <div className="lg:pt-14">
-              <h1 className="text-2xl font-bold uppercase leading-tight tracking-tight md:text-[26px]">{product.title}</h1>
-              <p className="mt-2 text-sm text-bone/55">Brand: <span className="text-[#00f23a]">{product.brandName || "Encrypted"}</span></p>
+              <h1 className="text-2xl font-bold uppercase leading-tight tracking-tight md:text-[26px]"><T en={product.title} ar={catalogArabic(product.title)} /></h1>
+              <p className="mt-2 text-sm text-bone/55"><T en="Brand:" ar="العلامة التجارية:" /> <span className="text-[#00f23a]">{product.brandName || "Encrypted"}</span></p>
               <div className="mt-4 flex items-center gap-3">
                 <HeartRating rating={product.averageRating || 0} size={16} />
                 <span className="text-xs text-[#00f23a]">({product.reviewCount || 0}) ratings</span>
               </div>
 
               <div className="mt-8">
-                <p className="text-lg font-medium">Color: <span className="text-[#00f23a]">{selectedColor}</span></p>
+                <p className="text-lg font-medium"><T en="Color:" ar="اللون:" /> <span className="text-[#00f23a]"><T en={selectedColor} ar={catalogArabic(selectedColor)} /></span></p>
                 <div className="mt-3 flex flex-wrap gap-3">
                   {colors.map((color) => {
                     const ok = variants.some((v) => v.color === color && (v.stock ?? 0) > 0);
@@ -198,7 +205,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
               {selectedColor && (
                 <div className="mt-8">
                   <div className="flex items-center justify-between">
-                    <p className="text-lg font-medium">Size:</p>
+                    <p className="text-lg font-medium"><T en="Size:" ar="المقاس:" /></p>
                     {selectedSize && <span className="text-xs text-bone/50">Fit: {selectedVariant?.fit || "N/A"}</span>}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2.5">
@@ -220,24 +227,24 @@ export default function ProductClient({ product, relatedProducts }: Props) {
               )}
 
               <div className="mt-8 flex items-center gap-3">
-                <span className="text-sm">Qty</span>
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity" className="grid h-7 w-7 place-items-center rounded border border-bone/25 hover:border-[#00f23a]"><Minus size={13} /></button>
+                <span className="text-sm"><T en="Qty" ar="الكمية" /></span>
+                <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={translateText("Decrease quantity", "تقليل الكمية")} className="grid h-7 w-7 place-items-center rounded border border-bone/25 hover:border-[#00f23a]"><Minus size={13} /></button>
                 <span className="w-5 text-center text-sm">{qty}</span>
-                <button onClick={() => setQty((q) => Math.min(selectedVariant?.stock ?? 99, q + 1))} aria-label="Increase quantity" className="grid h-7 w-7 place-items-center rounded border border-bone/25 hover:border-[#00f23a]"><Plus size={13} /></button>
+                <button onClick={() => setQty((q) => Math.min(selectedVariant?.stock ?? 99, q + 1))} aria-label={translateText("Increase quantity", "زيادة الكمية")} className="grid h-7 w-7 place-items-center rounded border border-bone/25 hover:border-[#00f23a]"><Plus size={13} /></button>
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-bone/10 bg-[#050705] p-3 pl-5 shadow-[0_0_24px_rgba(0,242,58,.05)] md:p-4 md:pl-7">
                 <div className="min-w-0">
-                  <p className="text-2xl font-medium text-[#00f23a] md:text-3xl">EGP {product.price}</p>
+                  <p className="text-2xl font-medium text-[#00f23a] md:text-3xl">EGP {selectedVariant?.price ?? product.price}</p>
                   {onSale && <p className="text-xs text-bone/40 line-through">EGP {product.originalPrice}</p>}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button onClick={goFav} aria-label="Favorite" className={`grid h-11 w-11 place-items-center rounded-lg border transition ${isFavorited ? "border-[#00f23a] text-[#00f23a]" : "border-bone/20 text-bone/70 hover:border-[#00f23a] hover:text-[#00f23a]"}`}>
+                  <button onClick={goFav} aria-label={translateText("Favorite", "المفضلة")} className={`grid h-11 w-11 place-items-center rounded-lg border transition ${isFavorited ? "border-[#00f23a] text-[#00f23a]" : "border-bone/20 text-bone/70 hover:border-[#00f23a] hover:text-[#00f23a]"}`}>
                     <Heart size={19} className={isFavorited ? "fill-current" : ""} />
                   </button>
-                  <button disabled={isOutOfStock} onClick={handleAdd} className="btn-green !px-4 !py-3 !text-sm disabled:cursor-not-allowed disabled:opacity-40 md:!px-6">
-                    <ShoppingCart size={17} />
-                    {!selectedVariant ? "Select options" : isOutOfStock ? "Out of stock" : "Add to Basket"}
+                  <button disabled={isOutOfStock} onClick={handleAdd} aria-live="polite" className="btn-green !px-4 !py-3 !text-sm disabled:cursor-not-allowed disabled:opacity-40 md:!px-6">
+                    {added && !isOutOfStock ? <Check key={added} size={17} className="cart-added-check" aria-hidden /> : <ShoppingCart size={17} aria-hidden />}
+                    {!selectedVariant ? translateText("Select options", "اختار اللون والمقاس") : isOutOfStock ? translateText("Out of stock", "نفدت الكمية") : added ? translateText("Added to cart", "تمت الإضافة للسلة") : translateText("Add to cart", "أضف للسلة")}
                   </button>
                 </div>
               </div>
@@ -249,7 +256,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
           <div className="mt-16 grid gap-10 lg:grid-cols-2 lg:gap-16">
             {relatedProducts.length > 0 && (
               <div>
-                <h2 className="mb-5 text-lg font-bold md:text-xl">For the perfect outfit you should also buy this:</h2>
+                <h2 className="mb-5 text-lg font-bold md:text-xl"><T en="For the perfect outfit you should also buy this:" ar="كمّل إطلالتك بالقطع دي" /></h2>
                 <div className="grid grid-cols-2 gap-4">
                   {relatedProducts.slice(0, 2).map((p) => <ProductCard key={p.id} product={p} />)}
                 </div>
@@ -268,21 +275,21 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 text-center"><Link href="/about?tab=faqs" className="section-title !text-lg underline decoration-[#00f23a]/50 underline-offset-8">See all</Link></div>
+              <div className="mt-6 text-center"><Link href="/about?tab=faqs" className="section-title !text-lg underline decoration-[#00f23a]/50 underline-offset-8"><T en="See all" ar="عرض الكل" /></Link></div>
             </div>
           </div>
 
           {/* Description */}
           <div className="mt-14">
-            <h2 className="mb-4 text-xl font-bold">Description</h2>
-            <p className="max-w-3xl whitespace-pre-line text-sm leading-7 text-bone/60">{product.description || t("product_no_description")}</p>
+            <h2 className="mb-4 text-xl font-bold"><T en="Description" ar="التفاصيل" /></h2>
+            <p className="max-w-3xl whitespace-pre-line text-sm leading-7 text-bone/60">{product.description ? <T en={product.description} ar={catalogArabic(product.description)} /> : t("product_no_description")}</p>
           </div>
 
           <ReviewSection productId={product.id} averageRating={product.averageRating} reviewCount={product.reviewCount} />
 
           {relatedProducts.length > 0 && (
             <div className="mt-16">
-              <h2 className="mb-6 text-xl font-bold md:text-2xl">You may also like:</h2>
+              <h2 className="mb-6 text-xl font-bold md:text-2xl"><T en="You may also like:" ar="قطع ممكن تعجبك" /></h2>
               <ProductGrid products={relatedProducts.slice(0, 8)} dense />
             </div>
           )}

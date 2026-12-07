@@ -1,4 +1,3 @@
-import { getAllProducts, getProductById, getRelatedProducts, getProductsByIds } from "./catalog";
 /**
  * Server-side Firestore helpers using the Firestore REST API.
  * These can be used in async Server Components without the Firebase client SDK.
@@ -126,8 +125,6 @@ async function listCollection(collection: string, fresh = false) {
 
 export async function fetchCategories(_fresh = false) { return [] as { id: string; name: string; slug: string; image?: string }[]; }
 
-/** Products are static (lib/catalog.ts) until a database is added. */
-export async function fetchActiveProducts(_fresh = false) { return getAllProducts(); }
 
 /** Reviews for a single product — used by /api/reviews route */
 export async function fetchReviewsByProduct(productId: string) {
@@ -145,13 +142,9 @@ export async function fetchReviewsByProduct(productId: string) {
     });
 }
 
-export async function fetchNewArrivals(limitCount = 5) { return getAllProducts().slice(0, limitCount); }
 
-export async function fetchBestSellers(limitCount = 8) { return getAllProducts().filter(p => p.isBestSeller).slice(0, limitCount); }
 
-export async function fetchProductById(id: string) { return getProductById(id); }
 
-export async function fetchRelatedProducts(_categoryId: string, currentProductId: string, limitCount = 4) { return getRelatedProducts(currentProductId, limitCount); }
 
 /** Fetch website settings — used for maintenance mode */
 export async function fetchWebsiteSettings() {
@@ -193,7 +186,6 @@ export async function fetchCities() {
     return listCollection("cities");
 }
 
-export async function fetchProductsByIds(ids: string[]) { return getProductsByIds(ids || []); }
 
 /** Fetch orders for a user — sorted in JS to avoid requiring a composite Firestore index */
 export async function fetchUserOrders(uid: string) {
@@ -391,5 +383,3 @@ export async function runBatchUpdate(collectionPath: string, updates: { id: stri
         throw new Error(`Firestore batch update failed (${res.status}): ${err}`);
     }
 }
-
-export async function fetchProductsByField(field: string, value: string | boolean) { return getAllProducts().filter(p => (p as unknown as Record<string, unknown>)[field] === value); }

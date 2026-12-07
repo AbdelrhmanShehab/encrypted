@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/T";
 
 import React, { Component, ErrorInfo, ReactNode } from "react";
 
@@ -29,7 +30,7 @@ class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return this.props.fallback || (
         <div className="flex flex-col items-center justify-center p-10 text-center bg-[#050705] rounded-2xl border border-bone/10 my-4">
-          <h2 className="text-lg font-bold text-bone mb-2">Something went wrong</h2>
+          <h2 className="text-lg font-bold text-bone mb-2"><T en="Something went wrong" ar="حصل خطأ" /></h2>
           <p className="text-sm text-bone/55 mb-4">
             We encountered an unexpected error in this section.
           </p>

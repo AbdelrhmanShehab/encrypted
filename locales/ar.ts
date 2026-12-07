@@ -4,32 +4,32 @@ import type { TranslationKeys } from "./en";
 const ar: Record<TranslationKeys, string> = {
   // ── Header ──────────────────────────────────────────────
   header_enjoy: "لبس مصري. متشفّر.",
-  header_faqs: "أسئلة بتتسأل كتير",
+  header_faqs: "الأسئلة الشائعة",
   header_return: "الاسترجاع والاستبدال",
   header_delivery: "التوصيل",
   header_about: "حكايتنا",
   header_our_policy: "سياستنا",
   header_home: "الرئيسية",
-  header_all_items: "كل الحاجات",
+  header_all_items: "كل الملابس",
   header_lang_toggle: "English",
 
   // ── Footer ──────────────────────────────────────────────
   footer_tagline: "لبس مصري. جذوره من هنا.",
   footer_shop_now: "تسوّق",
-  footer_all_items: "كل الحاجات",
+  footer_all_items: "كل الملابس",
   footer_know_us: "اعرفنا",
   footer_about_us: "حكايتنا",
   footer_contact_us: "كلّمنا",
   footer_help: "مساعدة",
   footer_policy: "السياسة",
-  footer_track_order: "تابع أوردرك",
-  footer_faqs: "أسئلة بتتسأل كتير",
+  footer_track_order: "تابع طلبك",
+  footer_faqs: "الأسئلة الشائعة",
   footer_copyright: "© Encrypted 2026 — كل الحقوق محفوظة",
   footer_powered_by: "تنفيذ",
 
   // ── Hero ─────────────────────────────────────────────────
   hero_headline: "لبس رجالي. متشفّر.",
-  hero_shop_all: "شوف الدروب",
+  hero_shop_all: "تسوّق المجموعة",
 
   // ── Feedback ─────────────────────────────────────────────
   feedback_our_family: "شبكة Encrypted",
@@ -41,23 +41,23 @@ const ar: Record<TranslationKeys, string> = {
   new_arrivals_title: "نزل جديد",
   new_arrivals_see_more: "شوف كل الجديد",
   product_out_of_stock: "خلصت",
-  product_quick_add: "ضيف بسرعة",
+  product_quick_add: "إضافة سريعة",
 
   // ── Home — Best Seller ────────────────────────────────────
   best_seller_title: "الأكتر طلبًا",
-  best_seller_see_more: "شوف الكل",
+  best_seller_see_more: "عرض الكل",
 
   // ── Search ───────────────────────────────────────────────
-  search_placeholder: "دوّر على لبس…",
-  search_no_results: "مفيش حاجة طالعة بالبحث ده.",
+  search_placeholder: "ابحث عن قطعة…",
+  search_no_results: "مفيش نتائج مطابقة لبحثك.",
 
   // ── Product Card ─────────────────────────────────────────
-  card_best_seller: "الكل عايزه",
+  card_best_seller: "الأكثر طلبًا",
   card_sale: "خصم",
   card_old: "كان:",
   card_new: "بقى:",
   card_add_to_favorites: "ضيف للمفضلة",
-  card_remove_from_favorites: "شيل من المفضلة",
+  card_remove_from_favorites: "إزالة من المفضلة",
 
   // ── Product Page ─────────────────────────────────────────
   product_loading: "ثانية واحدة…",
@@ -69,7 +69,7 @@ const ar: Record<TranslationKeys, string> = {
   product_choose_size: "اختار المقاس",
   product_size_fit: "مناسب لحد:",
   product_only_left: "فاضل {n} بس من الاختيار ده",
-  product_shipping_info: "الأوردر بيوصلك عادةً في من 1 لـ 7 أيام شغل من تأكيده.",
+  product_shipping_info: "الطلب بيوصلك عادةً في من 1 لـ 7 أيام عمل من تأكيده.",
   product_select_options: "اختار التفاصيل",
   product_add_to_bag: "ضيف للشنطة",
   product_loved_it: "عجبتك؟",
@@ -79,10 +79,10 @@ const ar: Record<TranslationKeys, string> = {
   product_description: "التفاصيل",
   product_no_description: "مفيش وصف لسه.",
   product_promises: "وعدنا ليك",
-  product_promise_text: "لو مش زي الصورة بالظبط، ارفض الاستلام على الباب. من غير وجع دماغ ولا أسئلة.",
+  product_promise_text: "لو مش زي الصورة بالظبط، ارفض الاستلام على الباب. ",
   product_also_miss: "ممكن تعجبك كمان",
   product_tagline: "لبس مصري. جذوره من هنا.",
-  product_link_copied: "اللينك اتنسخ!",
+  product_link_copied: "الرابط اتنسخ!",
 
   // ── Quick Add Modal ───────────────────────────────────────
   modal_color: "اللون",
@@ -97,29 +97,29 @@ const ar: Record<TranslationKeys, string> = {
   cart_close: "✕ اقفل",
   cart_title: "شنطتك",
   cart_empty: "شنطتك فاضية… لسه.",
-  cart_remove: "شيل",
+  cart_remove: "إزالة",
   cart_each: "للقطعة",
   cart_total: "الإجمالي",
   cart_checkout: "كمّل الطلب",
 
   // ── Checkout ─────────────────────────────────────────────
   checkout_contact: "التواصل",
-  checkout_contact_placeholder: "الإيميل",
-  checkout_contact_invalid_email: "الإيميل ده مش مظبوط",
+  checkout_contact_placeholder: "البريد إلكتروني",
+  checkout_contact_invalid_email: "البريد إلكتروني ده مش مظبوط",
   checkout_delivery_info: "بيانات التوصيل",
   checkout_go_to_account: "روح لحسابك ←",
   checkout_fill_profile: "املاها من حسابي",
   checkout_fill_once: "املا بياناتك مرة واحدة وخلاص!",
   checkout_fill_once_desc: "احفظ بياناتك في صفحة الحساب وهتلاقيها جاهزة في كل أوردر. دوس على الزرار اللي فوق وهي تتملي لوحدها.",
   checkout_address: "العنوان *",
-  checkout_address_placeholder: "الشارع، العمارة، المنطقة",
+  checkout_address_placeholder: "الشارع، رقم المبنى، المنطقة وأي تفاصيل مهمة",
   checkout_first_name: "الاسم الأول *",
   checkout_last_name: "اسم العيلة *",
   checkout_phone: "رقم الموبايل *",
-  checkout_second_phone: "رقم تاني *",
+  checkout_second_phone: "رقم موبايل بديل",
   checkout_city: "المحافظة *",
   checkout_city_placeholder: "اختار المحافظة",
-  checkout_apartment: "الشقة *",
+  checkout_apartment: "الشقة أو الدور (اختياري)",
   checkout_apartment_placeholder: "رقم الشقة، الدور…",
   checkout_invalid_phone: "الرقم ده مش رقم مصري مظبوط",
   checkout_payment: "الدفع",
@@ -133,7 +133,7 @@ const ar: Record<TranslationKeys, string> = {
   checkout_complete_fields: "كمّل الخانات المطلوبة الأول",
 
   // ── Checkout validation errors ─────────────────────────────
-  error_email_required: "محتاجين الإيميل",
+  error_email_required: "محتاجين البريد إلكتروني",
   error_address_required: "محتاجين العنوان",
   error_phone_required: "محتاجين رقم الموبايل",
   error_first_name_required: "محتاجين الاسم الأول",
@@ -144,22 +144,22 @@ const ar: Record<TranslationKeys, string> = {
 
   // ── Account Sidebar ───────────────────────────────────────
   account_my_account: "حسابي",
-  account_subtitle: "بياناتك وأوردراتك في مكان واحد",
+  account_subtitle: "بيانات حسابك وطلباتك في مكان واحد",
   account_profile: "بياناتي",
-  account_orders: "أوردراتي",
+  account_orders: "طلباتي",
   account_addresses: "عناويني",
-  account_sign_out: "اخرج",
+  account_sign_out: "تسجيل الخروج",
 
   // ── Account — Order History ───────────────────────────────
   orders_no_orders: "لسه معملتش أي أوردر.",
-  orders_order_id: "رقم الأوردر",
+  orders_order_id: "رقم الطلب",
   orders_date: "التاريخ",
   orders_total_amount: "الإجمالي",
   orders_hide: "اخفي",
   orders_details: "التفاصيل",
   orders_items_purchased: "اللي اشتريته",
   orders_shipping_details: "بيانات الشحن",
-  orders_order_summary: "ملخص الأوردر",
+  orders_order_summary: "ملخص الطلب",
   orders_subtotal: "المجموع",
   orders_shipping: "الشحن",
   orders_total_paid: "اللي اتدفع",
@@ -225,7 +225,7 @@ const ar: Record<TranslationKeys, string> = {
   about_cairo_desc: "براند محلي بيعمل ستايل مصري جديد.",
   about_love_title: "محلي من الأساس",
   about_love_desc: "البس قطع متصممة هنا، وليها وجهة نظر.",
-  about_explore_collection: "شوف الكولكشن ←",
+  about_explore_collection: "تسوّق المجموعة ←",
 
   // ── Login ─────────────────────────────────────────────────
   login_welcome: "منوّر تاني!",
@@ -256,19 +256,19 @@ const ar: Record<TranslationKeys, string> = {
   favorites_browse: "لف في المنتجات",
 
   // ── Confirmation ──────────────────────────────────────────
-  confirmation_loading: "بنجيب الأوردر…",
-  confirmation_not_found: "مش لاقيين الأوردر ده.",
-  confirmation_title: "تأكيد الأوردر",
+  confirmation_loading: "بنجيب الطلب…",
+  confirmation_not_found: "مش لاقيين الطلب ده.",
+  confirmation_title: "تأكيد الطلب",
   confirmation_thank_you: "شكرًا",
-  confirmation_for_order: "على الأوردر",
-  confirmation_check_email: "بص على الإيميل، بعتنالك التأكيد.",
-  confirmation_email: "الإيميل",
+  confirmation_for_order: "على الطلب",
+  confirmation_check_email: "بص على البريد إلكتروني، بعتنالك التأكيد.",
+  confirmation_email: "البريد إلكتروني",
   status_pending: "مستني",
   status_processing: "بيتجهز",
   status_shipped: "اتشحن",
   status_delivered: "وصل",
   confirmation_pickup_time: "ميعاد الاستلام",
-  confirmation_pickup_desc: "من 1 لـ 5 أيام شغل",
+  confirmation_pickup_desc: "من 1 لـ 5 أيام عمل",
   confirmation_excluding_days: "من غير الجمعة والسبت",
   confirmation_deposit_paid: "العربون اتدفع",
   confirmation_full_paid: "المبلغ كله اتدفع أونلاين",
@@ -277,12 +277,12 @@ const ar: Record<TranslationKeys, string> = {
   confirmation_confirmed: "اتأكد",
   confirmation_awaiting: "مستني التأكيد",
   confirmation_screenshot: "سكرين التحويل",
-  confirmation_view_full: "دوس تشوف الصورة كاملة",
+  confirmation_view_full: "اضغط لعرض الصورة كاملة",
 
   // ── Policy ────────────────────────────────────────────────
-  policy_contact_us: "كلّمنا",
+  policy_contact_us: "تواصل معانا",
   policy_back_home: "ارجع للرئيسية",
-  policy_submit_email: "ابعتلنا إيميل:",
+  policy_submit_email: "ابعتلنا بريد إلكتروني:",
   policy_call_us: "كلّمنا:",
   policy_social_media: "السوشيال بتاعتنا:",
   policy_title_our: "سياستنا",
@@ -292,11 +292,11 @@ const ar: Record<TranslationKeys, string> = {
 
   // FAQ - Our
   faq_our_q1: "الشحن بياخد قد إيه؟",
-  faq_our_a1: "الأوردر بيوصل عادةً في من 1 لـ 7 أيام شغل بعد ما يتأكد.",
+  faq_our_a1: "الطلب بيوصل عادةً في من 1 لـ 7 أيام عمل بعد ما يتأكد.",
   faq_our_q2: "الحاجات اللي بالحجز المسبق بتوصل إمتى؟",
   faq_our_a2: "عادةً في من 5 لـ 20 يوم.",
   faq_our_q3: "هيوصلني رقم تتبع؟",
-  faq_our_a3: "أيوه، هيوصلك إيميل أول ما الأوردر يتشحن.",
+  faq_our_a3: "أيوه، هيوصلك بريد إلكتروني أول ما الطلب يتشحن.",
   faq_our_q4: "انتو مسؤولين عن تأخير الشحن؟",
   faq_our_a4: "لأ، مش مسؤولين عن التأخير اللي بييجي من شركة الشحن أو الجمارك أو ظروف برا إيدينا.",
 
@@ -324,7 +324,7 @@ const ar: Record<TranslationKeys, string> = {
   faq_deposit_q2: "ليه العربون؟",
   faq_deposit_a2: "كل القطع بتتعمل مخصوص بعد الطلب. العربون بيخلينا نحجز الخامات ونبدأ نعمل قطعتك.",
   faq_deposit_q3: "العربون بيرجع؟",
-  faq_deposit_a3: "لأ، العربون مبيرجعش بعد تأكيد الأوردر لأن الشغل بيبدأ على طول (إلا لو في عيب في القطعة).",
+  faq_deposit_a3: "لأ، العربون مبيرجعش بعد تأكيد الطلب لأن الشغل بيبدأ على طول (إلا لو في عيب في القطعة).",
   faq_deposit_q4: "الباقي بدفعه إمتى؟",
   faq_deposit_a4: "الباقي بتدفعه عند الاستلام.",
 

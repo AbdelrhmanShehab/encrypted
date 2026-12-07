@@ -101,11 +101,11 @@ export default function DecodeClient() {
           <p className="inline-flex items-center gap-2 font-[family-name:var(--font-terminal)] text-[17px] tracking-[.18em] text-neon"><LockKeyhole size={15} aria-hidden /> {c.eyebrow}</p>
           {lang === "ar" ? (
             <h1 className="mt-3 text-[clamp(34px,7vw,56px)] font-bold leading-[1.2] text-bone">
-              اقرا <span className="text-neon">الكُم.</span><br /><span className="text-neon-pink">واعرف الحكاية.</span>
+              اقرا <span className="text-neon">الكُم.</span><br /><span className="text-neon">واعرف الحكاية.</span>
             </h1>
           ) : (
             <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(32px,7vw,52px)] font-extrabold leading-[1.04] tracking-tight text-bone">
-              Read the <span className="text-neon">sleeve.</span><br /><span className="text-neon-pink">Unlock the story.</span>
+              Read the <span className="text-neon">sleeve.</span><br /><span className="text-neon">Unlock the story.</span>
             </h1>
           )}
           <p className="mt-4 text-[15px] leading-relaxed text-bone/65">{c.body}</p>
@@ -116,20 +116,20 @@ export default function DecodeClient() {
             <div id="bits-help" className="mt-1 flex justify-between text-[12px]"><span className="text-red-400">{fieldError.bits}</span><span className="text-bone/40">{bits.length}/{BITS}</span></div>
 
             <label htmlFor="key" className="mt-4 block font-[family-name:var(--font-terminal)] text-[15px] tracking-[.14em] text-bone/50">{c.key} <span className="text-bone/30">{c.keySub}</span></label>
-            <input id="key" dir="ltr" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={key} onChange={(e) => onKey(e.target.value)} placeholder="7QX4" aria-invalid={!!fieldError.key} className="mt-2 h-12 w-40 rounded-md border border-[#262626] bg-[#070907] px-3 font-[family-name:var(--font-terminal)] text-[24px] tracking-[.3em] text-neon-pink outline-none placeholder:text-bone/20 focus:border-neon-pink" />
+            <input id="key" dir="ltr" autoComplete="off" autoCapitalize="characters" spellCheck={false} value={key} onChange={(e) => onKey(e.target.value)} placeholder="7QX4" aria-invalid={!!fieldError.key} className="mt-2 h-12 w-40 rounded-md border border-[#262626] bg-[#070907] px-3 font-[family-name:var(--font-terminal)] text-[24px] tracking-[.3em] text-neon outline-none placeholder:text-bone/20 focus:border-neon" />
             <p className="mt-1 min-h-[18px] text-[12px] text-red-400">{fieldError.key}</p>
 
             <button type="submit" disabled={state.kind === "working"} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-neon font-[family-name:var(--font-terminal)] text-[21px] tracking-[.16em] text-ink shadow-[0_0_18px_rgba(0,242,58,.35)] transition active:scale-[.99] disabled:opacity-70">
               <ScanLine size={18} aria-hidden /> {state.kind === "working" ? c.decrypting : c.decrypt}
             </button>
 
-            <div aria-live="polite" className="mt-5 min-h-[120px] rounded-xl border border-[#1d1d1d] p-4" style={state.kind === "done" ? { borderColor: "#ff3ec866" } : undefined}>
+            <div aria-live="polite" className="mt-5 min-h-[120px] rounded-xl border border-[#1d1d1d] p-4" style={state.kind === "done" ? { borderColor: "#00f23a66" } : undefined}>
               {state.kind === "idle" && <p className="font-[family-name:var(--font-terminal)] text-[16px] tracking-[.14em] text-bone/30">{c.awaiting}<span className="hero-cursor">█</span></p>}
               {state.kind === "working" && <p dir="ltr" className="break-all font-[family-name:var(--font-terminal)] text-[22px] tracking-[.08em] text-neon/70">{noise(36)}</p>}
               {state.kind === "error" && <p className="text-[15px] text-red-400" role="alert">{state.text}</p>}
               {state.kind === "done" && (
                 <>
-                  <p className="inline-flex items-center gap-2 font-[family-name:var(--font-terminal)] text-[15px] tracking-[.14em] text-neon-pink"><Unlock size={14} aria-hidden /> {c.done}</p>
+                  <p className="inline-flex items-center gap-2 font-[family-name:var(--font-terminal)] text-[15px] tracking-[.14em] text-neon"><Unlock size={14} aria-hidden /> {c.done}</p>
                   <p dir="auto" className="mt-2 font-[family-name:var(--font-display)] text-[clamp(28px,7vw,44px)] font-extrabold leading-tight text-bone">
                     {message.slice(0, shown).join("")}<span className="text-neon/40">{noise(Math.max(0, message.length - shown))}</span>
                   </p>
@@ -140,7 +140,7 @@ export default function DecodeClient() {
           </form>
 
           <div className="mt-10 text-center">
-            <p className="font-[family-name:var(--font-terminal)] text-[18px] tracking-[.2em] text-bone/60">{lang === "ar" ? <>نفس الهودي. <span className="text-neon">حكاية</span> <span className="text-neon-pink">مختلفة.</span></> : <>SAME HOODIE. <span className="text-neon">DIFFERENT</span> <span className="text-neon-pink">STORY.</span></>}</p>
+            <p className="font-[family-name:var(--font-terminal)] text-[18px] tracking-[.2em] text-bone/60">{lang === "ar" ? <>نفس الهودي. <span className="text-neon">حكاية</span> <span className="text-neon">مختلفة.</span></> : <>SAME HOODIE. <span className="text-neon">DIFFERENT</span> <span className="text-neon">STORY.</span></>}</p>
             <Link href="/encrypt" className="mt-4 inline-flex h-12 items-center justify-center rounded-md border border-neon px-6 font-[family-name:var(--font-terminal)] text-[19px] tracking-[.14em] text-neon transition hover:bg-neon/10">{c.cta}</Link>
           </div>
         </div>

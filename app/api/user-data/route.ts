@@ -1,55 +1,51 @@
-import { fetchUserById, upsertDocument } from "@/lib/firestore-server";
+import { adminDb, requestIdentity } from "@/lib/firebase-admin";
+import { egyptPhone } from "@/lib/checkoutValidation";
 import { NextRequest } from "next/server";
 
-export async function GET(req: NextRequest) {
-  const uid = req.nextUrl.searchParams.get("uid");
-  if (!uid) {
-    return Response.json({ error: "UID is required" }, { status: 400 });
-  }
+const headers = { "Cache-Control": "private, no-store" };
+const profileFields = ["firstName", "lastName", "address", "city", "apartment", "phone", "secondPhone"] as const;
 
+function readProfile(data: FirebaseFirestore.DocumentData, email: string) {
+  return { ...Object.fromEntries(profileFields.map(field => [field, typeof data[field] === "string" ? data[field] : ""])), email };
+}
+
+function failure(error: unknown) {
+  const status = (error as { status?: number }).status === 401 ? 401 : 500;
+  return Response.json({ error: status === 401 ? "Please sign in again." : "Could not load or save your profile." }, { status, headers });
+}
+
+export async function GET(req: NextRequest) {
   try {
-    const userData = await fetchUserById(uid);
-    return Response.json(userData);
-  } catch (error) {
-    console.error("GET /api/user-data error:", error);
-    return Response.json(null, { status: 500 });
-  }
+    const identity = await requestIdentity(req);
+    const uid = req.nextUrl.searchParams.get("uid");
+    if (uid !== identity.uid) return Response.json(null, { status: 403, headers });
+    const snapshot = await adminDb().collection("users").doc(identity.uid).get();
+    return Response.json(readProfile(snapshot.data() ?? {}, identity.email ?? ""), { headers });
+  } catch (error) { return failure(error); }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { uid, ...data } = await req.json();
-
-    if (!uid) {
-      return Response.json({ error: "UID is required" }, { status: 400 });
+    const identity = await requestIdentity(req);
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") return Response.json({ error: "Enter valid profile details." }, { status: 400, headers });
+    if (body.uid !== identity.uid) return Response.json(null, { status: 403, headers });
+    const data = Object.fromEntries(profileFields.map(field => [field, typeof body[field] === "string" ? body[field].trim() : ""]));
+    const fields: Record<string, string> = {};
+    for (const field of ["firstName", "lastName"]) {
+      if (!data[field] || data[field].length > 80) fields[field] = "Enter a valid name.";
     }
-
-    if (!data.firstName || !data.firstName.trim() || !data.lastName || !data.lastName.trim()) {
-      return Response.json({ error: "First and last name are required" }, { status: 400 });
+    for (const field of ["phone", "secondPhone"]) {
+      if (!data[field]) continue;
+      const normalized = egyptPhone(data[field]);
+      if (!normalized) fields[field] = "Enter a valid Egyptian mobile number.";
+      else data[field] = normalized;
     }
+    if (data.address && (data.address.length < 10 || data.address.length > 500)) fields.address = "Enter a valid address.";
+    if (data.city.length > 120 || data.apartment.length > 80) fields.address = "Enter valid delivery details.";
+    if (Object.keys(fields).length) return Response.json({ error: "Check your profile details.", fields }, { status: 400, headers });
 
-    if (data.phone && !/^01[0-9]{9}$/.test(data.phone)) {
-      return Response.json({ error: "Invalid Egyptian phone number format" }, { status: 400 });
-    }
-
-    if (data.secondPhone && !/^01[0-9]{9}$/.test(data.secondPhone)) {
-      return Response.json({ error: "Invalid Egyptian second phone number format" }, { status: 400 });
-    }
-
-    if (data.email && !/^\S+@\S+\.\S+$/.test(data.email)) {
-      return Response.json({ error: "Invalid email format" }, { status: 400 });
-    }
-
-    if (data.address && data.address.trim().length < 10) {
-      return Response.json({ error: "Address must be at least 10 characters long" }, { status: 400 });
-    }
-
-    // Use REST API PATCH — equivalent to setDoc with merge:false on known fields
-    await upsertDocument("users", uid, data);
-
-    return Response.json({ success: true });
-  } catch (error) {
-    console.error("POST /api/user-data error:", error);
-    return Response.json({ error: "Internal server error" }, { status: 500 });
-  }
+    await adminDb().collection("users").doc(identity.uid).set({ ...data, email: identity.email, updatedAt: new Date() }, { merge: true });
+    return Response.json({ success: true }, { headers });
+  } catch (error) { return failure(error); }
 }

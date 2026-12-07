@@ -15,11 +15,11 @@ export default function CartPage() {
     <div className="page-shell">
       <Header />
       <main className="site-container flex-1 py-8 md:py-12">
-        <h1 className="text-2xl font-bold text-bone md:text-3xl">{ar ? "شنطتك" : "Your Cart"}</h1>
+        <h1 className="text-2xl font-bold text-bone md:text-3xl">{ar ? "سلة التسوق" : "Your Cart"}</h1>
         <p className="mt-1 text-[11px] text-[#00f23a]">{ar ? (items.length === 1 ? "قطعة واحدة" : `${items.length} قطع`) : `${items.length} ${items.length === 1 ? "Product" : "Products"}`}</p>
         {items.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="text-sm text-white/70">{ar ? "شنطتك فاضية… لسه." : "Your cart is empty."}</p>
+            <p className="text-sm text-white/70">{ar ? "سلة التسوق فاضية… لسه." : "Your cart is empty."}</p>
             <Link href="/products" className="btn-green mt-6">{ar ? "يلا نتسوّق" : "Start shopping"}</Link>
           </div>
         ) : (

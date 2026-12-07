@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { CheckoutOrder } from "../data/checkout";
-import { authenticatedFetch } from '@/lib/authenticatedFetch';
+import { checkoutFetch } from '@/lib/authenticatedFetch';
 import { checkoutErrors } from '@/lib/checkoutValidation';
 
 type Quote = { totals: { subtotal: number; shipping: number; discount: number; total: number }; payment: { depositAmount: number } };
@@ -67,7 +67,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
     const load = async () => {
       setQuoteLoading(true);
       try {
-        const response = await authenticatedFetch('/api/checkout/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: quoteKey, signal: controller.signal });
+        const response = await checkoutFetch('/api/checkout/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: quoteKey, signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Could not validate checkout.');
         if (active) { setQuoted({ key: quoteKey, data }); setShippingFee(data.totals.shipping); setQuoteError(''); }

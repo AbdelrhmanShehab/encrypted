@@ -1,4 +1,6 @@
 "use client";
+import { catalogArabic } from "@/lib/catalogCopy";
+import T from "@/components/T";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
@@ -154,7 +156,7 @@ export default function WholeLook() {
         <div id="look-products" role="tabpanel" aria-labelledby={`look-tab-${part}`}>
           <div className={styles.productRail}>{catalog[part].map(p => <button key={p.id} onClick={() => pick(p.id)} aria-label={p.title} aria-pressed={product?.id === p.id} className={`${styles.productThumb} ${product?.id === p.id ? styles.selectedThumb : ""}`}><img src={colorMockup(p, stylingColors(p)[0])} alt={p.title} loading="lazy"/>{product?.id === p.id && <span><Check size={12}/></span>}</button>)}</div>
           {!product ? <div className={styles.empty}>{say(`No ${part === "top" ? "tops" : "bottoms"} available just yet. Explore the collection while we restock.`, "لا توجد قطع متاحة هنا حاليًا. اكتشف بقية المجموعة حتى تتوفر.")}<a href="/products">{say("Explore the collection", "اكتشف المجموعة")} <ArrowRight size={14}/></a></div> : <>
-            <div className={styles.productHeading}><div><h3>{product.title}</h3><p>EGP {product.price.toLocaleString()}</p></div><div className={styles.arrows}><button onClick={() => cycle(-1)} aria-label={say("Previous piece", "القطعة السابقة")}><ChevronLeft size={18}/></button><button onClick={() => cycle(1)} aria-label={say("Next piece", "القطعة التالية")}><ChevronRight size={18}/></button></div></div>
+            <div className={styles.productHeading}><div><h3><T en={product.title} ar={catalogArabic(product.title)} /></h3><p>EGP {product.price.toLocaleString()}</p></div><div className={styles.arrows}><button onClick={() => cycle(-1)} aria-label={say("Previous piece", "القطعة السابقة")}><ChevronLeft size={18}/></button><button onClick={() => cycle(1)} aria-label={say("Next piece", "القطعة التالية")}><ChevronRight size={18}/></button></div></div>
             <label className={styles.variantLabel} htmlFor="look-color">{say("Color", "اللون")}</label>
             <div className={styles.colorOptions}>{stylingColors(product).map(color => <button key={color} type="button" aria-pressed={selectedColor(part) === color} onClick={() => update({ color, variant: "" })}><img src={colorMockup(product, color)} alt=""/>{color}{selectedColor(part) === color && <Check size={13}/>}</button>)}</div>
             <label className={styles.variantLabel} htmlFor="look-color">{say("Selected color", "اللون المختار")}</label><select id="look-color" value={selectedColor(part)} onChange={e => update({ color: e.target.value, variant: "" })} className={styles.variantSelect}>{stylingColors(product).map(color => <option key={color} value={color}>{color}</option>)}</select>

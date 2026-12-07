@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/T";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -86,9 +87,9 @@ export default function PolicyClient() {
 
         <div className="mt-10 space-y-12 text-sm">
           <div className="border-t border-white/10 pt-6">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#00f23a]">Encrypted support</p>
-            <p className="mt-2 text-gray-500">Need help with an order?</p>
-            <Link href="/account" className="mt-2 inline-block text-purple-300 hover:text-green-400">View your orders →</Link>
+            <p className="font-mono text-xs uppercase tracking-wider text-[#00f23a]"><T en="Encrypted support" ar="دعم Encrypted" /></p>
+            <p className="mt-2 text-gray-500"><T en="Need help with an order?" ar="محتاج مساعدة في طلبك؟" /></p>
+            <Link href="/account" className="mt-2 inline-block text-purple-300 hover:text-green-400"><T en="View your orders →" ar="عرض طلباتك ←" /></Link>
           </div>
         </div>
       </div>

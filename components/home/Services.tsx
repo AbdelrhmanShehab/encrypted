@@ -5,21 +5,20 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 
 const GREEN = "#00f23a";
-const PINK = "#ff3ec8";
 
 // What Encrypted actually offers today: keep this in step with the store (checkout, /encrypt, /decode).
 const SERVICES = {
   en: [
     { lead: "Encrypt your hoodie;", text: "Write a message in Arabic or English and we stitch it on a black hoodie as binary code, in neon green or neon pink thread.", href: "/encrypt", cta: "Encrypt yours", color: GREEN },
-    { lead: "Decoded only by us;", text: "The code goes on one sleeve and the key on the other. Only encrypted can read them: anyone curious types both on our decode page.", href: "/decode", cta: "Decode a hoodie", color: PINK },
+    { lead: "Decoded only by us;", text: "The code goes on one sleeve and the key on the other. Only encrypted can read them: anyone curious types both on our decode page.", href: "/decode", cta: "Decode a hoodie", color: GREEN },
     { lead: "Designed in Cairo;", text: "Hoodies, quarter-zips and sweatpants designed in-house by Encrypted.", href: "/products", cta: "Shop the drop", color: GREEN },
-    { lead: "Pay your way, delivered across Egypt;", text: "Pay a small deposit by InstaPay and the rest cash on delivery, or pay it all upfront with InstaPay.", color: PINK },
+    { lead: "Pay your way, delivered across Egypt;", text: "Pay a small deposit by InstaPay and the rest cash on delivery, or pay it all upfront with InstaPay.", color: GREEN },
   ],
   ar: [
     { lead: "شفّر هوديك:", text: "اكتب رسالتك بالعربي أو بالإنجليزي، وإحنا نطرّزها على هودي أسود كود بايناري، بخيط أخضر نيون أو بينك نيون.", href: "/encrypt", cta: "شفّر بتاعك", color: GREEN },
-    { lead: "محدش يفكها غيرنا:", text: "الكود على كُم والمفتاح على الكُم التاني. اللي فضولي يكتب الاتنين في صفحة فك الشفرة، وبس.", href: "/decode", cta: "فك شفرة هودي", color: PINK },
+    { lead: "محدش يفكها غيرنا:", text: "الكود على كُم والمفتاح على الكُم التاني. اللي فضولي يكتب الاتنين في صفحة فك الشفرة، وبس.", href: "/decode", cta: "فك شفرة هودي", color: GREEN },
     { lead: "متصمم في القاهرة:", text: "هوديز وكوارتر زيب وسويت بانتس، تصميمنا إحنا من الأول للآخر.", href: "/products", cta: "شوف الدروب", color: GREEN },
-    { lead: "ادفع زي ما تحب، ونوصلك لحد باب البيت:", text: "عربون صغير على InstaPay والباقي كاش وانت بتستلم، أو ادفع كله مرة واحدة على InstaPay.", color: PINK },
+    { lead: "ادفع زي ما تحب، ونوصلك لحد باب البيت:", text: "عربون صغير على InstaPay والباقي كاش وانت بتستلم، أو ادفع كله مرة واحدة على InstaPay.", color: GREEN },
   ],
 };
 

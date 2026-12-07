@@ -1,3 +1,4 @@
+import { catalogArabic } from "@/lib/catalogCopy";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
@@ -16,12 +17,12 @@ export default function Hero({ products = [] }: { products?: Product[] }) {
           <Image src="/encrypted-mask-hero.png" alt="" fill priority sizes="30vw" className="object-cover object-[20%_20%] opacity-40" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
           <div dir="ltr" className="relative flex h-full flex-col justify-between p-6 lg:p-8">
-            <p className="font-[family-name:var(--font-terminal)] text-lg tracking-[.18em] text-[#00f23a]/80">&gt; SYSTEM_STATUS: ONLINE</p>
+            <p className="font-[family-name:var(--font-terminal)] text-lg tracking-[.18em] text-[#00f23a]/80"><T en="› SYSTEM_STATUS: ONLINE" ar="المتجر جاهز" /></p>
             <div>
               <p className="font-[family-name:var(--font-terminal)] text-[clamp(26px,2.6vw,42px)] leading-[1.35] tracking-[.05em] text-[#00f23a] [text-shadow:0_0_10px_#00f23a99,0_0_26px_#00f23a44]">
-                <TypeWriter lines={["Encrypted Style", "Decrypted for You"]} />
+                <T en={<TypeWriter lines={["Encrypted Style", "Decrypted for You"]} />} ar={<span dir="rtl">تصميم مصري بطابعك الخاص</span>} />
               </p>
-              <Link href="/products" className="btn-green mt-6 inline-flex !px-5 !py-3 !text-sm"><T en="Shop the collection" ar="شوف الكولكشن" /> <ArrowUpRight size={16} /></Link>
+              <Link href="/products" className="btn-green mt-6 inline-flex !px-5 !py-3 !text-sm"><T en="Shop the collection" ar="تسوّق المجموعة" /> <ArrowUpRight size={16} /></Link>
             </div>
           </div>
         </div>
@@ -30,7 +31,7 @@ export default function Hero({ products = [] }: { products?: Product[] }) {
             <ColorSlides product={p} offset={i} sizes="(max-width: 1280px) 22vw, 300px" />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />
             <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 text-sm font-bold uppercase leading-tight text-bone lg:text-base">
-              {p.title}
+              <T en={p.title} ar={catalogArabic(p.title)} />
               <ArrowUpRight size={18} className="shrink-0 text-[#00f23a] opacity-0 transition group-hover:opacity-100" />
             </span>
           </Link>

@@ -1,3 +1,4 @@
+import { catalogArabic } from "@/lib/catalogCopy";
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/data/product";
@@ -20,12 +21,12 @@ export default function MobileLanding({ products = [] }: { products?: Product[] 
               <Link href={`/product/${p.id}`} className="group absolute inset-0 block">
                 <ColorSlides product={p} offset={i} sizes={wide ? "100vw" : "50vw"} />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
-                <span className="absolute inset-x-0 bottom-3 px-3 text-sm font-bold uppercase leading-tight text-bone">{p.title}</span>
+                <span className="absolute inset-x-0 bottom-3 px-3 text-sm font-bold uppercase leading-tight text-bone"><T en={p.title} ar={catalogArabic(p.title)} /></span>
               </Link>
             </div>
           );
         })}
-        {list.length === 0 && <Link href="/products" className="col-span-2 grid aspect-[4/3] place-items-center rounded-lg border border-[#00f23a]/40 text-[#00f23a]"><T en="Shop all" ar="شوف كل الحاجات" /></Link>}
+        {list.length === 0 && <Link href="/products" className="col-span-2 grid aspect-[4/3] place-items-center rounded-lg border border-[#00f23a]/40 text-[#00f23a]"><T en="Shop all" ar="تسوّق كل الملابس" /></Link>}
       </div>
       </section>
       </BootHero>

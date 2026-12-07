@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getProductById, getRelatedProducts, getAllProducts } from "@/lib/catalog";
+import { loadStoreCatalog } from "@/lib/storeCatalog";
 import ProductClient from "./ProductClient";
 import { Product } from "@/data/product";
 import { notFound, redirect } from "next/navigation";
@@ -16,7 +16,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(id);
+  const { products } = await loadStoreCatalog();
+  const product = products.find(item => item.id === id);
 
   if (!product) {
     return {
@@ -60,9 +61,7 @@ export async function generateMetadata({
 /* ──────────────────────────────────────────
    Page — passes product and related products to client component.
 ────────────────────────────────────────── */
-export function generateStaticParams() {
-  return getAllProducts().map(p => ({ id: p.id }));
-}
+export const dynamic = "force-dynamic";
 
 export default async function ProductPage({
   params,
@@ -72,7 +71,8 @@ export default async function ProductPage({
   const { id } = await params;
 
   // Fetch both product and related products in parallel
-  const product = getProductById(id);
+  const { products } = await loadStoreCatalog();
+  const product = products.find(item => item.id === id);
 
   if (!product) {
     notFound();
@@ -80,7 +80,7 @@ export default async function ProductPage({
   // The encrypted hoodie needs a message, so it is bought from the customizer.
   if (product.customizable) redirect("/encrypt");
 
-  const relatedProducts = getRelatedProducts(id, 4);
+  const relatedProducts = products.filter(item => item.id !== id && !item.customizable).slice(0, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -111,7 +111,7 @@ export default async function ProductPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <ProductClient product={product as Product} relatedProducts={relatedProducts as Product[]} />
     </>

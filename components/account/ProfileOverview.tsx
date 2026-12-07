@@ -1,4 +1,6 @@
 "use client";
+import { authenticatedFetch } from "@/lib/authenticatedFetch";
+import T from "@/components/T";
 
 import { useState, useEffect } from "react";
 import { onAuthStateChanged, User as FirebaseUser } from "firebase/auth";
@@ -8,6 +10,8 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function ProfileOverview() {
+  const { lang: translationLanguage } = useLanguage();
+  const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
     const { t } = useLanguage();
     const [user, setUser] = useState<FirebaseUser | null>(null);
     const [loading, setLoading] = useState(true);
@@ -30,7 +34,7 @@ export default function ProfileOverview() {
             if (currentUser) {
                 try {
                     // ✅ Load data via API route (REST API)
-                    const res = await fetch(`/api/user-data?uid=${currentUser.uid}`);
+                    const res = await authenticatedFetch(`/api/user-data?uid=${currentUser.uid}`);
                     if (res.ok) {
                         const data = await res.json();
                         if (data) {
@@ -94,7 +98,7 @@ export default function ProfileOverview() {
 
         setSaving(true);
         try {
-            const res = await fetch("/api/user-data", {
+            const res = await authenticatedFetch("/api/user-data", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ uid: user.uid, ...formData }),
@@ -133,28 +137,28 @@ export default function ProfileOverview() {
             {/* Subscribe card */}
             <div className="flex flex-col gap-4 rounded-xl bg-[#202020] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
                 <div>
-                    <p className="text-sm font-semibold text-bone">Subscribe with us</p>
-                    <p className="mt-1 text-xs text-bone/55">By doing that we&apos;ll reach you with our latest offers</p>
+                    <p className="text-sm font-semibold text-bone"><T en="Subscribe with us" ar="اشترك معانا" /></p>
+                    <p className="mt-1 text-xs text-bone/55"><T en="Get our latest offers by email" ar="استقبل أحدث العروض على بريدك الإلكتروني" /></p>
                 </div>
-                <Link href="/about?tab=contact" className="btn-green !px-6 !py-3 !text-sm">Subscribe now</Link>
+                <Link href="/about?tab=contact" className="btn-green !px-6 !py-3 !text-sm"><T en="Subscribe now" ar="اشترك الآن" /></Link>
             </div>
 
             {msg && <p role="status" className={`mt-5 text-sm ${msg.ok ? "text-[#00f23a]" : "text-red-400"}`}>{msg.text}</p>}
 
             {/* Personal information */}
             <div className="mt-10 flex items-center justify-between">
-                <h3 className="text-lg font-bold text-bone">Personal Information</h3>
-                {!editing && <button onClick={() => { setMsg(null); setEditing(true); }} className="flex items-center gap-1.5 text-xs font-medium text-[#00f23a]"><Pencil size={14} /> Edit</button>}
+                <h3 className="text-lg font-bold text-bone"><T en="Personal Information" ar="البيانات الشخصية" /></h3>
+                {!editing && <button onClick={() => { setMsg(null); setEditing(true); }} className="flex items-center gap-1.5 text-xs font-medium text-[#00f23a]"><Pencil size={14} /> <T en="Edit" ar="تعديل" /></button>}
             </div>
 
             {editing ? (
                 <div className="mt-6 grid gap-5 sm:grid-cols-2">
-                    {Field({ label: t("profile_first_name"), name: "firstName", placeholder: "First name" })}
-                    {Field({ label: t("profile_last_name"), name: "lastName", placeholder: "Last name" })}
+                    {Field({ label: t("profile_first_name"), name: "firstName", placeholder: translateText("First name", "الاسم الأول") })}
+                    {Field({ label: t("profile_last_name"), name: "lastName", placeholder: translateText("Last name", "اسم العائلة") })}
                     {Field({ label: t("profile_phone"), name: "phone", type: "tel", placeholder: "01xxxxxxxxx" })}
                     {Field({ label: t("profile_second_phone"), name: "secondPhone", type: "tel", placeholder: "01xxxxxxxxx" })}
-                    <div className="sm:col-span-2">{Field({ label: t("profile_address"), name: "address", placeholder: "Street, building" })}</div>
-                    {Field({ label: t("profile_apartment"), name: "apartment", placeholder: "Apt / area" })}
+                    <div className="sm:col-span-2">{Field({ label: t("profile_address"), name: "address", placeholder: translateText("Street, building", "الشارع ورقم المبنى") })}</div>
+                    {Field({ label: t("profile_apartment"), name: "apartment", placeholder: translateText("Apt / area", "الشقة أو المنطقة") })}
                     <div>
                         <label className="field-label">{t("profile_city")}</label>
                         <select name="city" value={formData.city} onChange={handleChange} className="field cursor-pointer">
@@ -166,29 +170,29 @@ export default function ProfileOverview() {
                         <button onClick={handleSave} disabled={saving} suppressHydrationWarning className="btn-green !px-8 !py-3 !text-sm disabled:opacity-50">
                             {saving ? <Loader2 className="animate-spin" size={16} /> : null}{t("profile_save")}
                         </button>
-                        <button onClick={() => { setEditing(false); setMsg(null); }} className="btn-outline !px-6 !py-3 !text-sm">Cancel</button>
+                        <button onClick={() => { setEditing(false); setMsg(null); }} className="btn-outline !px-6 !py-3 !text-sm"><T en="Cancel" ar="إلغاء" /></button>
                     </div>
                 </div>
             ) : (
                 <div className="mt-6 grid gap-x-10 gap-y-9 sm:grid-cols-2">
-                    <Item label="Name" value={fullName} />
-                    <Item label="Email Address" value={user?.email || ""} />
-                    <Item label="Phone number" value={formData.phone} />
-                    <Item label="Second phone" value={formData.secondPhone} />
+                    <Item label={translateText("Name", "الاسم")} value={fullName} />
+                    <Item label={translateText("Email Address", "البريد الإلكتروني")} value={user?.email || ""} />
+                    <Item label={translateText("Phone number", "رقم الموبايل")} value={formData.phone} />
+                    <Item label={translateText("Second phone", "رقم بديل")} value={formData.secondPhone} />
                 </div>
             )}
 
             {/* Address */}
             <div className="mt-14 flex items-center justify-between">
-                <h3 className="text-lg font-bold text-bone">Address</h3>
-                {!editing && <button onClick={() => { setMsg(null); setEditing(true); }} className="flex items-center gap-1.5 text-xs font-medium text-[#00f23a]">{hasAddress ? <Pencil size={14} /> : <Plus size={14} />} {hasAddress ? "Edit" : "Add"}</button>}
+                <h3 className="text-lg font-bold text-bone"><T en="Address" ar="العنوان" /></h3>
+                {!editing && <button onClick={() => { setMsg(null); setEditing(true); }} className="flex items-center gap-1.5 text-xs font-medium text-[#00f23a]">{hasAddress ? <Pencil size={14} /> : <Plus size={14} />} {hasAddress ? translateText("Edit", "تعديل")  : translateText("Add", "إضافة")}</button>}
             </div>
             {!editing && (hasAddress ? (
                 <p className="mt-4 text-sm leading-relaxed text-bone/80">
                     {formData.address}{formData.apartment ? `, ${formData.apartment}` : ""}<br />{formData.city}
                 </p>
             ) : (
-                <p className="mt-4 text-xs text-bone/55">You didn&apos;t add address yet</p>
+                <p className="mt-4 text-xs text-bone/55"><T en="You didn’t add address yet" ar="لسه ما أضفتش عنوان" /></p>
             ))}
         </div>
     );

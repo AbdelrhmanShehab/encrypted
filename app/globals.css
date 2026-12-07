@@ -381,7 +381,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .boot-glitch { position: relative; display: inline-block; align-self: flex-start; font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; letter-spacing: -.025em; line-height: 1; color: #00f23a; text-shadow: 0 0 22px rgba(0,242,58,.55); }
 .boot-glitch::before, .boot-glitch::after { content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
 .boot-glitch::before { color: #eafff0; clip-path: inset(0 0 60% 0); }
-.boot-glitch::after { color: #ff3ec8; clip-path: inset(60% 0 0 0); }
+.boot-glitch::after { color: #00f23a; clip-path: inset(60% 0 0 0); }
 .boot-glitch.is-in { animation: bg-main .9s steps(1) 1; }
 .boot-glitch.is-in::before { animation: bg-a-in .9s steps(1) 1, bg-a 4s 1s steps(1) infinite; }
 .boot-glitch.is-in::after { animation: bg-b-in .9s steps(1) 1, bg-b 4s 1s steps(1) infinite; }
@@ -438,9 +438,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 @keyframes thread-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .sleeve-flip { animation: sleeve-flip .45s cubic-bezier(.2,.7,.3,1) both; transform-origin: center; }
 @keyframes sleeve-flip { from { opacity: 0; transform: rotateY(-70deg) scale(.96); } to { opacity: 1; transform: none; } }
-.encrypt-progress { animation: encrypt-progress .9s linear forwards; }
-@keyframes encrypt-progress { from { width: 0; } to { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .stitch-flash, .thread-sweep, .sleeve-flip, .encrypt-progress { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .stitch-flash, .thread-sweep, .sleeve-flip { animation: none !important; } }
 
 /* ── Arabic (dir=rtl) ── Arabic letters must join, so no letter-spacing; the pixel font has no
    Arabic glyphs, so terminal-style labels fall back to Plex Arabic. The intro stays English. */
@@ -448,3 +446,70 @@ html[lang="ar"] body { font-family: var(--font-arabic), var(--font-plex-sans), s
 html[lang="ar"] [class*="tracking-"]:not([dir="ltr"]):not([dir="ltr"] *) { letter-spacing: 0; }
 html[lang="ar"] [class*="font-terminal"]:not([dir="ltr"]):not([dir="ltr"] *) { font-family: var(--font-terminal), var(--font-arabic), monospace; }
 html[lang="ar"] .page-title:not([dir="ltr"] *), html[lang="ar"] .section-title:not([dir="ltr"] *), html[lang="ar"] h1:not([dir="ltr"] *), html[lang="ar"] h2:not([dir="ltr"] *), html[lang="ar"] h3:not([dir="ltr"] *) { font-family: var(--font-arabic), var(--font-manrope), sans-serif; }
+
+.secret-title-scan {
+  color: var(--color-neon);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .secret-title-scan {
+    animation: secret-title-pulse 3s ease-in-out 2;
+  }
+}
+
+@keyframes secret-title-pulse {
+  0%, 30%, 100% { color: var(--color-neon); text-shadow: none; }
+  55% { color: #b1ffbf; text-shadow: 0 0 12px #00f23777; }
+}
+
+.secret-example-layer { grid-area: 1 / 1; opacity: 0; }
+.secret-example-static { opacity: 1; }
+.secret-example-text { align-self: center; font-size: .875rem; font-weight: 600; }
+.secret-example-bits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .125rem .5rem;
+  font-family: var(--font-terminal), monospace;
+  font-size: clamp(15px, 1.5vw, 18px);
+  letter-spacing: .06em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .secret-example-layer { animation: secret-example-cycle 12s linear infinite; }
+}
+
+@keyframes secret-example-cycle {
+  0%, 25%, 100% { opacity: 0; filter: blur(2px); }
+  3%, 21% { opacity: 1; filter: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cart-added-check {
+    animation: cart-added-check 280ms ease-out both;
+  }
+}
+
+@keyframes cart-added-check {
+  0% { opacity: .3; transform: scale(.75); }
+  55% { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 0 4px currentColor); }
+  100% { opacity: 1; transform: scale(1); filter: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cart-added-toast {
+    animation: cart-added-toast 260ms ease-out both;
+  }
+}
+
+@keyframes cart-added-toast {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:root {
+  --font-manrope: "Manrope";
+  --font-plex-sans: "IBM Plex Sans";
+  --font-plex-mono: "IBM Plex Mono";
+  --font-arabic: "IBM Plex Sans Arabic";
+  --font-terminal: "VT323";
+}

@@ -7,6 +7,7 @@ export interface ProductVariant {
   size: string;
 
   stock: number; // stock per size + color
+  price?: number;
   fit?: string; // e.g. "small", "true to size", "large"
 }
 

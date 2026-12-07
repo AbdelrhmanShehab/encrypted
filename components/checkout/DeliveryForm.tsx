@@ -1,4 +1,7 @@
 "use client";
+import { authenticatedFetch } from "@/lib/authenticatedFetch";
+import T from "@/components/T";
+import { egyptPhone } from "@/lib/checkoutValidation";
 
 import { useCheckout } from "../../context/CheckoutContext";
 import { useAuth } from "../../context/AuthContext";
@@ -62,8 +65,7 @@ export default function DeliveryForm() {
   };
 
   const validatePhone = (phone: string | undefined, field: "phone" | "secondPhone") => {
-    const regex = /^01[0-9]{9}$/; // Egyptian mobile format
-    if (phone && !regex.test(phone)) {
+    if (phone?.trim() && !egyptPhone(phone)) {
       setErrors(prev => ({
         ...prev,
         [field]: t("checkout_invalid_phone"),
@@ -75,7 +77,7 @@ export default function DeliveryForm() {
     if (!user) return;
 
     try {
-      const res = await fetch(`/api/user-data?uid=${user.uid}`);
+      const res = await authenticatedFetch(`/api/user-data?uid=${user.uid}`);
       if (!res.ok) return;
       const freshData = await res.json();
 
@@ -120,9 +122,9 @@ export default function DeliveryForm() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold text-bone">Delivery</h2>
+        <h2 className="text-2xl font-bold text-bone"><T en="Delivery" ar="التوصيل" /></h2>
         <div className="flex items-center gap-3">
-          <Link href="/account" className="text-[11px] font-semibold uppercase tracking-widest text-bone/50 transition hover:text-[#00f23a]">{t("checkout_go_to_account")}</Link>
+          {user && <Link href="/account" className="text-[11px] font-semibold uppercase tracking-widest text-bone/50 transition hover:text-[#00f23a]">{t("checkout_go_to_account")}</Link>}
           {userData && (
             <button type="button" onClick={autoFillFromProfile} className="btn-outline !py-2 !text-[11px]">{t("checkout_fill_profile")}</button>
           )}
@@ -131,8 +133,8 @@ export default function DeliveryForm() {
 
       <div className="grid gap-x-5 gap-y-5 sm:grid-cols-3">
         <div>
-          <label className="field-label">Country</label>
-          <select disabled value="Egypt" className="field cursor-not-allowed"><option>Egypt</option></select>
+          <label className="field-label"><T en="Country" ar="الدولة" /></label>
+          <select disabled value="Egypt" className="field cursor-not-allowed"><option value="Egypt"><T en="Egypt" ar="مصر" /></option></select>
         </div>
         <div className="sm:col-span-2">
           <label className="field-label">{t("checkout_address")}</label>
@@ -165,12 +167,12 @@ export default function DeliveryForm() {
           <Err k="city" />
         </div>
         <div>
-          <label className="field-label">Area</label>
+          <label className="field-label"><T en="Area" ar="المنطقة" /></label>
           <input value={order.delivery.apartment} onChange={(e) => updateDelivery("apartment", e.target.value)} className={cls("apartment")} placeholder={t("checkout_apartment_placeholder")} />
           <Err k="apartment" />
         </div>
         <div>
-          <label className="field-label">{t("checkout_second_phone")}</label>
+          <label className="field-label">{t("checkout_second_phone")} <T en="(optional)" ar="(اختياري)" /></label>
           <input value={order.delivery.secondPhone || ""} onChange={(e) => updateDelivery("secondPhone", e.target.value)} onBlur={() => validatePhone(order.delivery.secondPhone, "secondPhone")} placeholder="01xxxxxxxxx" className={cls("secondPhone")} />
           <Err k="secondPhone" />
         </div>

@@ -1,4 +1,6 @@
 "use client";
+import { catalogArabic } from "@/lib/catalogCopy";
+import T from "@/components/T";
 
 import Image from "next/image";
 import { X } from "lucide-react";
@@ -20,8 +22,8 @@ export default function CartItemRow({ item, compact = false }: { item: CartItem;
         <Image src={item.image} alt={item.title} fill sizes="120px" className="object-cover" />
       </div>
       <div className="min-w-0 flex-1 pe-6">
-        <p className="truncate text-[11px] font-semibold uppercase text-bone md:text-xs">{item.title}</p>
-        <p className="mt-1 text-[11px] text-[#00f23a]">{item.size} / {item.color}</p>
+        <p className="truncate text-[11px] font-semibold uppercase text-bone md:text-xs"><T en={item.title} ar={catalogArabic(item.title)} /></p>
+        <p className="mt-1 text-[11px] text-[#00f23a]">{item.size} / <T en={item.color} ar={catalogArabic(item.color)} /></p>
         {msg && <p dir="auto" className="mt-1.5 inline-block max-w-full truncate rounded border px-2 py-0.5 font-[family-name:var(--font-terminal)] text-[13px] tracking-[.06em]" style={{ color: pink ? "#ff3ec8" : "#00f23a", borderColor: pink ? "#ff3ec855" : "#00f23a55" }}>&gt; {msg}</p>}
         <div className={`mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 ${compact ? "" : "md:mt-4"}`}>
           <div className="flex items-center gap-2 text-[11px] text-bone">

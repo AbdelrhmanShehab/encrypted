@@ -4,7 +4,6 @@ import { CartProvider } from "../context/CartContext";
 import { CartSidebar } from "../components/CardSiderbar";
 import { AuthProvider } from "../context/AuthContext";
 import { FavoritesProvider } from "../context/FavoritesContext";
-import { Manrope, IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Arabic, VT323 } from "next/font/google";
 import { LanguageProvider } from "../context/LanguageContext";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -13,50 +12,13 @@ import { Suspense } from "react";
 import MaintenanceGuard from "../components/MaintenanceGuard";
 import ErrorBoundary from "../components/ErrorBoundary";
 
-// Display: Manrope. Body: compact IBM Plex Sans with a mono terminal accent.
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-manrope",
-});
-
-const terminal = VT323({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-  variable: "--font-terminal",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-  variable: "--font-plex-mono",
-});
-
-// Arabic messages and copy: the Latin fonts have no Arabic glyphs, so Arabic falls through to this.
-const plexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "600", "700"],
-  display: "swap",
-  variable: "--font-arabic",
-});
-
-const plexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-plex-sans",
-});
-
 export const metadata: Metadata = {
   title: {
-    default: "Encrypted | Menswear, decoded.",
+    default: "Encrypted | ملابس رجالي بتصميم مصري",
     template: "%s | Encrypted",
   },
   description:
-    "Encrypted is an Egyptian menswear brand: streetwear and everyday essentials designed in Cairo.",
+    "Encrypted علامة مصرية للملابس الرجالي بتصاميم يومية من القاهرة.",
   keywords: [
     "Encrypted",
     "Encrypted menswear",
@@ -82,9 +44,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "ar_EG",
     siteName: "Encrypted",
-    title: "Encrypted | Menswear, decoded.",
+    title: "Encrypted | ملابس رجالي بتصميم مصري",
     description:
       "Egyptian menswear, streetwear and everyday essentials from Encrypted.",
   },
@@ -108,10 +70,13 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const lang = (await cookies()).get("lang")?.value === "ar" ? "ar" : "en";
+  const lang = (await cookies()).get("lang")?.value === "en" ? "en" : "ar";
   return (
-  <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning className={`${manrope.variable} ${plexMono.variable} ${plexSans.variable} ${plexArabic.variable} ${terminal.variable}`}>
-      <body className="font-body">
+  <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
+    <head>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&family=VT323&display=swap" />
+  </head>
+    <body className="font-body">
         <ErrorBoundary>
           <LanguageProvider initialLang={lang}>
             <AuthProvider>

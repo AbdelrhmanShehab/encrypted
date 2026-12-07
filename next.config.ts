@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+const storefrontUrl = process.env.NEXT_PUBLIC_BASE_URL;
+const storefrontImages = storefrontUrl?.startsWith("https://")
+  ? [{ protocol: "https" as const, hostname: new URL(storefrontUrl).hostname, pathname: "/products/**" },
+     { protocol: "https" as const, hostname: new URL(storefrontUrl).hostname, pathname: "/sleeves/**" }]
+  : [];
+
 const nextConfig: NextConfig = {
   // Pin the workspace root; otherwise Turbopack can infer E:\ and fail to resolve tailwindcss.
   turbopack: {
@@ -7,6 +13,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      ...storefrontImages,
       {
         protocol: "https",
         hostname: "firebasestorage.googleapis.com",

@@ -1,4 +1,5 @@
 "use client";
+import T from "@/components/T";
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -97,7 +98,7 @@ export default function ReviewSection({ productId, averageRating = 0, reviewCoun
             <form onSubmit={handleSubmit} className="space-y-4 bg-[#050705] p-6 rounded-2xl border border-bone/10">
               <p className="font-medium text-bone">{t("reviews_write")}</p>
               <div>
-                <p className="text-sm text-bone/55 mb-2">Tap a heart to rate:</p>
+                <p className="text-sm text-bone/55 mb-2"><T en="Tap a heart to rate:" ar="اختار عدد القلوب للتقييم" /></p>
                 <HeartRating rating={rating} interactive onRatingChange={setRating} size={24} />
               </div>
               <div>

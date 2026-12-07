@@ -1,7 +1,7 @@
 import Link from "next/link";
 import T from "@/components/T";
 
-const words: [string, string][] = [["Cairo Born", "مولود في القاهرة"], ["Own Design", "تصميمنا"], ["Streetwear", "ستريت وير"], ["Everyday", "كل يوم"], ["New Drops", "دروب جديدة"], ["Decoded", "متفكّك"]];
+const words: [string, string][] = [["Cairo Born", "من القاهرة"], ["Own Design", "تصميمنا"], ["Streetwear", "أزياء الشارع"], ["Everyday", "كل يوم"], ["New Drops", "مجموعات جديدة"], ["Decoded", "بتوقيع Encrypted"]];
 
 function Track({ hidden = false }: { hidden?: boolean }) {
   return (
@@ -26,7 +26,7 @@ export default function BrandSignal() {
     <section id="code" className="py-12 md:py-16" aria-label="The Encrypted code">
       <div className="site-container mb-6 flex items-center justify-between">
         <h2 className="section-title"><T en="The Encrypted Code" ar="كود Encrypted" /></h2>
-        <Link href="/products" className="border-b border-[#00f23a] text-xs text-[#00f23a] transition hover:text-bone"><T en="See all" ar="شوف الكل" /></Link>
+        <Link href="/products" className="border-b border-[#00f23a] text-xs text-[#00f23a] transition hover:text-bone"><T en="See all" ar="عرض الكل" /></Link>
       </div>
       <div dir="ltr" className="group overflow-hidden border-y border-[#00f23a]/40 py-6 md:py-8">
         <div className="animate-marquee flex w-max group-hover:[animation-play-state:paused]">

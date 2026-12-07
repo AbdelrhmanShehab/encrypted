@@ -1,4 +1,5 @@
 "use client";
+import { authenticatedFetch } from "@/lib/authenticatedFetch";
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
@@ -27,7 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (firebaseUser) {
         try {
-          const res = await fetch(`/api/user-data?uid=${firebaseUser.uid}`);
+          const res = await authenticatedFetch(`/api/user-data?uid=${firebaseUser.uid}`);
           if (res.ok) {
             setUserData(await res.json());
           } else {

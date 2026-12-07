@@ -1,6 +1,8 @@
 "use client";
+import { catalogArabic } from "@/lib/catalogCopy";
+import T from "@/components/T";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, ShoppingBag } from "lucide-react";
@@ -8,7 +10,6 @@ import type { Product } from "@/data/product";
 import { useCart } from "@/context/CartContext";
 import { swatch } from "@/lib/colors";
 import { backImage, colorImage } from "@/lib/productImages";
-import { flyToCart } from "@/lib/flyToCart";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatPrice } from "@/lib/price";
 
@@ -31,8 +32,9 @@ export default function CollectionCard({ product, priority }: { product: Product
   const [added, setAdded] = useState("");
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
-  const frame = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const color = colors[index] ?? "";
   const href = `/product/${product.id}${index > 0 ? `?color=${encodeURIComponent(color)}` : ""}`;
@@ -75,7 +77,7 @@ export default function CollectionCard({ product, priority }: { product: Product
         productId: product.id,
         variantId: variant.id || `${color}-${size}`,
         title: product.title,
-        price,
+        price: variant.price ?? price,
         image,
         color,
         size,
@@ -84,7 +86,6 @@ export default function CollectionCard({ product, priority }: { product: Product
       },
       { open: false },
     );
-    flyToCart(frame.current, frame.current?.querySelector<HTMLImageElement>(`img[data-color="${color}"]`)?.currentSrc || image);
     setPicking(false);
     setAdded(size);
     clearTimeout(timer.current);
@@ -94,7 +95,6 @@ export default function CollectionCard({ product, priority }: { product: Product
   return (
     <div className="group">
       <div
-        ref={frame}
         className="relative aspect-[4/5] touch-pan-y select-none overflow-hidden rounded-2xl border border-bone/10 bg-[#0c110d]"
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -128,7 +128,7 @@ export default function CollectionCard({ product, priority }: { product: Product
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-base font-bold uppercase tracking-tight text-bone md:text-lg">
-            <Link href={href} className="hover:text-[#00f23a]">{product.title}</Link>
+            <Link href={href} className="hover:text-[#00f23a]"><T en={product.title} ar={catalogArabic(product.title)} /></Link>
           </h3>
           {colors.length > 0 && (
             <div className="mt-2 flex items-center gap-2" role="group" aria-label={ar ? "الألوان المتاحة" : "Available colors"}>
@@ -162,8 +162,8 @@ export default function CollectionCard({ product, priority }: { product: Product
               <button type="button" onClick={() => setPicking(false)} aria-label={ar ? "إلغاء" : "Cancel"} className="w-11 rounded border border-bone/20 text-bone/60 hover:text-bone">✕</button>
             </div>
           ) : (
-            <button type="button" onClick={() => setPicking(true)} suppressHydrationWarning className="btn-green h-full w-full">
-              {added ? <><Check size={16} /> {ar ? "اتضاف" : "Added"} ({color}, {added})</> : <><ShoppingBag size={16} /> {ar ? "ضيف للشنطة" : "Add to cart"}</>}
+            <button type="button" onClick={() => setPicking(true)} aria-live="polite" suppressHydrationWarning className="btn-green h-full w-full">
+              {added ? <><Check size={16} className="cart-added-check" aria-hidden /> {ar ? "تمت الإضافة للسلة" : "Added to cart"}</> : <><ShoppingBag size={16} /> {ar ? "ضيف للشنطة" : "Add to cart"}</>}
             </button>
           )}
         </div>

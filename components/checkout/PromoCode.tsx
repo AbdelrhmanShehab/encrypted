@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
 import { useCheckout } from '@/context/CheckoutContext';
+import { checkoutMessage } from "@/lib/checkoutCopy";
 import { useLanguage } from '@/context/LanguageContext';
-import { authenticatedFetch } from '@/lib/authenticatedFetch';
+import { checkoutFetch } from '@/lib/authenticatedFetch';
 
 type Result = { key: string; discount?: number; error?: string };
 export default function PromoCode() {
+  const { lang: translationLanguage } = useLanguage();
+  const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
   const { order, setOrder, quote, quoteError } = useCheckout();
   const { lang } = useLanguage();
   const [code, setCode] = useState(order.couponCode || '');
@@ -21,7 +24,7 @@ export default function PromoCode() {
     if (!activeCode) return;
     const id = ++sequence.current;
     const controller = new AbortController();
-    authenticatedFetch('/api/promocodes/validate', {
+    checkoutFetch('/api/promocodes/validate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ couponCode: activeCode, items: JSON.parse(cart) }), signal: controller.signal,
     }).then(async response => {
@@ -43,13 +46,13 @@ export default function PromoCode() {
   return <div>
     <label htmlFor="promo-code" className="field-label">{ar ? 'كود الخصم' : 'Discount Code'}</label>
     <div className="flex gap-3">
-      <input id="promo-code" maxLength={100} value={code} placeholder="Discount" onChange={e => setCode(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }} aria-describedby="promo-feedback" aria-invalid={!!error} className="field min-w-0 flex-1 !py-3" />
+      <input id="promo-code" maxLength={100} value={code} placeholder={translateText("Discount", "كود الخصم")} onChange={e => setCode(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } }} aria-describedby="promo-feedback" aria-invalid={!!error} className="field min-w-0 flex-1 !py-3" />
       <button type="button" disabled={checking} onClick={apply} className="btn-green !px-8 !text-sm disabled:opacity-50">{checking ? (ar ? 'جاري التحقق...' : 'Checking...') : (ar ? 'تطبيق' : 'Apply')}</button>
-      {activeCode && <button type="button" onClick={() => { sequence.current++; setCode(''); setResult(null); setOrder(prev => ({ ...prev, couponCode: '' })); }} className="btn-outline !px-4 !text-sm">{ar ? 'إزالة' : 'Remove'}</button>}
+      {activeCode && <button type="button" onClick={() => { sequence.current++; setCode(''); setResult(null); setOrder(prev => ({ ...prev, couponCode: '' })); }} className="btn-outline !px-4 !text-sm">{ar ? 'إزالة' : translateText("Remove", "إزالة")}</button>}
     </div>
     <div id="promo-feedback" aria-live="polite" aria-atomic="true" className="mt-2 text-sm">
       {checking ? <p role="status" className="text-bone/60">{ar ? 'جاري التحقق من الكود...' : 'Checking promo code...'}</p>
-        : error ? <p role="alert" className="text-red-400">{error}</p>
+        : error ? <p role="alert" className="text-red-400">{checkoutMessage(error, translationLanguage)}</p>
         : activeCode && result?.key === key && discount !== undefined ? <p role="status" className="text-[#00f23a]">{ar ? `تم تطبيق الكود ${activeCode}. وفرت ${discount.toLocaleString("en-US")} جنيه.` : `Promo code ${activeCode} applied. You save EGP ${discount.toLocaleString("en-US")}.`}</p>
         : null}
       {!checking && !error && quoteError && <p role="alert" className="text-red-400">{quoteError}</p>}

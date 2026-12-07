@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LoginClient from "./LoginClient";
 
 export const metadata: Metadata = {
-  title: "Login",
+  title: "تسجيل الدخول",
   description: "Sign in to Encrypted to track orders, save menswear picks, and check out faster.",
   robots: {
     index: false,

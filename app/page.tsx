@@ -3,8 +3,7 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/home/Hero";
 import MobileLanding from "@/components/home/MobileLanding";
 import Collection from "@/components/home/Collection";
-import { getAllProducts } from "@/lib/catalog";
-import { Product } from "@/data/product";
+import { loadStoreCatalog } from "@/lib/storeCatalog";
 import type { Metadata } from "next";
 import Script from "next/script";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -17,20 +16,20 @@ import SleeveStory from "@/components/home/SleeveStory";
 import SecretCards from "@/components/home/SecretCards";
 
 export const metadata: Metadata = {
-  title: { absolute: "Encrypted | Menswear, decoded." },
+  title: { absolute: "Encrypted | ملابس رجالي بتصميم مصري" },
   description:
-    "Shop Encrypted: Egyptian menswear, streetwear and everyday essentials designed in Cairo.",
+    "تسوّق من Encrypted ملابس رجالي بتصميم مصري من القاهرة.",
   openGraph: {
-    title: "Encrypted | Menswear, decoded.",
+    title: "Encrypted | ملابس رجالي بتصميم مصري",
     description:
-      "Shop Encrypted: Egyptian menswear, streetwear and everyday essentials designed in Cairo.",
+      "تسوّق من Encrypted ملابس رجالي بتصميم مصري من القاهرة.",
   },
 };
 
-export default function Home() {
-  // Product-first storefront: the catalogue is static (lib/catalog.ts) until a database is added.
-  const products: Product[] = getAllProducts();
-  const unavailable = false;
+export default async function Home() {
+  const catalog = await loadStoreCatalog();
+  const products = catalog.products.filter(product => !product.customizable);
+  const { unavailable } = catalog;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -40,7 +39,7 @@ export default function Home() {
         name: "Encrypted",
         description:
           "An Egyptian menswear brand: streetwear and everyday essentials.",
-        inLanguage: "en-US",
+        inLanguage: ["ar-EG", "en"],
       },
       {
         "@type": "Organization",

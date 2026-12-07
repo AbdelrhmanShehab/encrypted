@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ConfirmationClient from "./ConfirmationClient";
 
 export const metadata: Metadata = {
-  title: "Order Confirmation",
+  title: "تأكيد الطلب",
   description: "Your order has been placed with Encrypted. View your order summary and delivery details.",
   robots: {
     index: false,

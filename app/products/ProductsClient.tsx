@@ -1,4 +1,6 @@
 "use client";
+import T from "@/components/T";
+import { catalogArabic } from "@/lib/catalogCopy";
 
 import { Suspense, useEffect, useMemo, useState, memo, useCallback } from "react";
 import { Product } from "../../data/product";
@@ -20,35 +22,29 @@ type Category = {
   slug: string;
 };
 
-/* ---------------- MODULE-LEVEL CACHE (fetch once per session, NO Firebase SDK) ---------------- */
+/* ---------------- CATALOG REQUEST ---------------- */
 
 let _cachedProducts: Product[] | null = null;
 let _cachedCategories: Category[] | null = null;
 let _fetchPromise: Promise<{ products: Product[]; categories: Category[] }> | null = null;
 
 async function fetchProductsOnce() {
-  if (_cachedProducts && _cachedCategories) {
-    return { products: _cachedProducts, categories: _cachedCategories };
-  }
   if (_fetchPromise) return _fetchPromise;
 
-  // ✅ Calls our own Next.js API route — uses Firestore REST API internally.
-  // No Firebase SDK on the client = no channel/WebSocket connections.
   _fetchPromise = fetch("/api/products")
     .then(res => {
       if (!res.ok) throw new Error("Failed to fetch products");
       return res.json();
     })
     .then(data => {
-            _cachedProducts = (Array.isArray(data.products) ? data.products : []).filter((p: Product) => p && p.id);
-      _cachedCategories = [];
+      _cachedProducts = (Array.isArray(data.products) ? data.products : []).filter((p: Product) => p && p.id);
+      _cachedCategories = Array.isArray(data.categories) ? data.categories : [];
       return { products: _cachedProducts!, categories: _cachedCategories! };
     })
     .catch(err => {
-      _fetchPromise = null; // allow retry on next mount
       console.error("Products fetch error:", err);
       return { products: [], categories: [] };
-    });
+    }).finally(() => { _fetchPromise = null; });
 
   return _fetchPromise;
 }
@@ -105,6 +101,8 @@ function Check({ checked, label, onChange }: { checked: boolean; label: React.Re
 /* ---------------- MAIN CONTENT ---------------- */
 
 function ProductsContent() {
+  const { lang: translationLanguage } = useLanguage();
+  const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLanguage();
@@ -190,7 +188,7 @@ function ProductsContent() {
     if (filterCategory) result = result.filter(p => p.category === filterCategory);
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      result = result.filter(p => p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      result = result.filter(p => p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || [p.title, p.description, p.category].some(value => catalogArabic(value).includes(q)));
     }
     if (sizes.length) result = result.filter(p => p.variants?.some(v => sizes.includes(v.size) && v.stock > 0));
     if (colors.length) result = result.filter(p => p.variants?.some(v => colors.includes(v.color)));
@@ -207,48 +205,48 @@ function ProductsContent() {
   const safePage = Math.min(page, totalPages);
   const visibleProducts = useMemo(() => filteredProducts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE), [filteredProducts, safePage]);
 
-  const sortOptions: { value: SortType; label: string }[] = [
-    { value: "price-high", label: "Price from high to low" },
-    { value: "price-low", label: "Price from low to high" },
-    { value: "best", label: "Best selling" },
-    { value: "new", label: "New arrivals" },
+  const sortOptions: { value: SortType; label: string; labelAr: string }[] = [
+    { value: "price-high", label: "Price from high to low", labelAr: "السعر من الأعلى للأقل" },
+    { value: "price-low", label: "Price from low to high", labelAr: "السعر من الأقل للأعلى" },
+    { value: "best", label: "Best selling", labelAr: "الأكثر مبيعًا" },
+    { value: "new", label: "New arrivals", labelAr: "وصل حديثًا" },
   ];
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
   const apply = () => { setFilterCategory(draftCategory); setSizes(draftSizes); setColors(draftColors); resetPage(); setPanel(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const surprise = () => { if (filteredProducts.length) router.push(`/product/${filteredProducts[Math.floor(Math.random() * filteredProducts.length)].id}`); };
 
-  const pageTitle = sort === "new" && !filterCategory ? "New Drops" : filterCategory ? (categories.find(c => c.slug === filterCategory)?.name ?? filterCategory.replace(/-/g, " ")) : "All Clothing";
+  const pageTitle = sort === "new" && !filterCategory ? translateText("New Drops", "المجموعة الجديدة") : filterCategory ? (categories.find(c => c.slug === filterCategory)?.name ?? filterCategory.replace(/-/g, " ")) : translateText("All Clothing", "كل الملابس");
 
   const sidebar = (
     <aside className="text-bone">
       <div className="relative mb-6">
-        <input type="text" placeholder={t("search_placeholder") || "Search products..."} value={searchQuery} onChange={e => { setSearchQuery(e.target.value); resetPage(); }} className="field !border-bone/20 pl-9" />
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#00f23a]" />
+        <input type="text" placeholder={t("search_placeholder") || "Search products..."} value={searchQuery} onChange={e => { setSearchQuery(e.target.value); resetPage(); }} className="field !border-bone/20 ps-9" />
+        <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-[#00f23a]" />
       </div>
-      <Section title="Sort By" open={open.sort} onToggle={() => setOpen(o => ({ ...o, sort: !o.sort }))}>
+      <Section title={translateText("Sort By", "الترتيب حسب")} open={open.sort} onToggle={() => setOpen(o => ({ ...o, sort: !o.sort }))}>
         {sortOptions.map(o => (
-          <button key={o.value} onClick={() => { setSort(sort === o.value ? "" : o.value); resetPage(); }} className={`block text-left text-[11px] transition hover:text-bone ${sort === o.value ? "border-b border-[#00f23a] text-bone" : "text-bone/55"}`}>{o.label}</button>
+          <button key={o.value} onClick={() => { setSort(sort === o.value ? "" : o.value); resetPage(); }} className={`block text-left text-[11px] transition hover:text-bone ${sort === o.value ? "border-b border-[#00f23a] text-bone" : "text-bone/55"}`}><T en={o.label} ar={o.labelAr} /></button>
         ))}
       </Section>
-      <p className="pb-2 text-[11px] text-bone/60">Filter by:</p>
+      <p className="pb-2 text-[11px] text-bone/60"><T en="Filter by:" ar="التصفية حسب" /></p>
       {allSizes.length > 0 && (
-        <Section title="Size" open={open.size} onToggle={() => setOpen(o => ({ ...o, size: !o.size }))}>
+        <Section title={translateText("Size", "المقاس")} open={open.size} onToggle={() => setOpen(o => ({ ...o, size: !o.size }))}>
           <div className="flex flex-wrap gap-2">
             {allSizes.map(s => <button key={s} onClick={() => toggle(draftSizes, setDraftSizes, s)} aria-pressed={draftSizes.includes(s)} className={`grid h-8 min-w-9 place-items-center rounded-[4px] border px-2 text-[11px] ${draftSizes.includes(s) ? "border-[#00f23a] bg-[#00f23a] font-bold text-ink" : "border-bone/20 bg-[#161616] text-bone/70"}`}>{s}</button>)}
           </div>
         </Section>
       )}
       {allColors.length > 0 && (
-        <Section title="Color" open={open.color} onToggle={() => setOpen(o => ({ ...o, color: !o.color }))}>
+        <Section title={translateText("Color", "اللون")} open={open.color} onToggle={() => setOpen(o => ({ ...o, color: !o.color }))}>
           <div className="flex flex-wrap gap-2">
-            {allColors.map(c => <button key={c} title={c} aria-label={c} aria-pressed={draftColors.includes(c)} onClick={() => toggle(draftColors, setDraftColors, c)} className={`h-6 w-6 rounded-full border-2 ${draftColors.includes(c) ? "border-[#00f23a]" : "border-bone/30"}`} style={{ background: swatch(c) }} />)}
+            {allColors.map(c => <button key={c} title={translateText(c, catalogArabic(c))} aria-label={translateText(c, catalogArabic(c))} aria-pressed={draftColors.includes(c)} onClick={() => toggle(draftColors, setDraftColors, c)} className={`h-6 w-6 rounded-full border-2 ${draftColors.includes(c) ? "border-[#00f23a]" : "border-bone/30"}`} style={{ background: swatch(c) }} />)}
           </div>
         </Section>
       )}
       <div className="mt-6 space-y-3">
-        <button onClick={apply} className="btn-green w-full py-3">Apply filter</button>
-        <button onClick={surprise} className="btn-outline w-full py-3">Surprise me</button>
+        <button onClick={apply} className="btn-green w-full py-3"><T en="Apply filter" ar="تطبيق التصفية" /></button>
+        <button onClick={surprise} className="btn-outline w-full py-3"><T en="Surprise me" ar="اقترح لي قطعة" /></button>
       </div>
     </aside>
   );
@@ -267,7 +265,7 @@ function ProductsContent() {
     <section className="site-container py-8 md:py-10">
       {/* VIEW AS (desktop) */}
       <div className="mb-8 hidden items-center justify-center gap-3 text-[10px] uppercase text-bone/70 md:flex">
-        View as:
+        <T en="View as:" ar="طريقة العرض" />
         <button onClick={() => setDense(false)} aria-pressed={!dense} aria-label="3 columns" className={`flex gap-[3px] border p-1.5 ${!dense ? "border-[#00f23a]" : "border-[#00f23a]/40"}`}>{[0, 1, 2].map(i => <span key={i} className={`h-5 w-1.5 ${!dense ? "bg-[#00f23a]" : "bg-[#00f23a]/40"}`} />)}</button>
         <button onClick={() => setDense(true)} aria-pressed={dense} aria-label="4 columns" className={`flex gap-[3px] border p-1.5 ${dense ? "border-[#00f23a]" : "border-[#00f23a]/40"}`}>{[0, 1, 2, 3].map(i => <span key={i} className={`h-5 w-1 ${dense ? "bg-[#00f23a]" : "bg-[#00f23a]/40"}`} />)}</button>
       </div>
@@ -276,14 +274,14 @@ function ProductsContent() {
         <div>
           <div className="flex items-center justify-between md:block">
             <h1 className="section-title capitalize md:mb-8">{pageTitle}</h1>
-            <button onClick={() => setPanel(v => !v)} className="btn-outline px-3 py-2 md:hidden" aria-expanded={panel}>{panel ? <X size={14} /> : <SlidersHorizontal size={14} />} Filters</button>
+            <button onClick={() => setPanel(v => !v)} className="btn-outline px-3 py-2 md:hidden" aria-expanded={panel}>{panel ? <X size={14} /> : <SlidersHorizontal size={14} />} <T en="Filters" ar="التصفية" /></button>
           </div>
           <div className={`${panel ? "mt-5 block" : "hidden"} md:block`}>{sidebar}</div>
         </div>
 
         <div>
           {visibleProducts.length === 0 ? (
-            <p className="py-16 text-center text-bone/50">{t("search_no_results") || "No products found."}</p>
+            <p className="py-16 text-center text-bone/50">{t("search_no_results") || translateText("No products found.", "مفيش منتجات مطابقة.")}</p>
           ) : (
             <>
               <ProductGrid products={visibleProducts} dense={dense} />

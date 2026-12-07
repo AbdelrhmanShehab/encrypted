@@ -1,0 +1,58 @@
+import { cache } from "react";
+import { adminDb, hasFirebaseProject } from "./firebase-admin";
+import { ENCRYPTED_HOODIE_ID } from "./checkoutService";
+import type { Product, ProductVariant } from "@/data/product";
+
+function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Product | null {
+  if (data.isArchived || data.isActive === false || (data.status && data.status !== "active")) return null;
+  if (typeof data.title !== "string" || typeof data.price !== "number" || !Number.isFinite(data.price)) return null;
+  const variants = (Array.isArray(data.variants) ? data.variants : [])
+    .filter((v: ProductVariant) => v && typeof v.id === "string" && typeof v.color === "string" && typeof v.size === "string" && Number.isInteger(v.stock) && v.stock >= 0)
+    .map(({ id, color, size, stock, fit, price }: ProductVariant) => ({
+      id, color, size, stock,
+      ...(typeof fit === "string" ? { fit } : {}),
+      ...(typeof price === "number" && Number.isFinite(price) && price >= 0 ? { price } : {}),
+    }));
+  return {
+    id,
+    title: data.title,
+    description: typeof data.description === "string" ? data.description : "",
+    category: typeof data.category === "string" ? data.category : "",
+    brandName: "Encrypted",
+    price: data.price,
+    status: "active",
+    isBestSeller: data.isBestSeller === true,
+    customizable: id === ENCRYPTED_HOODIE_ID || data.customizable === true,
+    images: (Array.isArray(data.images) ? data.images : []).filter((image: unknown) => typeof image === "string"),
+    ...(data.colorImages && typeof data.colorImages === "object" ? { colorImages: data.colorImages } : {}),
+    ...(typeof data.originalPrice === "number" ? { originalPrice: data.originalPrice } : {}),
+    ...(data.createdAt?.toMillis ? { createdAt: data.createdAt.toMillis() } : {}),
+    variants,
+  };
+}
+
+export const loadStoreCatalog = cache(async () => {
+  if (!hasFirebaseProject()) return { products: [], unavailable: true };
+  try {
+    const snapshot = await adminDb().collection("products").get();
+    return {
+      products: snapshot.docs.map(doc => publicProduct(doc.id, doc.data())).filter((product): product is Product => product !== null),
+      unavailable: false,
+    };
+  } catch (error) {
+    console.error("Store catalogue unavailable", (error as { code?: string }).code ?? "query-failed");
+    return { products: [], unavailable: true };
+  }
+});
+
+export async function loadStoreCategories() {
+  if (!hasFirebaseProject()) return [];
+  const snapshot = await adminDb().collection("categories").get();
+  return snapshot.docs.flatMap(doc => {
+    const data = doc.data();
+    return data.isArchived || typeof data.name !== "string" ? [] : [{
+      id: doc.id, name: data.name, slug: typeof data.slug === "string" ? data.slug : doc.id,
+      ...(typeof data.image === "string" ? { image: data.image } : {}),
+    }];
+  });
+}

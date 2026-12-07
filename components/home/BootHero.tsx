@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "@/context/LanguageContext";
 
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -88,6 +89,8 @@ function Typed({ text, active, speed = 35, instant, onDone }: { text: string; ac
  * glitch-out → the page (compact title block + `children`) appears. Desktop skips all of it.
  */
 export default function BootHero({ children }: { children?: ReactNode }) {
+  const { lang: translationLanguage } = useLanguage();
+  const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
   const [stage, setStage] = useState<Stage>("cursor");
   const [typed, setTyped] = useState<string[]>([""]);
   const [rain, setRain] = useState(false);
@@ -163,10 +166,10 @@ export default function BootHero({ children }: { children?: ReactNode }) {
   }, [step]);
 
   const last = typed.length - 1;
-  const headline = ["Your words.", "Encoded in binary"];
+  const headline = [translateText("Your words.", "رسالتك الخاصة."), translateText("Encoded in binary", "بتتحوّل لكود")];
   return (
     <>
-      <section dir="ltr" lang="en" className={`relative flex flex-col overflow-hidden bg-ink md:hidden ${glitching ? "boot-out" : ""}`} style={{ minHeight: collapsed ? 0 : "calc(100svh - 57px)" }}>
+      <section dir={translationLanguage === "ar" ? "rtl" : "ltr"} lang={translationLanguage} className={`relative flex flex-col overflow-hidden bg-ink md:hidden ${glitching ? "boot-out" : ""}`} style={{ minHeight: collapsed ? 0 : "calc(100svh - 57px)" }}>
         {!collapsed && <HexRain active={rain} />}
         {!collapsed && <div className="absolute inset-0" style={{ background: "radial-gradient(60% 26% at 50% 52%, rgba(0,0,0,.8), transparent 75%)" }} />}
         {stage === "scan" && <div className="boot-scan" />}
@@ -175,7 +178,7 @@ export default function BootHero({ children }: { children?: ReactNode }) {
         {!collapsed && (
           <div className="relative z-10 px-5 pt-7 font-[family-name:var(--font-terminal)] text-[19px] leading-[1.5] tracking-[.08em] text-[#00f23a]" style={{ textShadow: "0 0 8px #00f23a88", opacity: stage === "title" ? 0.55 : 1, transition: "opacity .6s" }}>
             {typed.map((line, i) => (
-              <p key={i}>{line}{i === last && <span className="hero-cursor">█</span>}</p>
+              <p key={i}>{translationLanguage === "ar" ? ["بنجهّز المتجر…", "بنشفّر رسالتك…", "التخصيص جاهز"][i].slice(0, line.length) : line}{i === last && <span className="hero-cursor">█</span>}</p>
             ))}
           </div>
         )}
@@ -199,19 +202,19 @@ export default function BootHero({ children }: { children?: ReactNode }) {
             <div className="mt-6 flex items-center gap-3">
               <span className={`h-px flex-1 bg-[#00f23a] ${step >= 3 ? "boot-grow" : "opacity-0"}`} style={{ boxShadow: "0 0 8px #00f23a" }} />
               <span className="text-[15px] tracking-[.14em] text-[#00f23a]">
-                <Typed text="SAME HOODIE: DIFFERENT STORY" active={step >= 3} instant={skip || fast} speed={26} onDone={() => setStep((s) => Math.max(s, 5))} />
+                <Typed text={translateText("SAME HOODIE: DIFFERENT STORY", "نفس الهودي. قصة مختلفة.")} active={step >= 3} instant={skip || fast} speed={26} onDone={() => setStep((s) => Math.max(s, 5))} />
               </span>
             </div>
           </div>
         )}
         {stage === "title" && !collapsed && !leaving && (
-          <button type="button" onClick={() => skipNow(true)} aria-label="Scroll to the store" className="boot-bounce absolute bottom-3 left-1/2 z-40 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-full border border-[#00f23a]/50 bg-ink/60 text-[#00f23a] shadow-[0_0_18px_rgba(0,242,58,.35)] transition active:scale-95">
+          <button type="button" onClick={() => skipNow(true)} aria-label={translateText("Scroll to the store", "انتقل للمتجر")} className="boot-bounce absolute bottom-3 left-1/2 z-40 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-full border border-[#00f23a]/50 bg-ink/60 text-[#00f23a] shadow-[0_0_18px_rgba(0,242,58,.35)] transition active:scale-95">
             <ChevronDown aria-hidden size={36} strokeWidth={2.5} />
           </button>
         )}
         {!collapsed && !leaving && (
-          <button type="button" onClick={() => skipNow()} aria-label="Skip intro" style={{ animationDelay: ".5s", textShadow: "0 0 10px rgba(0,242,58,.7)" }} className="boot-in absolute bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-md border border-[#00f23a] bg-[#00f23a]/15 px-5 py-3 font-[family-name:var(--font-terminal)] text-[22px] leading-none tracking-[.2em] text-[#00f23a] shadow-[0_0_18px_rgba(0,242,58,.35)] transition active:scale-95 hover:bg-[#00f23a]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00f23a]">
-            SKIP <span aria-hidden>»</span>
+          <button type="button" onClick={() => skipNow()} aria-label={translateText("Skip intro", "تخطّي المقدمة")} style={{ animationDelay: ".5s", textShadow: "0 0 10px rgba(0,242,58,.7)" }} className="boot-in absolute bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-md border border-[#00f23a] bg-[#00f23a]/15 px-5 py-3 font-[family-name:var(--font-terminal)] text-[22px] leading-none tracking-[.2em] text-[#00f23a] shadow-[0_0_18px_rgba(0,242,58,.35)] transition active:scale-95 hover:bg-[#00f23a]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00f23a]">
+            {translateText("SKIP", "تخطّي")} <span aria-hidden>»</span>
           </button>
         )}
       </section>

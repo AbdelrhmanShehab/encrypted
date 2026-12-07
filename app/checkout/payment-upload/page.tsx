@@ -1,11 +1,15 @@
 "use client";
+import { checkoutMessage } from "@/lib/checkoutCopy";
+import T from "@/components/T";
+import { useLanguage } from "@/context/LanguageContext";
 
-import { authenticatedFetch } from "@/lib/authenticatedFetch";
+import { browserUuid } from "@/lib/browserUuid";
+import { checkoutFetch } from "@/lib/authenticatedFetch";
 import { useCheckout } from "../../../context/CheckoutContext";
 import { useCart } from "../../../context/CartContext";
-import { useAuth } from "../../../context/AuthContext";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, type ReactNode } from "react";
+import { formatPrice } from "@/lib/price";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Lock, Copy, Check, ImageUp, ShieldCheck } from "lucide-react";
@@ -24,16 +28,11 @@ function Shell({ children }: { children: ReactNode }) {
 }
 
 export default function PaymentUploadPage() {
+  const { lang: translationLanguage } = useLanguage();
+  const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
     const { order, shippingFee, quote, quoteError, quoteLoading } = useCheckout();
     const { clearCart } = useCart();
-    const { user, loading } = useAuth();
     const router = useRouter();
-
-    useEffect(() => {
-        if (!loading && !user) {
-            router.push("/login?redirect=/checkout/payment-upload&message=Please login to your account to complete your purchase.");
-        }
-    }, [loading, user, router]);
 
     const [file, setFile] = useState<File | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
@@ -44,13 +43,13 @@ export default function PaymentUploadPage() {
         const signature = JSON.stringify(order);
         try {
             const saved = JSON.parse(sessionStorage.getItem('checkout_request') || 'null');
-            checkoutReference.current = saved?.signature === signature ? saved.key : crypto.randomUUID();
+            checkoutReference.current = saved?.signature === signature ? saved.key : browserUuid();
             sessionStorage.setItem('checkout_request', JSON.stringify({ signature, key: checkoutReference.current }));
-        } catch { checkoutReference.current = crypto.randomUUID(); }
+        } catch { checkoutReference.current = browserUuid(); }
     }, [order]);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [copied, setCopied] = useState(false);
-    const instapayNumber = process.env.NEXT_PUBLIC_INSTAPAY_NUMBER || "01023202564";
+    const instapayNumber = process.env.NEXT_PUBLIC_INSTAPAY_NUMBER?.trim() || "";
     const copyNumber = () => { navigator.clipboard?.writeText(instapayNumber); setCopied(true); setTimeout(() => setCopied(false), 2000); };
 
     const subtotal = quote?.totals.subtotal ?? order.items.reduce(
@@ -93,9 +92,9 @@ export default function PaymentUploadPage() {
     };
 
     const handleSubmit = async () => {
-        if (!quote || quoteError || quoteLoading) { setError(quoteError || "Wait for checkout validation before paying."); return; }
+        if (!quote || quoteError || quoteLoading) { setError(quoteError || translateText("Wait for checkout validation before paying.", "استنى لحد ما نراجع الطلب قبل الدفع.")); return; }
         if (!file && amountDue > 0) {
-            setError("Please attach your Instapay transaction screenshot to proceed.");
+            setError(translateText("Please attach your Instapay transaction screenshot to proceed.", "ارفع صورة إيصال التحويل عشان تكمّل."));
             return;
         }
 
@@ -133,14 +132,13 @@ export default function PaymentUploadPage() {
                 ...(item.customization ? { customization: { message: item.customization.message } } : {}),
             }));
 
-            const response = await authenticatedFetch("/api/orders", {
+            const response = await checkoutFetch("/api/orders", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "Idempotency-Key": checkoutReference.current },
                 body: JSON.stringify({
                     couponCode: order.couponCode || "",
                     quotedTotal: quote.totals.total,
                     quotedDeposit: quote.payment.depositAmount,
-                    userId: user?.uid ?? null,
                     items: orderItems,
                     contact: {
                         email: order.contact.email,
@@ -164,7 +162,7 @@ export default function PaymentUploadPage() {
 
             const data = await response.json();
             if (!response.ok) {
-                setError(data.error ?? "Something went wrong. Please try again.");
+                setError(data.error ?? translateText("Something went wrong. Please try again.", "حصل خطأ. حاول مرة تانية."));
                 setUploading(false);
                 return;
             }
@@ -182,21 +180,28 @@ export default function PaymentUploadPage() {
 
     if (!quote || quoteError || quoteLoading) return <Shell>
         <div className={card}>
-            <p role={quoteError ? 'alert' : 'status'} className={quoteError ? 'text-red-400' : 'text-bone/70'}>{quoteError || 'Validating your checkout and payment amount...'}</p>
-            <button onClick={() => router.push('/checkout')} className="btn-outline">Back to checkout</button>
+            <p role={quoteError ? 'alert' : 'status'} className={quoteError ? 'text-red-400' : 'text-bone/70'}>{checkoutMessage(quoteError, translationLanguage) || translateText("Validating your checkout and payment amount...", "جاري مراجعة الطلب والمبلغ المطلوب…")}</p>
+            <button onClick={() => router.push('/checkout')} className="btn-outline"><T en="Back to checkout" ar="الرجوع لإتمام الطلب" /></button>
         </div>
     </Shell>;
 
     if (amountDue === 0) return <Shell>
         <div className={card}>
-            <h1 className="page-title">Confirm your order</h1>
-            <p className="text-sm text-bone/70">No payment is due now. Order total: <span className="text-[#00f23a]">EGP {total.toLocaleString("en-US")}</span>.</p>
-            {discount > 0 && <p className="text-sm text-bone/70">Promo {order.couponCode}: - EGP {discount.toLocaleString("en-US")}</p>}
-            {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+            <h1 className="page-title"><T en="Confirm your order" ar="تأكيد الطلب" /></h1>
+            <p className="text-sm text-bone/70"><T en="No payment is due now. Order total:" ar="لا يوجد مبلغ مطلوب دفعه الآن. إجمالي الطلب:" /> <span className="text-[#00f23a]">{formatPrice(total, translationLanguage)}</span>.</p>
+            {discount > 0 && <p className="text-sm text-bone/70"><T en="Promo" ar="كود الخصم" /> {order.couponCode}: - {formatPrice(discount, translationLanguage)}</p>}
+            {error && <p role="alert" className="text-sm text-red-400">{checkoutMessage(error, translationLanguage)}</p>}
             <div className="flex gap-3">
-                <button onClick={() => router.push('/checkout')} className="btn-outline">Back</button>
-                <button disabled={uploading} onClick={handleSubmit} className="btn-green flex-1 !py-3 !text-sm disabled:opacity-50">{uploading ? 'Submitting...' : 'Confirm order'}</button>
+                <button onClick={() => router.push('/checkout')} className="btn-outline"><T en="Back" ar="رجوع" /></button>
+                <button disabled={uploading} onClick={handleSubmit} className="btn-green flex-1 !py-3 !text-sm disabled:opacity-50">{uploading ? translateText("Submitting...", "جاري الإرسال…") : translateText("Confirm order", "تأكيد الطلب")}</button>
             </div>
+        </div>
+    </Shell>;
+
+    if (!instapayNumber) return <Shell>
+        <div className={card}>
+            <p role="alert"><T en="Payment is not configured yet. Please contact the store." ar="الدفع غير متاح حاليًا. تواصل مع خدمة العملاء." /></p>
+            <Link href="/checkout" className="btn-outline"><T en="Back to checkout" ar="الرجوع لإتمام الطلب" /></Link>
         </div>
     </Shell>;
 
@@ -206,31 +211,31 @@ export default function PaymentUploadPage() {
     return (
         <Shell>
             <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-bone/45">
-                <span>Delivery details</span>
+                <span><T en="Delivery details" ar="بيانات التوصيل" /></span>
                 <span>›</span>
-                <span className="font-semibold text-bone">Payment</span>
+                <span className="font-semibold text-bone"><T en="Payment" ar="الدفع" /></span>
                 <span>›</span>
-                <span>Done</span>
+                <span><T en="Done" ar="تم" /></span>
             </div>
 
             <div className={card}>
                 <div className="space-y-2">
-                    <h1 className="text-2xl font-bold text-bone">{isCOD ? "Confirm your order" : "Complete your payment"}</h1>
+                    <h1 className="text-2xl font-bold text-bone">{isCOD ? translateText("Confirm your order", "تأكيد الطلب") : translateText("Complete your payment", "أكمل الدفع")}</h1>
                     <p className="text-sm leading-relaxed text-bone/65">
                         {isCOD
-                            ? "Send a small deposit with Instapay to reserve your order. You pay the rest in cash when it arrives."
-                            : "Pay for your order with Instapay. It only takes a minute, and we confirm it as soon as we see your screenshot."}
+                            ? translateText("Send a small deposit with Instapay to reserve your order. You pay the rest in cash when it arrives.", "حوّل مقدم الحجز عبر إنستا باي، وادفع باقي المبلغ نقدًا عند الاستلام.")
+                            : translateText("Pay for your order with Instapay. It only takes a minute, and we confirm it as soon as we see your screenshot.", "حوّل قيمة الطلب عبر إنستا باي وارفع صورة الإيصال عشان نراجع الدفع ونأكد الطلب.")}
                     </p>
                 </div>
 
                 <div className="rounded-xl bg-ink p-5">
-                    <p className="text-xs text-bone/55">{isCOD ? "Deposit to send now" : "Amount to send"}</p>
-                    <p className="mt-1 text-3xl font-semibold text-bone">EGP {amountDue.toLocaleString("en-US")}</p>
+                    <p className="text-xs text-bone/55">{isCOD ? translateText("Deposit to send now", "المقدم المطلوب تحويله") : translateText("Amount to send", "المبلغ المطلوب تحويله")}</p>
+                    <p className="mt-1 text-3xl font-semibold text-bone">{formatPrice(amountDue, translationLanguage)}</p>
                     <div className="mt-4 space-y-1.5 border-t border-bone/10 pt-4 text-sm text-bone/60">
-                        <div className="flex justify-between"><span>Order subtotal</span><span>EGP {subtotal.toLocaleString("en-US")}</span></div>
-                        <div className="flex justify-between"><span>Shipping</span><span>EGP {shipping}</span></div>
-                        {discount > 0 && <div className="flex justify-between"><span>Promo {order.couponCode}</span><span>- EGP {discount.toLocaleString("en-US")}</span></div>}
-                        {isCOD && <div className="flex justify-between pt-1 text-bone"><span>Pay on delivery</span><span>EGP {remainingOnDelivery.toLocaleString("en-US")}</span></div>}
+                        <div className="flex justify-between"><span><T en="Order subtotal" ar="إجمالي المنتجات" /></span><span>{formatPrice(subtotal, translationLanguage)}</span></div>
+                        <div className="flex justify-between"><span><T en="Shipping" ar="التوصيل" /></span><span>{formatPrice(shipping, translationLanguage)}</span></div>
+                        {discount > 0 && <div className="flex justify-between"><span><T en="Promo" ar="كود الخصم" /> {order.couponCode}</span><span>- {formatPrice(discount, translationLanguage)}</span></div>}
+                        {isCOD && <div className="flex justify-between pt-1 text-bone"><span><T en="Pay on delivery" ar="المبلغ عند الاستلام" /></span><span>{formatPrice(remainingOnDelivery, translationLanguage)}</span></div>}
                     </div>
                 </div>
 
@@ -238,15 +243,15 @@ export default function PaymentUploadPage() {
                     <li className={stepCls}>
                         <span className={num}>1</span>
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-bone">Send the amount with Instapay</p>
-                            <p className="mt-1 text-xs text-bone/55">Open your banking app or Instapay and transfer to this number (Instapay or Vodafone Cash).</p>
+                            <p className="text-sm font-medium text-bone"><T en="Send the amount with Instapay" ar="حوّل المبلغ عبر إنستا باي" /></p>
+                            <p className="mt-1 text-xs text-bone/55"><T en="Open your banking app or Instapay and transfer to this number (Instapay or Vodafone Cash)." ar="حوّل المبلغ للرقم ده عبر تطبيق البنك أو إنستا باي أو فودافون كاش." /></p>
                             <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-bone/10 bg-ink px-4 py-3">
                                 <div className="min-w-0">
                                     <p className="text-xs text-bone/50">Encrypted</p>
                                     <p className="font-mono text-lg tracking-wide text-bone">{instapayNumber}</p>
                                 </div>
                                 <button type="button" onClick={copyNumber} className="flex shrink-0 items-center gap-1.5 rounded-md border border-bone/15 px-3 py-2 text-xs font-medium text-bone transition hover:border-[#00f23a] hover:text-[#00f23a]">
-                                    {copied ? <Check size={14} className="text-[#00f23a]" /> : <Copy size={14} />}{copied ? "Copied" : "Copy"}
+                                    {copied ? <Check size={14} className="text-[#00f23a]" /> : <Copy size={14} />}{copied ? translateText("Copied", "تم النسخ") : translateText("Copy", "نسخ")}
                                 </button>
                             </div>
                         </div>
@@ -254,14 +259,14 @@ export default function PaymentUploadPage() {
                     <li className={stepCls}>
                         <span className={num}>2</span>
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-bone">Take a screenshot of the receipt</p>
-                            <p className="mt-1 text-xs text-bone/55">Keep the transfer confirmation screen showing the amount.</p>
+                            <p className="text-sm font-medium text-bone"><T en="Take a screenshot of the receipt" ar="التقط صورة لإيصال التحويل" /></p>
+                            <p className="mt-1 text-xs text-bone/55"><T en="Keep the transfer confirmation screen showing the amount." ar="تأكد إن المبلغ ظاهر في صورة تأكيد التحويل." /></p>
                         </div>
                     </li>
                     <li className={stepCls}>
                         <span className={num}>3</span>
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-bone">Upload it here and confirm</p>
+                            <p className="text-sm font-medium text-bone"><T en="Upload it here and confirm" ar="ارفع الصورة وأكّد الطلب" /></p>
                             <div
                                 onDrop={handleDrop}
                                 onDragOver={(e) => e.preventDefault()}
@@ -271,14 +276,14 @@ export default function PaymentUploadPage() {
                                 {preview ? (
                                     <>
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img src={preview} alt="Payment receipt preview" className="mx-auto max-h-52 w-full rounded-lg object-contain" loading="lazy" onError={(e) => { e.currentTarget.srcset = ""; e.currentTarget.src = "/placeholder-product.jpg"; }} />
-                                        <p className="flex items-center gap-1.5 text-xs text-[#00f23a]"><Check size={14} /> Screenshot added. Tap to change it.</p>
+                                        <img src={preview} alt={translateText("Payment receipt preview", "معاينة إيصال الدفع")} className="mx-auto max-h-52 w-full rounded-lg object-contain" loading="lazy" onError={(e) => { e.currentTarget.srcset = ""; e.currentTarget.src = "/placeholder-product.jpg"; }} />
+                                        <p className="flex items-center gap-1.5 text-xs text-[#00f23a]"><Check size={14} /> <T en="Screenshot added. Tap to change it." ar="تم إرفاق الصورة. اضغط لتغييرها." /></p>
                                     </>
                                 ) : (
                                     <>
                                         <ImageUp className="text-bone/50" size={26} />
-                                        <p className="text-sm text-bone">Tap to choose your screenshot</p>
-                                        <p className="text-xs text-bone/45">PNG, JPG or WEBP</p>
+                                        <p className="text-sm text-bone"><T en="Tap to choose your screenshot" ar="اختار صورة الإيصال" /></p>
+                                        <p className="text-xs text-bone/45"><T en="PNG, JPG or WEBP" ar="PNG أو JPG أو WEBP" /></p>
                                     </>
                                 )}
                                 <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
@@ -287,20 +292,20 @@ export default function PaymentUploadPage() {
                     </li>
                 </ol>
 
-                {error && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</p>}
+                {error && <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{checkoutMessage(error, translationLanguage)}</p>}
 
                 <div className="flex gap-3">
-                    <button onClick={() => router.push("/checkout")} className="btn-outline flex-none !px-5 !py-3 !text-sm">Back</button>
+                    <button onClick={() => router.push("/checkout")} className="btn-outline flex-none !px-5 !py-3 !text-sm"><T en="Back" ar="رجوع" /></button>
                     <button onClick={handleSubmit} disabled={uploading || !file || !quote || !!quoteError || quoteLoading} suppressHydrationWarning className="btn-green flex-1 !py-3 !text-sm disabled:cursor-not-allowed disabled:opacity-40">
-                        {uploading ? "Sending your order…" : "Confirm my order"}
+                        {uploading ? translateText("Sending your order…", "جاري إرسال طلبك…") : translateText("Confirm my order", "تأكيد طلبي")}
                     </button>
                 </div>
-                {!file && <p className="text-center text-xs text-bone/45">Add your screenshot above to continue.</p>}
+                {!file && <p className="text-center text-xs text-bone/45"><T en="Add your screenshot above to continue." ar="ارفع صورة الإيصال للمتابعة." /></p>}
 
                 <div className="space-y-2 border-t border-bone/10 pt-5 text-xs text-bone/55">
-                    <p className="flex items-center gap-2"><Lock size={14} className="shrink-0 text-[#00f23a]" /> We never ask for card details. Instapay only.</p>
-                    <p className="flex items-center gap-2"><ShieldCheck size={14} className="shrink-0 text-[#00f23a]" /> Your order is reserved once we receive your screenshot, and we confirm it by email.</p>
-                    <p className="pl-6">Need help? <Link href="/about?tab=contact" className="text-[#00f23a] underline underline-offset-4">Contact us</Link></p>
+                    <p className="flex items-center gap-2"><Lock size={14} className="shrink-0 text-[#00f23a]" /> <T en="We never ask for card details. Instapay only." ar="الدفع بالتحويل، ولا نطلب بيانات البطاقة." /></p>
+                    <p className="flex items-center gap-2"><ShieldCheck size={14} className="shrink-0 text-[#00f23a]" /> <T en="Your order is reserved once we receive your screenshot, and we confirm it by email." ar="بنحجز طلبك بعد استلام صورة الإيصال، وبنبعت تأكيد على بريدك الإلكتروني." /></p>
+                    <p className="pl-6"><T en="Need help?" ar="محتاج مساعدة؟" /> <Link href="/about?tab=contact" className="text-[#00f23a] underline underline-offset-4"><T en="Contact us" ar="تواصل معانا" /></Link></p>
                 </div>
             </div>
         </Shell>

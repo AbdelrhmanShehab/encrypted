@@ -1,4 +1,6 @@
 "use client";
+import { catalogArabic } from "@/lib/catalogCopy";
+import T from "@/components/T";
 
 import { Product } from "@/data/product";
 import { useState, useMemo } from "react";
@@ -69,7 +71,7 @@ export default function QuickAddModal({
         selectedVariant.id ||
         `${selectedVariant.color}-${selectedVariant.size}`,
       title: product.title,
-      price: product.price,
+      price: selectedVariant.price ?? product.price,
       image: colorImage(product, selectedVariant.color),
       color: selectedVariant.color,
       size: selectedVariant.size,
@@ -91,7 +93,7 @@ export default function QuickAddModal({
         <div className="flex justify-between items-center mb-4">
           <div>
             <h2 className="text-xl font-medium text-gray-900 mb-1">
-              {product.title}
+              <T en={product.title} ar={catalogArabic(product.title)} />
             </h2>
 
             {product.reviewCount && product.reviewCount > 0 ? (

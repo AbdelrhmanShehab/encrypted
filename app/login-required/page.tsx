@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LoginRequiredClient from "./Client";
 
 export const metadata: Metadata = {
-  title: "Login Required",
+  title: "تسجيل الدخول مطلوب",
   description: "Please login to access your favorites and more.",
   robots: {
     index: false,

@@ -17,17 +17,17 @@ interface LanguageContextValue {
 const dictionaries = { en, ar } as const;
 
 const LanguageContext = createContext<LanguageContextValue>({
-  lang: "en",
+  lang: "ar",
   setLang: () => {},
-  t: (key) => en[key],
-  isRTL: false,
+  t: (key) => ar[key],
+  isRTL: true,
 });
 
 /**
- * English by default; Arabic when the visitor picks it. The choice is kept in a cookie so the
+ * Arabic by default, with a language switch for English. The choice is kept in a cookie so the
  * server renders the right language and direction on the next visit (see app/layout.tsx).
  */
-export function LanguageProvider({ children, initialLang = "en" }: { children: React.ReactNode; initialLang?: Lang }) {
+export function LanguageProvider({ children, initialLang = "ar" }: { children: React.ReactNode; initialLang?: Lang }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
 
   useEffect(() => {

@@ -6,12 +6,14 @@ import {
   useEffect,
   useState,
 } from "react";
+import { Check } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 import type { CartItem } from "@/data/cart";
 import { trackEvent } from "@/lib/trackEvent";
 
 type CartContextType = {
   items: CartItem[];
-  /** Opens the cart drawer unless `open: false` (used when the item flies into the bag instead). */
+  /** Opens the cart drawer unless `open: false` (used when the customer stays on the current page). */
   addItem: (item: CartItem, options?: { open?: boolean }) => void;
   removeItem: (productId: string, variantId: string, message?: string) => void;
   updateQty: (productId: string, variantId: string, delta: number, message?: string) => void;
@@ -38,6 +40,14 @@ export function CartProvider({
 }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [notice, setNotice] = useState<number | null>(null);
+  const { lang } = useLanguage();
+
+  useEffect(() => {
+    if (notice === null) return;
+    const timer = window.setTimeout(() => setNotice(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   /* LOAD */
   useEffect(() => {
@@ -61,7 +71,6 @@ export function CartProvider({
 
   /* ADD ITEM (SYNC + FAST) */
   const addItem = (item: CartItem, options?: { open?: boolean }) => {
-    trackEvent(item.productId, "cart");
     setItems(prev => {
       const existing = prev.find(i => sameLine(i, item.productId, item.variantId, item.customization?.message));
 
@@ -87,7 +96,9 @@ export function CartProvider({
       return [...prev, { ...item, qty: newItemQty }];
     });
 
+    setNotice(previous => (previous ?? 0) + 1);
     if (options?.open !== false) setIsOpen(true);
+    trackEvent(item.productId, "cart");
   };
 
   const removeItem = (productId: string, variantId: string, message?: string) => {
@@ -110,6 +121,7 @@ export function CartProvider({
 
   const clearCart = () => {
     setItems([]);
+    setNotice(null);
     setIsOpen(false);
   };
 
@@ -136,6 +148,14 @@ export function CartProvider({
       }}
     >
       {children}
+      <div role="status" className="pointer-events-none fixed bottom-24 inset-x-0 z-[80] flex justify-center px-4 sm:bottom-8">
+        {notice !== null && (
+          <div key={notice} className="cart-added-toast flex items-center gap-2.5 rounded-xl border border-neon/60 bg-[#101510] px-4 py-3 text-sm font-semibold text-bone shadow-lg">
+            <Check size={18} className="text-neon" aria-hidden />
+            {lang === "ar" ? "تمت الإضافة للسلة" : "Added to cart"}
+          </div>
+        )}
+      </div>
     </CartContext.Provider>
   );
 }

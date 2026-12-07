@@ -1,8 +1,10 @@
+import { browserUuid } from "./browserUuid";
+
 export type TrackableEvent = "click" | "view" | "cart" | "share";
 const pending = new Set<string>();
 let memorySession = "";
 function session() {
-  if (!memorySession) memorySession = crypto.randomUUID();
+  if (!memorySession) memorySession = browserUuid();
   try {
     const existing = sessionStorage.getItem("tracking-session");
     if (existing) return existing;
@@ -18,7 +20,7 @@ export function trackEvent(productId: string, event: TrackableEvent, userInfo?: 
   const deduplicate = event === "view" || event === "click";
   if (deduplicate && pending.has(key)) return;
   // Stable view IDs survive refresh; each cart addition is its own event.
-  const eventId = deduplicate ? event + "_" + day + "_" + (userInfo?.email ? "signed" : "guest") : crypto.randomUUID();
+  const eventId = deduplicate ? event + "_" + day + "_" + (userInfo?.email ? "signed" : "guest") : browserUuid();
   pending.add(key);
   void (async () => {
     try {

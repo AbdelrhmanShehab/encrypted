@@ -1,3 +1,4 @@
+import T from "@/components/T";
 type Props = {
   value: string;
   options: string[];
@@ -7,7 +8,7 @@ type Props = {
 export default function ColorSelector({ value, options, onChange }: Props) {
   return (
     <div>
-      <p className="text-sm mb-2">Choose Color:</p>
+      <p className="text-sm mb-2"><T en="Choose Color:" ar="اختار اللون" /></p>
       <div className="flex gap-3">
         {options.map((opt) => (
           <button

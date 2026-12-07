@@ -1,4 +1,6 @@
 "use client";
+import T from "@/components/T";
+import { authenticatedFetch } from "@/lib/authenticatedFetch";
 import { useState, useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -16,7 +18,7 @@ export default function OrderHistory() {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         try {
-          const res = await fetch(`/api/orders?uid=${user.uid}`);
+          const res = await authenticatedFetch(`/api/orders?uid=${encodeURIComponent(user.uid)}`);
           if (res.ok) {
             const data = await res.json();
             setOrders(data);
@@ -40,7 +42,7 @@ export default function OrderHistory() {
   if (orders.length === 0) return (
     <div>
       <p className="text-xs text-bone">{t("orders_no_orders")}</p>
-      <Link href="/products" className="btn-green mt-6 !px-8 !py-3.5 !text-sm">Shop Now</Link>
+      <Link href="/products" className="btn-green mt-6 !px-8 !py-3.5 !text-sm"><T en="Shop Now" ar="تسوّق الآن" /></Link>
     </div>
   );
 

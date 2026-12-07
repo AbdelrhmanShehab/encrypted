@@ -1,4 +1,6 @@
 "use client";
+import { catalogArabic } from "@/lib/catalogCopy";
+import T from "@/components/T";
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
@@ -62,7 +64,7 @@ export default function BestSeller({ products }: { products: Product[] }) {
         </div>
 
         <div className="flex flex-col justify-center">
-          <h3 className="text-2xl font-medium leading-tight md:text-3xl">{product.title}</h3>
+          <h3 className="text-2xl font-medium leading-tight md:text-3xl"><T en={product.title} ar={catalogArabic(product.title)} /></h3>
           <p className="mt-6 text-lg font-semibold text-[#00f23a] md:mt-10">{product.price.toLocaleString()} EGP</p>
           {sizes.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Size">

@@ -1,4 +1,6 @@
 "use client";
+import T from "@/components/T";
+import { checkoutFetch } from "@/lib/authenticatedFetch";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -21,8 +23,7 @@ export default function ConfirmationClient() {
 
     const fetchOrder = async () => {
       try {
-        // ✅ Calls API route (REST API) to avoid Firestore SDK channels
-        const res = await fetch(`/api/orders?id=${orderId}`);
+        const res = await checkoutFetch(`/api/orders?id=${encodeURIComponent(orderId)}`);
         if (res.ok) {
           const data = await res.json();
           setOrder(data);
@@ -68,7 +69,7 @@ export default function ConfirmationClient() {
           </div>
 
           <div>
-            <h4 className={h4}>Shipping Address</h4>
+            <h4 className={h4}><T en="Shipping Address" ar="عنوان التوصيل" /></h4>
             <p className={val}>
               {delivery?.firstName} {delivery?.lastName}<br />
               {delivery?.address}{delivery?.apartment && `, ${delivery.apartment}`}<br />
@@ -76,16 +77,16 @@ export default function ConfirmationClient() {
             </p>
           </div>
           <div>
-            <h4 className={h4}>Mobile Phone</h4>
+            <h4 className={h4}><T en="Mobile Phone" ar="رقم الموبايل" /></h4>
             <p className={val}>{delivery.phone}</p>
             {delivery.secondPhone && <p className="mt-1 text-xs text-bone/45">{t("checkout_second_phone")}: {delivery.secondPhone}</p>}
           </div>
           <div>
-            <h4 className={h4}>Pick-up date</h4>
+            <h4 className={h4}><T en="Pick-up date" ar="موعد الاستلام" /></h4>
             <p className={val}>{t("confirmation_pickup_desc")}<br /><span className="text-xs text-bone/45">({t("confirmation_excluding_days")})</span></p>
           </div>
           <div>
-            <h4 className={h4}>Payment Method</h4>
+            <h4 className={h4}><T en="Payment Method" ar="طريقة الدفع" /></h4>
             <p className={val}>{payment?.method === "cod" ? t("checkout_cod") : t("checkout_online")}</p>
 
             {payment?.depositType && (
