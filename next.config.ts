@@ -1,9 +1,16 @@
 import type { NextConfig } from "next";
+import { catalogImageOrigin } from "./lib/catalog-image-origin";
 
 const storefrontUrl = process.env.NEXT_PUBLIC_BASE_URL;
 const storefrontImages = storefrontUrl?.startsWith("https://")
   ? [{ protocol: "https" as const, hostname: new URL(storefrontUrl).hostname, pathname: "/products/**" },
      { protocol: "https" as const, hostname: new URL(storefrontUrl).hostname, pathname: "/sleeves/**" }]
+  : [];
+const catalogOrigin = catalogImageOrigin();
+const catalogImages = catalogOrigin
+  ? ["/categories/**", "/products/**"].map(pathname => ({
+      protocol: "https" as const, hostname: catalogOrigin.hostname, port: "", pathname, search: "",
+    }))
   : [];
 
 const nextConfig: NextConfig = {
@@ -14,6 +21,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       ...storefrontImages,
+      ...catalogImages,
       {
         protocol: "https",
         hostname: "firebasestorage.googleapis.com",
