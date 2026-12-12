@@ -33,9 +33,6 @@ export interface Product {
   offerId?: string;
 
   images: string[];
-  /** Dedicated transparent mannequin mockups, separate from catalog photos. */
-  stylingSlot?: "top" | "bottom" | "";
-  colorMockups?: { color: string; image: string }[];
   /** Optional: the main photo for each colour, so picking a colour shows that colour. */
   colorImages?: Record<string, string>;
   shareCount?: number;
