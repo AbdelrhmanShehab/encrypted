@@ -31,7 +31,8 @@ export type Order = {
     paid: boolean;
     depositType?: "deposit" | "full"; // COD → "deposit" (10%), online → "full" (total)
     depositAmount?: number;            // amount to be collected/confirmed
-    paymentPhotoUrl?: string;          // Instapay screenshot URL (Firebase Storage)
+    paymentPhotoUrl?: string;          // Receipt URL from older orders.
+    receiptUploaded?: boolean;         // Receipt available to authorized dashboard staff.
   };
   totals: {
     discount?: number;

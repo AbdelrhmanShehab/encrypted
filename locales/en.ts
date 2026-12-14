@@ -121,7 +121,7 @@ const en = {
   checkout_invalid_phone: "Invalid Egyptian phone number",
   checkout_payment: "Payment",
   checkout_cod: "Cash on Delivery",
-  checkout_online: "Pay Online",
+  checkout_online: "Pay via InstaPay",
   checkout_order_summary: "Your bag:",
   checkout_subtotal: "Subtotal",
   checkout_shipping: "Shipping",

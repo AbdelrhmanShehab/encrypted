@@ -6,10 +6,38 @@ import { sendOrderConfirmationEmail } from "@/lib/email-service";
 
 import { after, NextRequest, NextResponse } from "next/server";
 import { recordJourneyEvent, validVisitorSession, VISITOR_COOKIE } from "@/lib/visitorJourney";
+import { RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/instapay";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 const guestReference = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const guestCookieName = (id: string) => "guest_order_" + id;
+
+async function readCheckout(req: NextRequest) {
+  if (!req.headers.get("content-type")?.startsWith("multipart/form-data")) {
+    return { body: await req.json(), proof: null };
+  }
+  if (Number(req.headers.get("content-length")) > RECEIPT_MAX_BYTES + 256 * 1024) {
+    throw new CheckoutError("Choose a screenshot no larger than 3 MiB.", 413);
+  }
+  const form = await req.formData().catch(() => null);
+  const payload = form?.get("order");
+  if (typeof payload !== "string" || payload.length > 128 * 1024) {
+    throw new CheckoutError("Please check your checkout details.");
+  }
+  let body;
+  try { body = JSON.parse(payload); } catch { throw new CheckoutError("Please check your checkout details."); }
+  const file = form?.get("receipt");
+  if (!file) return { body, proof: null };
+  if (!(file instanceof File) || !file.size || file.size > RECEIPT_MAX_BYTES || !RECEIPT_TYPES.includes(file.type)) {
+    throw new CheckoutError("Choose a PNG, JPG or WebP screenshot no larger than 3 MiB.");
+  }
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const format = bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ? "image/png"
+    : bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255])) ? "image/jpeg"
+    : bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP" ? "image/webp" : null;
+  if (format !== file.type) throw new CheckoutError("Choose a valid PNG, JPG or WebP screenshot.");
+  return { body, proof: { bytes, contentType: format } };
+}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
@@ -68,8 +96,8 @@ export async function POST(req: NextRequest) {
     if (!identity && !guestReference.test(reference)) {
       throw new CheckoutError("Refresh checkout and try again. A checkout reference is required.");
     }
-    const body = await req.json();
-    const result = await createCheckout(adminDb(), body, reference, identity, new Date(), false, false, true);
+    const { body, proof } = await readCheckout(req);
+    const result = await createCheckout(adminDb(), body, reference, identity, new Date(), false, false, true, proof);
     if (!result.duplicate) {
       const session = req.cookies.get(VISITOR_COOKIE)?.value;
       if (validVisitorSession(session)) {

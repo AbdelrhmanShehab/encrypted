@@ -124,7 +124,7 @@ const ar: Record<TranslationKeys, string> = {
   checkout_invalid_phone: "الرقم ده مش رقم مصري مظبوط",
   checkout_payment: "الدفع",
   checkout_cod: "كاش عند الاستلام",
-  checkout_online: "ادفع أونلاين",
+  checkout_online: "ادفع عبر إنستا باي",
   checkout_order_summary: "شنطتك:",
   checkout_subtotal: "المجموع",
   checkout_shipping: "الشحن",

@@ -106,7 +106,10 @@ export default function ConfirmationClient() {
               </div>
             )}
 
-            {payment?.paymentPhotoUrl && (
+            {payment?.receiptUploaded && (
+              <p className="mt-5 text-sm text-bone/70"><T en="InstaPay receipt received." ar="تم استلام إيصال إنستا باي." /></p>
+            )}
+            {!payment?.receiptUploaded && payment?.paymentPhotoUrl && (
               <div className="mt-5 space-y-2">
                 <p className="text-xs font-medium uppercase tracking-widest text-bone/45">{t("confirmation_screenshot")}</p>
                 <a href={payment.paymentPhotoUrl} target="_blank" rel="noopener noreferrer" className="group relative block aspect-video w-full max-w-sm overflow-hidden rounded-xl border border-bone/10">

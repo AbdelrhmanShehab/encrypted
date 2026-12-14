@@ -1,4 +1,3 @@
-import { getStorage } from 'firebase-admin/storage';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -16,7 +15,6 @@ function adminApp() {
   catch { throw Object.assign(new Error('Firebase Admin credentials are invalid'), { code: 'STORE_FIREBASE_CONFIGURATION' }); }
 }
 export const adminDb = () => getFirestore(adminApp());
-export const adminStorage = () => getStorage(adminApp()).bucket(process.env.FIREBASE_STORAGE_BUCKET || process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET);
 export const adminAuth = () => getAuth(adminApp());
 export async function requestIdentity(request: Request) {
   const header = request.headers.get('Authorization');

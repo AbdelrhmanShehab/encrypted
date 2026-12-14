@@ -45,9 +45,22 @@ test('guest checkout needs a valid delivery contact and a receipt when payment i
   assert.equal(h.commits, 0);
 
   body.payment.paymentPhotoUrl = 'https://example.test/payment.png';
+  await assert.rejects(createCheckout(h.db, body, reference, null, new Date(), false, false, true), /payment screenshot/);
   body.userId = 'other';
-  const result = await createCheckout(h.db, body, reference, null, new Date(), false, false, true);
+  const proof = { bytes: Buffer.alloc(512 * 1024 + 3, 7), contentType: 'image/png' };
+  const result = await createCheckout(h.db, body, reference, null, new Date(), false, false, true, proof);
+  const { orderId } = result;
   assert.equal(result.order.userId, null);
+  assert.equal(result.order.payment.receiptUploaded, true);
+  assert.equal(result.order.payment.paymentPhotoUrl, null);
+  assert.equal(result.order.payment.verified, false);
+  assert.equal(h.states.get('paymentReceipts/' + orderId).chunks, 2);
+  assert.equal(h.states.get('paymentReceipts/' + orderId).length, proof.bytes.length);
+  const saved = Buffer.concat([0, 1].map(index => h.states.get('paymentReceipts/' + orderId + '_' + index).bytes));
+  assert.deepEqual(saved, proof.bytes);
+  const retry = await createCheckout(h.db, body, reference, null, new Date(), false, false, true);
+  assert.equal(retry.orderId, orderId);
+  assert.equal(retry.duplicate, true);
   assert.equal(result.order.contact.phone, '01012345678');
   assert.equal(result.order.delivery.address, '10 Main Street');
   assert.equal(result.order.delivery.secondPhone, '');

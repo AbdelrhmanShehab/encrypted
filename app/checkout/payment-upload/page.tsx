@@ -10,6 +10,7 @@ import { useCart } from "../../../context/CartContext";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { formatPrice } from "@/lib/price";
+import { INSTAPAY_NUMBER, RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/instapay";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Lock, Copy, Check, ImageUp, ShieldCheck } from "lucide-react";
@@ -47,16 +48,21 @@ export default function PaymentUploadPage() {
             sessionStorage.setItem('checkout_request', JSON.stringify({ signature, key: checkoutReference.current }));
         } catch { checkoutReference.current = browserUuid(); }
     }, [order]);
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const [copied, setCopied] = useState(false);
-    const instapayNumber = process.env.NEXT_PUBLIC_INSTAPAY_NUMBER?.trim() || "";
-    const copyNumber = () => { navigator.clipboard?.writeText(instapayNumber); setCopied(true); setTimeout(() => setCopied(false), 2000); };
+    const instapayNumber = INSTAPAY_NUMBER;
+    const copyNumber = async () => {
+        try {
+            await navigator.clipboard.writeText(instapayNumber);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch { setCopied(false); }
+    };
 
     const subtotal = quote?.totals.subtotal ?? order.items.reduce(
         (sum, item) => sum + item.price * item.qty,
         0
     );
-    const shipping = shippingFee;
+    const shipping = quote?.totals.shipping ?? shippingFee;
     const discount = quote?.totals.discount || 0;
     const total = quote?.totals.total ?? subtotal + shipping;
 
@@ -79,16 +85,24 @@ export default function PaymentUploadPage() {
         }
     }, [order.items.length, order.delivery.city, router]);
 
+    useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
     const handleFile = (f: File) => {
+        if (!f.size || f.size > RECEIPT_MAX_BYTES || !RECEIPT_TYPES.includes(f.type)) {
+            setFile(null);
+            setPreview(null);
+            setError(translateText("Choose a PNG, JPG or WebP screenshot no larger than 3 MiB.", "اختار صورة PNG أو JPG أو WebP بحجم أقصاه ٣ ميجابايت."));
+            return;
+        }
         setFile(f);
         setPreview(URL.createObjectURL(f));
         setError("");
     };
 
-    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
         e.preventDefault();
         const dropped = e.dataTransfer.files[0];
-        if (dropped && dropped.type.startsWith("image/")) handleFile(dropped);
+        if (dropped && !uploading) handleFile(dropped);
     };
 
     const handleSubmit = async () => {
@@ -102,24 +116,6 @@ export default function PaymentUploadPage() {
         setError("");
 
         try {
-            let photoUrl: string | null = null;
-            if (file) {
-            const formData = new FormData();
-            formData.append("file", file);
-
-            const uploadRes = await fetch("/api/upload", {
-                method: "POST",
-                body: formData,
-            });
-
-            if (!uploadRes.ok) {
-                const errData = await uploadRes.json();
-                throw new Error(errData.error || "Upload failed");
-            }
-
-            photoUrl = (await uploadRes.json()).url;
-            }
-
             const orderItems = order.items.map((item) => ({
                 productId: item.productId,
                 variantId: item.variantId,
@@ -132,10 +128,8 @@ export default function PaymentUploadPage() {
                 ...(item.customization ? { customization: { message: item.customization.message } } : {}),
             }));
 
-            const response = await checkoutFetch("/api/orders", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Idempotency-Key": checkoutReference.current },
-                body: JSON.stringify({
+            const submission = new FormData();
+            submission.set("order", JSON.stringify({
                     couponCode: order.couponCode || "",
                     quotedTotal: quote.totals.total,
                     quotedDeposit: quote.payment.depositAmount,
@@ -149,7 +143,6 @@ export default function PaymentUploadPage() {
                         method: order.payment,
                         depositType: isCOD ? "deposit" : "full",
                         depositAmount: amountDue,
-                        paymentPhotoUrl: photoUrl,
                         paid: false,
                     },
                     totals: {
@@ -157,7 +150,12 @@ export default function PaymentUploadPage() {
                         shipping,
                         total,
                     },
-                }),
+            }));
+            if (file && amountDue > 0) submission.set("receipt", file);
+            const response = await checkoutFetch("/api/orders", {
+                method: "POST",
+                headers: { "Idempotency-Key": checkoutReference.current },
+                body: submission,
             });
 
             const data = await response.json();
@@ -198,13 +196,6 @@ export default function PaymentUploadPage() {
         </div>
     </Shell>;
 
-    if (!instapayNumber) return <Shell>
-        <div className={card}>
-            <p role="alert"><T en="Payment is not configured yet. Please contact the store." ar="الدفع غير متاح حاليًا. تواصل مع خدمة العملاء." /></p>
-            <Link href="/checkout" className="btn-outline"><T en="Back to checkout" ar="الرجوع لإتمام الطلب" /></Link>
-        </div>
-    </Shell>;
-
     const stepCls = "flex gap-4";
     const num = "grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#00f23a]/15 text-xs font-semibold text-[#00f23a]";
 
@@ -220,11 +211,11 @@ export default function PaymentUploadPage() {
 
             <div className={card}>
                 <div className="space-y-2">
-                    <h1 className="text-2xl font-bold text-bone">{isCOD ? translateText("Confirm your order", "تأكيد الطلب") : translateText("Complete your payment", "أكمل الدفع")}</h1>
+                    <h1 className="text-2xl font-bold text-bone">{isCOD ? translateText("Confirm your order", "تأكيد الطلب") : translateText("Complete payment via InstaPay", "أكمل الدفع عبر إنستا باي")}</h1>
                     <p className="text-sm leading-relaxed text-bone/65">
                         {isCOD
                             ? translateText("Send a small deposit with Instapay to reserve your order. You pay the rest in cash when it arrives.", "حوّل مقدم الحجز عبر إنستا باي، وادفع باقي المبلغ نقدًا عند الاستلام.")
-                            : translateText("Pay for your order with Instapay. It only takes a minute, and we confirm it as soon as we see your screenshot.", "حوّل قيمة الطلب عبر إنستا باي وارفع صورة الإيصال عشان نراجع الدفع ونأكد الطلب.")}
+                            : translateText("Transfer the full order amount via InstaPay, then attach your transaction screenshot for review.", "حوّل المبلغ الكامل عبر إنستا باي، وارفع صورة إيصال التحويل عشان نراجع الدفع.")}
                     </p>
                 </div>
 
@@ -244,11 +235,11 @@ export default function PaymentUploadPage() {
                         <span className={num}>1</span>
                         <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-bone"><T en="Send the amount with Instapay" ar="حوّل المبلغ عبر إنستا باي" /></p>
-                            <p className="mt-1 text-xs text-bone/55"><T en="Open your banking app or Instapay and transfer to this number (Instapay or Vodafone Cash)." ar="حوّل المبلغ للرقم ده عبر تطبيق البنك أو إنستا باي أو فودافون كاش." /></p>
-                            <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-bone/10 bg-ink px-4 py-3">
+                            <p className="mt-1 text-xs text-bone/55"><T en="Open InstaPay and transfer the exact amount to this mobile number." ar="افتح إنستا باي وحوّل المبلغ بالضبط لرقم الموبايل ده." /></p>
+                            <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-[#00f23a]/30 bg-[#00f23a]/5 px-4 py-3">
                                 <div className="min-w-0">
-                                    <p className="text-xs text-bone/50">Encrypted</p>
-                                    <p className="font-mono text-lg tracking-wide text-bone">{instapayNumber}</p>
+                                    <p className="text-xs font-medium text-[#00f23a]">Encrypted · InstaPay</p>
+                                    <p className="font-mono text-lg tracking-wide text-bone" dir="ltr">{instapayNumber}</p>
                                 </div>
                                 <button type="button" onClick={copyNumber} className="flex shrink-0 items-center gap-1.5 rounded-md border border-bone/15 px-3 py-2 text-xs font-medium text-bone transition hover:border-[#00f23a] hover:text-[#00f23a]">
                                     {copied ? <Check size={14} className="text-[#00f23a]" /> : <Copy size={14} />}{copied ? translateText("Copied", "تم النسخ") : translateText("Copy", "نسخ")}
@@ -267,11 +258,10 @@ export default function PaymentUploadPage() {
                         <span className={num}>3</span>
                         <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium text-bone"><T en="Upload it here and confirm" ar="ارفع الصورة وأكّد الطلب" /></p>
-                            <div
+                            <label
                                 onDrop={handleDrop}
                                 onDragOver={(e) => e.preventDefault()}
-                                onClick={() => fileInputRef.current?.click()}
-                                className={`mt-3 flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed transition ${preview ? "border-[#00f23a]/60 p-3" : "border-bone/20 p-6 hover:border-[#00f23a]/60"}`}
+                                className={`mt-3 flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed transition focus-within:outline focus-within:outline-2 focus-within:outline-[#00f23a] ${preview ? "border-[#00f23a]/60 p-3" : "border-bone/20 p-6 hover:border-[#00f23a]/60"}`}
                             >
                                 {preview ? (
                                     <>
@@ -283,11 +273,11 @@ export default function PaymentUploadPage() {
                                     <>
                                         <ImageUp className="text-bone/50" size={26} />
                                         <p className="text-sm text-bone"><T en="Tap to choose your screenshot" ar="اختار صورة الإيصال" /></p>
-                                        <p className="text-xs text-bone/45"><T en="PNG, JPG or WEBP" ar="PNG أو JPG أو WEBP" /></p>
+                                        <p className="text-xs text-bone/45"><T en="PNG, JPG or WebP · up to 3 MiB" ar="PNG أو JPG أو WebP · حتى ٣ ميجابايت" /></p>
                                     </>
                                 )}
-                                <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }} />
-                            </div>
+                                <input type="file" disabled={uploading} accept={RECEIPT_TYPES.join(",")} aria-label={translateText("InstaPay receipt screenshot", "صورة إيصال إنستا باي")} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); e.target.value = ""; }} />
+                            </label>
                         </div>
                     </li>
                 </ol>
