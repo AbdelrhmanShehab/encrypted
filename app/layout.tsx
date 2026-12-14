@@ -11,6 +11,7 @@ import ScrollToTop from "../components/ScrollToTop";
 import { Suspense } from "react";
 import MaintenanceGuard from "../components/MaintenanceGuard";
 import ErrorBoundary from "../components/ErrorBoundary";
+import VisitorAnalytics, { VisitorReplayBoundary } from "../components/VisitorAnalytics";
 
 export const metadata: Metadata = {
   title: {
@@ -87,9 +88,10 @@ export default async function RootLayout({
                       <ScrollToTop />
                     </Suspense>
                     <MaintenanceGuard>
-                      <main>{children}</main>
+                      <VisitorReplayBoundary>{children}</VisitorReplayBoundary>
                     </MaintenanceGuard>
-                    <CartSidebar />
+                    <div data-clarity-mask=""><CartSidebar /></div>
+                    <VisitorAnalytics />
                   </CheckoutProvider>
                 </CartProvider>
               </FavoritesProvider>

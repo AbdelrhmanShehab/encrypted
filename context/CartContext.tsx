@@ -1,4 +1,6 @@
 "use client";
+import { recordVisitorEvent } from "@/lib/visitorJourneyClient";
+import { countVisitorAction } from "@/lib/visitorCountsClient";
 
 import {
   createContext,
@@ -99,6 +101,8 @@ export function CartProvider({
     setNotice(previous => (previous ?? 0) + 1);
     if (options?.open !== false) setIsOpen(true);
     trackEvent(item.productId, "cart");
+    countVisitorAction("add_to_cart");
+    recordVisitorEvent("add_to_cart", { productId: item.productId });
   };
 
   const removeItem = (productId: string, variantId: string, message?: string) => {

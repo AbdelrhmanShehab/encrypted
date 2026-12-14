@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Facebook, Instagram } from "lucide-react";
 import Logo from "./Logo";
 import { useCopy } from "@/context/LanguageContext";
+import { OPEN_ANALYTICS_PREFERENCES } from "@/lib/visitorJourneyClient";
 
 const COPY = {
   en: { tagline: "Where Cairo streetwear meets cyber style.", shop: "Shop Now", newIn: "New Arrivals", all: "All Products", know: "Know us", about: "About Us", contact: "Contact Us", help: "Help", policy: "Encrypted policy", track: "Track your order", faqs: "FAQs", encrypt: "Encrypt your hoodie", decode: "Decode a hoodie" },
@@ -22,6 +23,7 @@ function TikTok({ size = 20 }: { size?: number }) {
 
 export default function Footer() {
   const c = useCopy(COPY);
+  const privacy = useCopy({ en: "Analytics privacy", ar: "خصوصية التصفح" });
   const heading = "mb-4 text-xs font-semibold text-bone";
   const link = "text-[11px] text-bone/65 transition hover:text-[#00f23a]";
   const social = "text-bone transition hover:text-[#00f23a]";
@@ -47,6 +49,7 @@ export default function Footer() {
             <li><Link className={link} href="/about?tab=shipping">{c.policy}</Link></li>
             <li><Link className={link} href="/account">{c.track}</Link></li>
             <li><Link className={link} href="/about?tab=faqs">{c.faqs}</Link></li>
+            <li><button type="button" className={link} onClick={() => window.dispatchEvent(new Event(OPEN_ANALYTICS_PREFERENCES))}>{privacy}</button></li>
           </ul></div>
         </div>
         <div className="mt-12 flex items-center justify-between gap-4 border-t border-bone/25 pt-5 text-[10px] text-bone/80">

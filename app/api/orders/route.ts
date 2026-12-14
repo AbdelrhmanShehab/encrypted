@@ -4,7 +4,8 @@ import { createCheckout } from "@/lib/checkoutService";
 import { CheckoutError, validDocumentId } from "@/lib/checkoutValidation";
 import { sendOrderConfirmationEmail } from "@/lib/email-service";
 
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { recordJourneyEvent, validVisitorSession, VISITOR_COOKIE } from "@/lib/visitorJourney";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 const guestReference = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -70,6 +71,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const result = await createCheckout(adminDb(), body, reference, identity, new Date(), false, false, true);
     if (!result.duplicate) {
+      const session = req.cookies.get(VISITOR_COOKIE)?.value;
+      if (validVisitorSession(session)) {
+        after(() => recordJourneyEvent(session, { kind: "order_placed", orderId: result.orderId, at: Date.now() }).catch(() => {}));
+      }
       try { await sendOrderConfirmationEmail(result.order); } catch { console.error("Order confirmation email failed"); }
     }
 
