@@ -13,6 +13,10 @@ function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Produc
       ...(typeof fit === "string" ? { fit } : {}),
       ...(typeof price === "number" && Number.isFinite(price) && price >= 0 ? { price } : {}),
     }));
+  const colorImages = data.colorImages && typeof data.colorImages === "object" && !Array.isArray(data.colorImages)
+    ? Object.fromEntries(Object.entries(data.colorImages).flatMap(([name, url]) =>
+      typeof url === "string" && url.trim() ? [[name, url.trim()] as const] : []))
+    : {};
   return {
     id,
     title: data.title,
@@ -24,7 +28,7 @@ function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Produc
     isBestSeller: data.isBestSeller === true,
     customizable: id === ENCRYPTED_HOODIE_ID || data.customizable === true,
     images: (Array.isArray(data.images) ? data.images : []).filter((image: unknown) => typeof image === "string"),
-    ...(data.colorImages && typeof data.colorImages === "object" ? { colorImages: data.colorImages } : {}),
+    ...(Object.keys(colorImages).length ? { colorImages } : {}),
     ...(typeof data.originalPrice === "number" ? { originalPrice: data.originalPrice } : {}),
     ...(data.createdAt?.toMillis ? { createdAt: data.createdAt.toMillis() } : {}),
     variants,

@@ -79,6 +79,18 @@ test('server ignores forged price, shipping, discounts, status, payment flags an
   assert.equal(saved.payment.paid, false); assert.equal(saved.payment.fullyPaid, false); assert.equal(saved.items[0].cost, 0);
   assert.equal(states.get('products/shirt').variants[0].stock, 8);
 });
+
+test('checkout saves the image assigned to the ordered color', async () => {
+  const { db, states } = database();
+  const shirt = states.get('products/shirt');
+  shirt.images = ['/products/default.jpg'];
+  shirt.colorImages = { Blue: '/products/blue.jpg' };
+  shirt.variants[0].color = 'Blue';
+  shirt.variants[0].image = '/products/legacy.jpg';
+  const placed = await createCheckout(db, input(), 'colored-shirt-checkout-1');
+  assert.equal(placed.order.items[0].image, '/products/blue.jpg');
+  assert.equal(placed.order.items[0].productImage, '/products/blue.jpg');
+});
 test('checkout atomically aggregates multiple variants and repeated variant lines', async () => {
   const { db, states } = database(); const body = input(); body.items.push({ productId: 'shirt', variantId: 'large', qty: 3 }, { productId: 'shirt', variantId: 'small', qty: 1 });
   await createCheckout(db, body, 'multi-variant-reference');

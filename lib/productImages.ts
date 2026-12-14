@@ -4,7 +4,14 @@ const FALLBACK = "/placeholder-product.jpg";
 
 /** The main photo of one colour. */
 export function colorImage(product: Product, color: string): string {
-  return product.colorImages?.[color] ?? product.images?.[0] ?? FALLBACK;
+  const key = color.trim().toLowerCase();
+  const selected = Object.entries(product.colorImages ?? {}).find(([name]) => name.trim().toLowerCase() === key)?.[1];
+  return selected || product.images?.[0] || Object.values(product.colorImages ?? {}).find(Boolean) || FALLBACK;
+}
+
+export function productGallery(product: Product): string[] {
+  const photos = [...new Set([...(product.images ?? []), ...Object.values(product.colorImages ?? {})].filter(Boolean))];
+  return photos.length ? photos : [FALLBACK];
 }
 
 /** The back view of a colour, when the catalogue has one right after its front photo. */
@@ -15,11 +22,10 @@ export function backImage(product: Product, color: string): string | undefined {
 }
 
 /** Which colour the gallery photo at `index` belongs to (a back view belongs to the front before it). */
-export function colorAt(product: Product, index: number): string | undefined {
+export function colorAt(product: Product, index: number, images = productGallery(product)): string | undefined {
   const entries = Object.entries(product.colorImages ?? {});
-  for (let i = index; i >= 0; i--) {
-    const match = entries.find(([, src]) => src === product.images?.[i]);
-    if (match) return match[0];
-  }
-  return undefined;
+  const image = images[index];
+  const exact = entries.find(([, src]) => src === image);
+  if (exact) return exact[0];
+  return image?.includes("-back.") ? entries.find(([, src]) => src === images[index - 1])?.[0] : undefined;
 }

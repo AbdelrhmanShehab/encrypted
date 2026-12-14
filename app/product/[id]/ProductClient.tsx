@@ -19,7 +19,7 @@ import ReviewSection from "@/components/product/ReviewSection";
 import { trackEvent } from "@/lib/trackEvent";
 import { useLanguage } from "@/context/LanguageContext";
 import { swatch } from "@/lib/colors";
-import { colorAt, colorImage } from "@/lib/productImages";
+import { colorAt, colorImage, productGallery } from "@/lib/productImages";
 
 type Props = { product: Product; relatedProducts: Product[] };
 
@@ -59,7 +59,8 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const [selectedColor, setSelectedColor] = useState(colors[0] || "");
   const [selectedSize, setSelectedSize] = useState("");
   const [qty, setQty] = useState(1);
-  const [activeImg, setActiveImg] = useState(0);
+  const images = useMemo(() => productGallery(product), [product]);
+  const [activeImg, setActiveImg] = useState(() => Math.max(0, images.indexOf(colorImage(product, colors[0] || ""))));
   const touchX = useRef<number | null>(null);
   const [added, setAdded] = useState(0);
   const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -69,14 +70,14 @@ export default function ProductClient({ product, relatedProducts }: Props) {
 
   const selectedVariant = variants.find((v) => v.color === selectedColor && v.size === selectedSize);
   const isOutOfStock = !selectedVariant || (selectedVariant.stock ?? 0) <= 0 || product.status !== "active";
-  const images = product.images?.length ? product.images : ["/placeholder-product.jpg"];
   const onSale = !!product.originalPrice && product.originalPrice > product.price;
 
   /** Shows a gallery photo and keeps the selected colour in step with it. */
   const showImage = (i: number) => {
     const at = Math.max(0, Math.min(i, images.length - 1));
     setActiveImg(at);
-    const color = colorAt(product, at);
+    const mapped = colorAt(product, at, images)?.trim().toLowerCase();
+    const color = colors.find(value => value.trim().toLowerCase() === mapped);
     if (color && color !== selectedColor) { setSelectedColor(color); setSelectedSize(""); }
   };
 
@@ -192,7 +193,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                     const ok = variants.some((v) => v.color === color && (v.stock ?? 0) > 0);
                     const on = selectedColor === color;
                     return (
-                      <button key={color} title={color} aria-label={color} disabled={!ok} onClick={() => { setSelectedColor(color); setSelectedSize(""); const img = product.colorImages?.[color]; const at = img ? images.indexOf(img) : -1; if (at >= 0) setActiveImg(at); }}
+                      <button key={color} title={color} aria-label={color} aria-pressed={on} disabled={!ok} onClick={() => { setSelectedColor(color); setSelectedSize(""); setActiveImg(Math.max(0, images.indexOf(colorImage(product, color)))); }}
                         className={`grid h-10 w-10 place-items-center rounded-full border transition ${on ? "border-[#00f23a] ring-2 ring-[#00f23a]/50" : "border-bone/25 hover:border-bone/60"} ${!ok ? "cursor-not-allowed opacity-30" : ""}`}
                         style={{ background: swatch(color) }}>
                         {on && <Check size={16} className="text-[#00f23a] drop-shadow-[0_0_3px_#000]" />}

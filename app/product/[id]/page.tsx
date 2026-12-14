@@ -113,7 +113,7 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <ProductClient product={product as Product} relatedProducts={relatedProducts as Product[]} />
+      <ProductClient key={product.id} product={product as Product} relatedProducts={relatedProducts as Product[]} />
     </>
   );
 }
