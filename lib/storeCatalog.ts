@@ -36,7 +36,10 @@ function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Produc
 }
 
 export const loadStoreCatalog = cache(async () => {
-  if (!hasFirebaseProject()) return { products: [], unavailable: true };
+  if (!hasFirebaseProject()) {
+    console.error("Store catalogue unavailable: Firebase project ID is not configured");
+    return { products: [], unavailable: true };
+  }
   try {
     const snapshot = await adminDb().collection("products").get();
     return {

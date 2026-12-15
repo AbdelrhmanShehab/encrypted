@@ -1,9 +1,11 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Hero from "@/components/home/Hero";
-import MobileLanding from "@/components/home/MobileLanding";
+import Image from "next/image";
+import Link from "next/link";
+import T from "@/components/T";
+import Categories from "@/components/home/Categories";
 import Collection from "@/components/home/Collection";
-import { loadStoreCatalog } from "@/lib/storeCatalog";
+import { loadStoreCatalog, loadStoreCategories } from "@/lib/storeCatalog";
 import type { Metadata } from "next";
 import Script from "next/script";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -27,7 +29,10 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const catalog = await loadStoreCatalog();
+  const [catalog, categories] = await Promise.all([
+    loadStoreCatalog(),
+    loadStoreCategories().catch(() => []),
+  ]);
   const products = catalog.products.filter(product => !product.customizable);
   const { unavailable } = catalog;
 
@@ -60,18 +65,37 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Header />
-      <MobileLanding products={products.slice(0, 4)} />
-      <ErrorBoundary fallback={null}>
-        <Hero products={products.slice(0, 4)} />
-      </ErrorBoundary>
-      <BrandSignal />
-      <SleeveStory />
-      <SecretCards />
       <main className="mainContainer">
+        <section className="site-container pt-4 md:pt-8" aria-label="Encrypted collection">
+          <div className="grid overflow-hidden rounded-lg border border-white/10 bg-ink md:grid-cols-[1.5fr_1fr]">
+            <div className="relative aspect-[4/5] md:aspect-[4/3]">
+              <Image
+                src="/collection-banner.webp"
+                alt="Three models in burgundy and black Encrypted streetwear"
+                fill
+                preload
+                sizes="(min-width: 1536px) 825px, (min-width: 768px) 60vw, 100vw"
+                className="object-cover object-[center_57%]"
+              />
+            </div>
+            <div className="grid place-items-center px-4 py-5 md:p-8">
+              <Link
+                href={categories.length ? "#styles" : "/products"}
+                className="w-full rounded-md bg-[#00f23a] px-6 py-3.5 text-center font-semibold text-black transition-colors hover:bg-[#76ff86] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00f23a] md:w-auto"
+              >
+                <T en="Shop the Collection" ar="تسوّق المجموعة" />
+              </Link>
+            </div>
+          </div>
+        </section>
+        <Categories categories={categories} />
         {unavailable && <CatalogRetry />}
         <ErrorBoundary fallback={null}>
           <Collection products={products} />
         </ErrorBoundary>
+        <BrandSignal />
+        <SleeveStory />
+        <SecretCards />
         <ErrorBoundary fallback={null}>
           <Services />
         </ErrorBoundary>

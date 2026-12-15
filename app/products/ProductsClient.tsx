@@ -1,9 +1,10 @@
 "use client";
 import T from "@/components/T";
+import CatalogRetry from "@/components/home/CatalogRetry";
 import { catalogArabic } from "@/lib/catalogCopy";
 
 import { Suspense, useEffect, useMemo, useState, memo, useCallback } from "react";
-import { Product } from "../../data/product";
+import type { Product } from "../../data/product";
 import ProductGrid from "../../components/ProductGrid";
 import { useRouter, useSearchParams } from "next/navigation";
 import Header from "../../components/Header";
@@ -22,32 +23,7 @@ type Category = {
   slug: string;
 };
 
-/* ---------------- CATALOG REQUEST ---------------- */
-
-let _cachedProducts: Product[] | null = null;
-let _cachedCategories: Category[] | null = null;
-let _fetchPromise: Promise<{ products: Product[]; categories: Category[] }> | null = null;
-
-async function fetchProductsOnce() {
-  if (_fetchPromise) return _fetchPromise;
-
-  _fetchPromise = fetch("/api/products")
-    .then(res => {
-      if (!res.ok) throw new Error("Failed to fetch products");
-      return res.json();
-    })
-    .then(data => {
-      _cachedProducts = (Array.isArray(data.products) ? data.products : []).filter((p: Product) => p && p.id);
-      _cachedCategories = Array.isArray(data.categories) ? data.categories : [];
-      return { products: _cachedProducts!, categories: _cachedCategories! };
-    })
-    .catch(err => {
-      console.error("Products fetch error:", err);
-      return { products: [], categories: [] };
-    }).finally(() => { _fetchPromise = null; });
-
-  return _fetchPromise;
-}
+type Catalog = { products: Product[]; categories: Category[] };
 
 /* ---------------- CONSTANTS ---------------- */
 
@@ -100,7 +76,7 @@ function Check({ checked, label, onChange }: { checked: boolean; label: React.Re
 
 /* ---------------- MAIN CONTENT ---------------- */
 
-function ProductsContent() {
+function ProductsContent({ products, categories }: Catalog) {
   const { lang: translationLanguage } = useLanguage();
   const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
   const router = useRouter();
@@ -112,9 +88,6 @@ function ProductsContent() {
   const urlSearch = searchParams.get("search") || "";
   const urlPage = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
 
-  const [products, setProducts] = useState<Product[]>(_cachedProducts ?? []);
-  const [categories, setCategories] = useState<Category[]>(_cachedCategories ?? []);
-  const [loading, setLoading] = useState(!_cachedProducts);
 
   const [sort, setSort] = useState<SortType>(urlSort);
   const [filterCategory, setFilterCategory] = useState<string | null>(urlCategory);
@@ -132,16 +105,11 @@ function ProductsContent() {
   const [panel, setPanel] = useState(false);
 
   useEffect(() => {
-    if (_cachedProducts) { setLoading(false); return; }
-    fetchProductsOnce().then(({ products, categories }) => { setProducts(products); setCategories(categories); setLoading(false); });
-  }, []);
-
-  useEffect(() => {
-    if (!loading && products.length > 0) {
+    if (products.length > 0) {
       const saved = sessionStorage.getItem("products-scroll-position");
       if (saved) { setTimeout(() => window.scrollTo({ top: parseInt(saved), behavior: "instant" }), 80); sessionStorage.removeItem("products-scroll-position"); }
     }
-  }, [loading, products]);
+  }, [products]);
 
   useEffect(() => {
     const onScroll = () => { if (window.scrollY > 0) sessionStorage.setItem("products-scroll-position", window.scrollY.toString()); };
@@ -251,16 +219,6 @@ function ProductsContent() {
     </aside>
   );
 
-  if (loading) {
-    return (
-      <section className="site-container py-10">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-bone/5" />)}
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="site-container py-8 md:py-10">
       {/* VIEW AS (desktop) */}
@@ -296,14 +254,14 @@ function ProductsContent() {
 
 /* ---------------- PAGE SHELL ---------------- */
 
-export default function ProductsClient() {
+export default function ProductsClient({ products, categories, unavailable }: Catalog & { unavailable: boolean }) {
   return (
     <div className="page-shell">
       <Header />
       <div className="flex-1">
-        <Suspense fallback={<section className="site-container py-10"><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-bone/5" />)}</div></section>}>
-          <ProductsContent />
-        </Suspense>
+        {unavailable ? <CatalogRetry /> : <Suspense fallback={<section className="site-container py-10"><div className="grid grid-cols-2 gap-4 md:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-bone/5" />)}</div></section>}>
+          <ProductsContent products={products} categories={categories} />
+        </Suspense>}
       </div>
       <Footer />
     </div>

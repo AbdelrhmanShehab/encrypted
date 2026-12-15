@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import ProductsClient from "./ProductsClient";
+import { loadStoreCatalog, loadStoreCategories } from "@/lib/storeCatalog";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "تسوّق كل الملابس",
@@ -12,6 +15,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProductsPage() {
-  return <ProductsClient />;
+export default async function ProductsPage() {
+  const [catalog, categories] = await Promise.all([
+    loadStoreCatalog(),
+    loadStoreCategories().catch(() => []),
+  ]);
+  return <ProductsClient
+    products={catalog.products.filter(product => !product.customizable)}
+    categories={categories}
+    unavailable={catalog.unavailable}
+  />;
 }
