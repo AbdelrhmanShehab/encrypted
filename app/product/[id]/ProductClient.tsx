@@ -163,8 +163,17 @@ export default function ProductClient({ product, relatedProducts }: Props) {
               <div className="min-w-0 flex-1">
                 <div className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-white" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) < 40) return; showImage(activeImg + (dx < 0 ? 1 : -1)); }}>
                   <Image src={images[activeImg] ?? images[0]} alt={product.title} fill priority sizes="(max-width:1024px) 100vw, 55vw" className="object-cover" />
-                  {activeImg > 0 && <button onClick={() => showImage(activeImg - 1)} aria-label={translateText("Previous image", "الصورة السابقة")} className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronLeft size={20} /></button>}
-                  {activeImg < images.length - 1 && <button onClick={() => showImage(activeImg + 1)} aria-label={translateText("Next image", "الصورة التالية")} className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur"><ChevronRight size={20} /></button>}
+                  {activeImg > 0 && <button onClick={() => showImage(activeImg - 1)} aria-label={translateText("Previous image", "الصورة السابقة")} className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur md:grid"><ChevronLeft size={20} /></button>}
+                  {activeImg < images.length - 1 && <button onClick={() => showImage(activeImg + 1)} aria-label={translateText("Next image", "الصورة التالية")} className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur md:grid"><ChevronRight size={20} /></button>}
+                  {images.length > 1 && (
+                    <div dir="ltr" className="absolute inset-x-3 bottom-3 mx-auto flex w-fit flex-wrap justify-center rounded-full bg-ink/60 px-1.5 backdrop-blur md:hidden">
+                      {images.map((img, i) => (
+                        <button key={img} type="button" onClick={() => showImage(i)} aria-label={translateText(`Show image ${i + 1}`, `عرض الصورة ${i + 1}`)} aria-current={activeImg === i ? "true" : undefined} className="grid h-7 w-5 place-items-center">
+                          <span className={`h-2 rounded-full transition-all duration-300 ${activeImg === i ? "w-4 bg-[#00f23a]" : "w-2 bg-bone/60"}`} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {onSale && <span className="absolute left-3 top-3 rounded-full bg-[#00f23a] px-3 py-1 text-xs font-bold uppercase text-ink"><T en="Sale" ar="خصم" /></span>}
                 </div>
                 <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto md:hidden">

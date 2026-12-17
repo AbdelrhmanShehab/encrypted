@@ -26,6 +26,8 @@ export default function CollectionCard({ product, priority }: { product: Product
   const price = typeof product.price === "number" ? product.price : 0;
   const old = typeof product.originalPrice === "number" && product.originalPrice > price ? product.originalPrice : null;
 
+  const off = old ? Math.round((1 - price / old) * 100) : 0;
+
   const [index, setIndex] = useState(0);
   const [drag, setDrag] = useState(0);
   const [picking, setPicking] = useState(false);
@@ -122,6 +124,7 @@ export default function CollectionCard({ product, priority }: { product: Product
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
         </Link>
         {sold && <span className="absolute start-3 top-3 rounded-full border border-bone/30 bg-ink/80 px-3 py-1 text-xs text-bone">{ar ? "خلصت" : "Sold out"}</span>}
+        {off > 0 && !sold && <span dir="ltr" className="pointer-events-none absolute end-3 top-3 rounded-md bg-[#00f23a] px-2.5 py-1 text-sm font-bold text-ink">-{off}%</span>}
         {colors.length > 1 && !sold && <span className="pointer-events-none absolute start-3 top-3 rounded-full border border-[#00f23a]/50 bg-ink/80 px-3 py-1 font-[family-name:var(--font-terminal)] text-base tracking-wider text-[#00f23a]">{ar ? `${colors.length} ألوان` : `${colors.length} COLORS`}</span>}
       </div>
 

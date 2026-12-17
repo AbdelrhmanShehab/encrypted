@@ -1,8 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Image from "next/image";
-import Link from "next/link";
-import T from "@/components/T";
+import LandingHero from "@/components/home/LandingHero";
 import Categories from "@/components/home/Categories";
 import Collection from "@/components/home/Collection";
 import { loadStoreCatalog, loadStoreCategories } from "@/lib/storeCatalog";
@@ -66,33 +64,12 @@ export default async function Home() {
       />
       <Header />
       <main className="mainContainer">
-        <section className="site-container pt-4 md:pt-8" aria-label="Encrypted collection">
-          <div className="grid overflow-hidden rounded-lg border border-white/10 bg-ink md:grid-cols-[1.5fr_1fr]">
-            <div className="relative aspect-[4/5] md:aspect-[4/3]">
-              <Image
-                src="/collection-banner.webp"
-                alt="Three models in burgundy and black Encrypted streetwear"
-                fill
-                preload
-                sizes="(min-width: 1536px) 825px, (min-width: 768px) 60vw, 100vw"
-                className="object-cover object-[center_57%]"
-              />
-            </div>
-            <div className="grid place-items-center px-4 py-5 md:p-8">
-              <Link
-                href={categories.length ? "#styles" : "/products"}
-                className="w-full rounded-md bg-[#00f23a] px-6 py-3.5 text-center font-semibold text-black transition-colors hover:bg-[#76ff86] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00f23a] md:w-auto"
-              >
-                <T en="Shop the Collection" ar="تسوّق المجموعة" />
-              </Link>
-            </div>
-          </div>
-        </section>
-        <Categories categories={categories} />
+        <LandingHero />
         {unavailable && <CatalogRetry />}
         <ErrorBoundary fallback={null}>
           <Collection products={products} />
         </ErrorBoundary>
+        <Categories categories={categories} />
         <BrandSignal />
         <SleeveStory />
         <SecretCards />

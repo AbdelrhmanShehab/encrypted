@@ -15,12 +15,18 @@ test('mapped photos switch by color and appear in the product gallery', () => {
     colorImages: { Blue: '/products/blue.jpg', ' Dark Green ': 'https://media.example.com/products/green.jpg' },
   };
   const photos = productGallery(product);
-  assert.equal(colorImage(product, 'BLUE'), photos[1]);
-  assert.equal(colorImage(product, 'dark green'), photos[3]);
-  assert.equal(colorImage(product, 'Red'), photos[0]);
-  assert.deepEqual(photos, [...product.images, 'https://media.example.com/products/green.jpg']);
-  assert.equal(colorAt(product, 2), 'Blue');
-  assert.equal(colorAt(product, 3)?.trim(), 'Dark Green');
+  assert.equal(colorImage(product, 'BLUE'), photos[2]);
+  assert.equal(colorImage(product, 'dark green'), photos[0]);
+  assert.equal(colorImage(product, 'Red'), photos[1]);
+  assert.deepEqual(photos, ['https://media.example.com/products/green.jpg', ...product.images]);
+  assert.equal(colorAt(product, 3), 'Blue');
+  assert.equal(colorAt(product, 0)?.trim(), 'Dark Green');
+});
+
+test('a leading back view is not matched to the color photo placed before it', () => {
+  const product = { images: ['/products/red-back.jpg'], colorImages: { Black: '/products/black.jpg' } };
+  assert.deepEqual(productGallery(product), ['/products/black.jpg', '/products/red-back.jpg']);
+  assert.equal(colorAt(product, 1), undefined);
 });
 
 test('products with only color photos or no photos have stable fallbacks', () => {

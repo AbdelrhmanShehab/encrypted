@@ -9,8 +9,11 @@ export function colorImage(product: Product, color: string): string {
   return selected || product.images?.[0] || Object.values(product.colorImages ?? {}).find(Boolean) || FALLBACK;
 }
 
+/** Every photo once. Colour photos missing from `images` lead, so they are the first slides. */
 export function productGallery(product: Product): string[] {
-  const photos = [...new Set([...(product.images ?? []), ...Object.values(product.colorImages ?? {})].filter(Boolean))];
+  const images = product.images ?? [];
+  const colorOnly = Object.values(product.colorImages ?? {}).filter(src => !images.includes(src));
+  const photos = [...new Set([...colorOnly, ...images].filter(Boolean))];
   return photos.length ? photos : [FALLBACK];
 }
 
@@ -27,5 +30,5 @@ export function colorAt(product: Product, index: number, images = productGallery
   const image = images[index];
   const exact = entries.find(([, src]) => src === image);
   if (exact) return exact[0];
-  return image?.includes("-back.") ? entries.find(([, src]) => src === images[index - 1])?.[0] : undefined;
+  return image?.includes("-back.") ? entries.find(([, src]) => src === product.images?.[product.images.indexOf(image) - 1])?.[0] : undefined;
 }

@@ -1,0 +1,18 @@
+.stage { --x: 50%; --y: 45%; --light: 240px; --drop: 34px; position: relative; height: 100%; overflow: hidden; touch-action: pan-y; user-select: none;
+  /* the light on the wall, so black clothes keep their outline */
+  background: radial-gradient(circle calc(var(--light) * 1.1) at var(--x) var(--y), #5c615c 0%, #2f322f 45%, #000 100%); }
+
+/* The row is one bar wide, so the metal rail ends exactly where the clothes do. */
+.row { position: absolute; inset-block: 0; left: 0; display: flex; width: max-content; padding: 22px 12px 0; will-change: transform; isolation: isolate; }
+.row::before { content: ""; position: absolute; inset-inline: -100vw; top: 22px; height: 5px; background: linear-gradient(#c9cdc9, #4d514d); }
+
+.piece { position: relative; flex: none; height: 100%; padding-top: var(--drop); }
+.piece + .piece { margin-left: clamp(-92px, -6vw, -58px); }
+.hook { position: absolute; top: -8px; left: 50%; width: 24px; height: 60px; margin-left: -12px; fill: none; stroke: #b9bdb9; stroke-width: 2.5; stroke-linecap: round; }
+.garment { position: relative; display: block; height: 100%; width: auto; max-width: none; }
+
+/* Everything outside the light stays just visible, so people can tell there is more on the rail. */
+.dark { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 91%, #000 100%), radial-gradient(circle var(--light) at var(--x) var(--y), transparent 0%, rgb(0 0 0 / .12) 45%, rgb(0 0 0 / .62) 78%, rgb(0 0 0 / .87) 100%); }
+
+@media (min-width: 768px) { .stage { --light: 430px; } }
+@media (prefers-reduced-motion: reduce) { .stage { --light: 700px; } }
