@@ -1,4 +1,12 @@
-.title { font-size: clamp(54px, 18vw, 120px); font-weight: 800; line-height: .95; letter-spacing: -.045em; }
+/* Phones: the picture runs edge to edge and the headline sits on its dark floor.
+   Desktop: text on one side, the picture as a tall column on the other, the band crossing between them. */
+.hero { position: relative; overflow: hidden; }
+.picture { position: relative; aspect-ratio: 808 / 1180; max-height: 78svh; width: 100%; }
+.picture :global(img) { object-position: 50% 62%; }
+.picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 62%, #000 97%); }
+.copy { position: relative; margin-top: -140px; text-align: center; }
+
+.title { font-size: clamp(54px, 17vw, 120px); font-weight: 800; line-height: .95; letter-spacing: -.045em; padding-inline: 16px; text-shadow: 0 2px 24px #000; }
 .title:lang(ar) { line-height: 1.15; letter-spacing: 0; }
 
 .part { position: relative; display: inline-block; animation: show 1ms var(--at) both; }
@@ -6,9 +14,8 @@
 @keyframes show { from { color: transparent; } }
 @keyframes hide { to { opacity: 0; } }
 
-/* A strip of woven tape, wider than the screen so the tilt never shows their ends. */
-.band { margin: 46px 0 44px; }
-.sale { position: relative; display: block; margin-inline: -5vw; transform: rotate(-3deg); background: var(--color-neon); color: var(--color-ink); padding: .2em 0 .24em; font-family: var(--font-display); font-size: clamp(42px, 12.5vw, 104px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
+/* A strip of woven tape, wider than the screen so the tilt never shows its ends. */
+.sale { position: relative; z-index: 1; display: block; margin: 26px -5vw 24px; transform: rotate(-3deg); background: var(--color-neon); color: var(--color-ink); padding: .2em 0 .24em; font-family: var(--font-display); font-size: clamp(40px, 12vw, 104px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
 .sale:lang(ar) { letter-spacing: 0; }
 /* the running stitch that holds the tape down */
 .sale::before, .sale::after { content: ""; position: absolute; inset-inline: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--color-ink) 0 10px, transparent 10px 17px); opacity: .75; }
@@ -17,11 +24,24 @@
 .sale:hover { background: var(--color-gold-soft); }
 .sale:focus-visible { outline: 3px solid var(--color-bone); outline-offset: -14px; }
 
+.actions { padding: 0 16px 48px; }
+.actions > div { margin-inline: auto; }
+
 @media (min-width: 768px) {
-  .title { font-size: clamp(72px, 9.4vw, 152px); }
-  .band { margin: 72px 0 76px; }
-  .sale { transform: rotate(-2deg); font-size: clamp(64px, 7vw, 112px); }
+  .hero { display: grid; grid-template-columns: 1fr 52%; height: calc(100svh - 65px); min-height: 600px; max-height: 960px; }
+  .picture { order: 2; aspect-ratio: auto; max-height: none; height: 100%; }
+  .picture::after { background: linear-gradient(to right, #000, transparent 14%), linear-gradient(transparent 78%, #000); }
+  :lang(ar) .picture::after { background: linear-gradient(to left, #000, transparent 14%), linear-gradient(transparent 78%, #000); }
+  .picture :global(img) { object-position: 50% 30%; }
+  .copy { margin: 0; display: flex; flex-direction: column; justify-content: center; text-align: start; padding-inline: max(32px, calc((100vw - 1280px) / 2)); }
+  .title { padding: 0; font-size: clamp(60px, 7.4vw, 128px); }
+  /* reaches into the picture column so the tape crosses over the clothes */
+  .sale { margin: 44px 0 40px; margin-inline-end: -26vw; margin-inline-start: -4vw; padding-inline-start: 4vw; transform: rotate(-2.5deg); font-size: clamp(44px, 5.6vw, 96px); }
+  .actions { padding: 0; }
+  .actions > div { margin-inline: 0; }
 }
+
+@media (min-width: 1100px) { .hero { grid-template-columns: 1fr 46%; } }
 
 @media (prefers-reduced-motion: reduce) {
   .part { animation: none; }

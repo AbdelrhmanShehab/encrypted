@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import T from "@/components/T";
 import styles from "./LandingHero.module.css";
@@ -14,7 +15,7 @@ function Decoded({ lines, by }: { lines: string[]; by: "letter" | "word" }) {
       <span className="sr-only">{lines.join(" ")}</span>
       <span aria-hidden>
         {lines.map(line => (
-          <span key={line} className="block whitespace-nowrap md:me-[.15em] md:inline-block md:last:me-0">
+          <span key={line} className="block whitespace-nowrap xl:me-[.15em] xl:inline-block xl:last:me-0">
             {(by === "word" ? line.split(/( )/) : [...line]).map((part, i) => {
               if (part === " ") return " ";
               const at = order++;
@@ -32,34 +33,45 @@ function Decoded({ lines, by }: { lines: string[]; by: "letter" | "word" }) {
   );
 }
 
-/** First screen: the headline, the sale on a stitched band, and two ways in. Type only, no photos. */
+/** First screen: the campaign picture with the headline on its dark floor, then the sale band and two ways in. */
 export default function LandingHero() {
   return (
-    <section className="overflow-hidden bg-ink pb-12 pt-11 text-center md:pb-20 md:pt-20" aria-labelledby="landing-title">
-      <h1 id="landing-title" className={`${styles.title} site-container text-bone`}>
-        <T
-          en={<Decoded key="en" by="letter" lines={["Wear your", "secret."]} />}
-          ar={<Decoded key="ar" by="word" lines={["البس", "سرّك."]} />}
+    <section className={`${styles.hero} bg-ink`} aria-labelledby="landing-title">
+      <div className={styles.picture}>
+        <Image
+          src="/landing-campaign.webp"
+          alt="Three people in Encrypted hoodies and a quarter-zip in a dark server room"
+          fill
+          preload
+          sizes="(min-width: 768px) 52vw, 100vw"
+          className="object-cover object-bottom"
         />
-      </h1>
+      </div>
 
-      <div className={styles.band}>
+      <div className={styles.copy}>
+        <h1 id="landing-title" className={`${styles.title} text-bone`}>
+          <T
+            en={<Decoded key="en" by="letter" lines={["Wear your", "secret."]} />}
+            ar={<Decoded key="ar" by="word" lines={["البس", "سرّك."]} />}
+          />
+        </h1>
+
         <Link href="/products" className={styles.sale}>
           <T en="Up to 45% off" ar={<>خصم لحد <bdi dir="ltr">45%</bdi></>} />
         </Link>
-      </div>
 
-      <div className="site-container">
-        <p className="text-[17px] text-bone md:text-xl">
-          <T en="Write a message only you can understand." ar="اكتب رسالة محدش يفهمها غيرك." />
-        </p>
-        <div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-2.5 md:gap-3">
-          <Link href="/products" className="grid min-h-13 place-items-center rounded-md bg-bone px-2 text-[15px] font-bold text-ink transition-colors hover:bg-neon focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon md:text-base">
-            <T en="Shop all" ar="تسوّق الكل" />
-          </Link>
-          <Link href="/encrypt" className="grid min-h-13 place-items-center rounded-md border border-bone/60 px-2 text-[15px] font-bold text-bone transition-colors hover:border-neon hover:text-neon focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon md:text-base">
-            <T en="Customize a hoodie" ar="خصّص هودي" />
-          </Link>
+        <div className={styles.actions}>
+          <p className="text-[17px] text-neon md:text-xl">
+            <T en="Write a message only you can understand." ar="اكتب رسالة محدش يفهمها غيرك." />
+          </p>
+          <div className="mt-5 grid max-w-md grid-cols-2 gap-2.5 md:gap-3">
+            <Link href="/products" className="grid min-h-13 place-items-center rounded-md bg-neon px-2 text-[15px] font-bold text-ink transition-colors hover:bg-bone focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon md:text-base">
+              <T en="Shop all" ar="تسوّق الكل" />
+            </Link>
+            <Link href="/encrypt" className="grid min-h-13 place-items-center rounded-md border border-bone/60 px-2 text-[15px] font-bold text-bone transition-colors hover:border-neon hover:text-neon focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neon md:text-base">
+              <T en="Customize a hoodie" ar="خصّص هودي" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
