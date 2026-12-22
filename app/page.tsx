@@ -3,7 +3,9 @@ import Footer from "@/components/Footer";
 import LandingHero from "@/components/home/LandingHero";
 import Categories from "@/components/home/Categories";
 import Collection from "@/components/home/Collection";
-import { loadStoreCatalog, loadStoreCategories } from "@/lib/storeCatalog";
+import { highestDiscount } from "@/lib/storeOffers";
+import ReviewReward from "@/components/ReviewReward";
+import { loadStoreOffers, loadHomeSections, loadStoreCatalog, loadStoreCategories } from "@/lib/storeCatalog";
 import type { Metadata } from "next";
 import Script from "next/script";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -27,12 +29,18 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [catalog, categories] = await Promise.all([
+  const [catalog, categories, sections, offers] = await Promise.all([
     loadStoreCatalog(),
     loadStoreCategories().catch(() => []),
+    loadHomeSections(),
+    loadStoreOffers(),
   ]);
   const products = catalog.products.filter(product => !product.customizable);
   const { unavailable } = catalog;
+  // Never promise more than the best discount a customer can really find in the store.
+  const sale = offers.saleBanner.enabled ? Math.min(offers.saleBanner.percent, highestDiscount(catalog.products)) : 0;
+  // IDs match src/utils/home-sections.js in the dashboard.
+  const show = (id: string) => sections[id] !== false;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -64,19 +72,20 @@ export default async function Home() {
       />
       <Header overlay />
       <main className="mainContainer">
-        <LandingHero />
+        {show("hero") && <LandingHero sale={sale} />}
         {unavailable && <CatalogRetry />}
-        <ErrorBoundary fallback={null}>
+        {show("collection") && <ErrorBoundary fallback={null}>
           <Collection products={products} />
-        </ErrorBoundary>
-        <Categories categories={categories} />
-        <BrandSignal />
-        <SleeveStory />
-        <SecretCards />
-        <ErrorBoundary fallback={null}>
+        </ErrorBoundary>}
+        {show("categories") && <Categories categories={categories} />}
+        {show("brandSignal") && <BrandSignal />}
+        {show("sleeveStory") && <SleeveStory />}
+        {show("secretCards") && <SecretCards />}
+        {show("services") && <ErrorBoundary fallback={null}>
           <Services />
-        </ErrorBoundary>
-        <Newsletter />
+        </ErrorBoundary>}
+        <div className="site-container py-8"><ReviewReward /></div>
+        {show("newsletter") && <Newsletter />}
       </main>
       <MobileMask />
       <Footer />

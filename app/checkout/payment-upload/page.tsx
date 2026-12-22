@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { formatPrice } from "@/lib/price";
 import { INSTAPAY_NUMBER, RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/instapay";
+import CustomOrderNotice from "@/components/checkout/CustomOrderNotice";
+import { deliveryDays, hasCustomItems } from "@/lib/checkoutValidation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Lock, Copy, Check, ImageUp, ShieldCheck } from "lucide-react";
@@ -67,16 +69,11 @@ export default function PaymentUploadPage() {
     const total = quote?.totals.total ?? subtotal + shipping;
 
     const isCOD = order.payment === "cod";
-    
-    const calculateDeposit = (amount: number) => {
-        if (amount < 500) return 150;
-        if (amount < 1000) return 200;
-        if (amount < 2000) return 250;
-        if (amount < 4000) return 500;
-        return Math.ceil(amount * 0.5);
-    };
-
-    const amountDue = quote?.payment.depositAmount ?? (isCOD ? calculateDeposit(Math.max(0, subtotal - discount)) : total);
+    const custom = hasCustomItems(order.items);
+    const [minDays, maxDays] = deliveryDays(order.items);
+    const [agreed, setAgreed] = useState(false);
+    // The page renders nothing payable until the server quote arrives.
+    const amountDue = quote?.payment.depositAmount ?? 0;
     const remainingOnDelivery = isCOD ? total - amountDue : 0;
 
     useEffect(() => {
@@ -107,6 +104,10 @@ export default function PaymentUploadPage() {
 
     const handleSubmit = async () => {
         if (!quote || quoteError || quoteLoading) { setError(quoteError || translateText("Wait for checkout validation before paying.", "استنى لحد ما نراجع الطلب قبل الدفع.")); return; }
+        if (custom && !agreed) {
+            setError("Confirm that you understand the customized hoodie is made specially for you.");
+            return;
+        }
         if (!file && amountDue > 0) {
             setError(translateText("Please attach your Instapay transaction screenshot to proceed.", "ارفع صورة إيصال التحويل عشان تكمّل."));
             return;
@@ -133,6 +134,7 @@ export default function PaymentUploadPage() {
                     couponCode: order.couponCode || "",
                     quotedTotal: quote.totals.total,
                     quotedDeposit: quote.payment.depositAmount,
+                    customAcknowledged: custom && agreed,
                     items: orderItems,
                     contact: {
                         email: order.contact.email,
@@ -141,8 +143,6 @@ export default function PaymentUploadPage() {
                     delivery: order.delivery,
                     payment: {
                         method: order.payment,
-                        depositType: isCOD ? "deposit" : "full",
-                        depositAmount: amountDue,
                         paid: false,
                     },
                     totals: {
@@ -183,15 +183,28 @@ export default function PaymentUploadPage() {
         </div>
     </Shell>;
 
+    const notice = custom && <CustomOrderNotice online={!isCOD}>
+        <label className="flex cursor-pointer items-start gap-3 border-t border-[#00f23a]/20 pt-3 font-medium text-bone">
+            <input type="checkbox" checked={agreed} disabled={uploading} onChange={e => { setAgreed(e.target.checked); setError(""); }} className="mt-1 h-4 w-4 shrink-0 accent-[#00f23a]" />
+            {isCOD ? <T en="Great, make it for me. I know the deposit is non-refundable once my order is confirmed." ar="تمام، اعملوه مخصوص ليا. وعارف إن العربون غير قابل للاسترداد بعد تأكيد الطلب." />
+                : <T en="Great, make it for me. I know it is made specially for me." ar="تمام، اعملوه مخصوص ليا. وعارف إنه بيتعمل ليا أنا بس." />}
+        </label>
+    </CustomOrderNotice>;
+    const delivery = !custom && <p className="text-sm text-bone/70"><T en={`Delivery takes ${minDays} to ${maxDays} working days.`} ar={`التوصيل في خلال ${minDays} لـ ${maxDays} أيام عمل.`} /></p>;
+
     if (amountDue === 0) return <Shell>
         <div className={card}>
             <h1 className="page-title"><T en="Confirm your order" ar="تأكيد الطلب" /></h1>
-            <p className="text-sm text-bone/70"><T en="No payment is due now. Order total:" ar="لا يوجد مبلغ مطلوب دفعه الآن. إجمالي الطلب:" /> <span className="text-[#00f23a]">{formatPrice(total, translationLanguage)}</span>.</p>
+            <p className="text-sm text-bone/70">{isCOD && total > 0
+                ? <T en="No deposit needed. Cash to pay on delivery:" ar="من غير عربون. المبلغ المطلوب كاش عند الاستلام:" />
+                : <T en="No payment is due now. Order total:" ar="لا يوجد مبلغ مطلوب دفعه الآن. إجمالي الطلب:" />} <span className="text-[#00f23a]">{formatPrice(total, translationLanguage)}</span>.</p>
             {discount > 0 && <p className="text-sm text-bone/70"><T en="Promo" ar="كود الخصم" /> {order.couponCode}: - {formatPrice(discount, translationLanguage)}</p>}
+            {delivery}
+            {notice}
             {error && <p role="alert" className="text-sm text-red-400">{checkoutMessage(error, translationLanguage)}</p>}
             <div className="flex gap-3">
                 <button onClick={() => router.push('/checkout')} className="btn-outline"><T en="Back" ar="رجوع" /></button>
-                <button disabled={uploading} onClick={handleSubmit} className="btn-green flex-1 !py-3 !text-sm disabled:opacity-50">{uploading ? translateText("Submitting...", "جاري الإرسال…") : translateText("Confirm order", "تأكيد الطلب")}</button>
+                <button disabled={uploading || (custom && !agreed)} onClick={handleSubmit} className="btn-green flex-1 !py-3 !text-sm disabled:opacity-50">{uploading ? translateText("Submitting...", "جاري الإرسال…") : translateText("Confirm order", "تأكيد الطلب")}</button>
             </div>
         </div>
     </Shell>;
@@ -214,17 +227,20 @@ export default function PaymentUploadPage() {
                     <h1 className="text-2xl font-bold text-bone">{isCOD ? translateText("Confirm your order", "تأكيد الطلب") : translateText("Complete payment via InstaPay", "أكمل الدفع عبر إنستا باي")}</h1>
                     <p className="text-sm leading-relaxed text-bone/65">
                         {isCOD
-                            ? translateText("Send a small deposit with Instapay to reserve your order. You pay the rest in cash when it arrives.", "حوّل مقدم الحجز عبر إنستا باي، وادفع باقي المبلغ نقدًا عند الاستلام.")
+                            ? translateText("Send the deposit for your customized hoodie by InstaPay. You pay the rest in cash when your order arrives.", "حوّل عربون الهودي المخصص عبر إنستا باي، وادفع باقي المبلغ كاش عند الاستلام.")
                             : translateText("Transfer the full order amount via InstaPay, then attach your transaction screenshot for review.", "حوّل المبلغ الكامل عبر إنستا باي، وارفع صورة إيصال التحويل عشان نراجع الدفع.")}
                     </p>
+                    {delivery}
                 </div>
 
+                {notice}
+
                 <div className="rounded-xl bg-ink p-5">
-                    <p className="text-xs text-bone/55">{isCOD ? translateText("Deposit to send now", "المقدم المطلوب تحويله") : translateText("Amount to send", "المبلغ المطلوب تحويله")}</p>
+                    <p className="text-xs text-bone/55">{isCOD ? translateText("Deposit to send now (20% of the customized hoodie)", "العربون المطلوب تحويله (20% من سعر الهودي المخصص)") : translateText("Amount to send", "المبلغ المطلوب تحويله")}</p>
                     <p className="mt-1 text-3xl font-semibold text-bone">{formatPrice(amountDue, translationLanguage)}</p>
                     <div className="mt-4 space-y-1.5 border-t border-bone/10 pt-4 text-sm text-bone/60">
                         <div className="flex justify-between"><span><T en="Order subtotal" ar="إجمالي المنتجات" /></span><span>{formatPrice(subtotal, translationLanguage)}</span></div>
-                        <div className="flex justify-between"><span><T en="Shipping" ar="التوصيل" /></span><span>{formatPrice(shipping, translationLanguage)}</span></div>
+                        <div className="flex justify-between"><span><T en="Shipping" ar="التوصيل" /></span><span>{shipping === 0 ? <T en="Free" ar="مجاني" /> : formatPrice(shipping, translationLanguage)}</span></div>
                         {discount > 0 && <div className="flex justify-between"><span><T en="Promo" ar="كود الخصم" /> {order.couponCode}</span><span>- {formatPrice(discount, translationLanguage)}</span></div>}
                         {isCOD && <div className="flex justify-between pt-1 text-bone"><span><T en="Pay on delivery" ar="المبلغ عند الاستلام" /></span><span>{formatPrice(remainingOnDelivery, translationLanguage)}</span></div>}
                     </div>
@@ -286,11 +302,12 @@ export default function PaymentUploadPage() {
 
                 <div className="flex gap-3">
                     <button onClick={() => router.push("/checkout")} className="btn-outline flex-none !px-5 !py-3 !text-sm"><T en="Back" ar="رجوع" /></button>
-                    <button onClick={handleSubmit} disabled={uploading || !file || !quote || !!quoteError || quoteLoading} suppressHydrationWarning className="btn-green flex-1 !py-3 !text-sm disabled:cursor-not-allowed disabled:opacity-40">
+                    <button onClick={handleSubmit} disabled={uploading || !file || (custom && !agreed) || !quote || !!quoteError || quoteLoading} suppressHydrationWarning className="btn-green flex-1 !py-3 !text-sm disabled:cursor-not-allowed disabled:opacity-40">
                         {uploading ? translateText("Sending your order…", "جاري إرسال طلبك…") : translateText("Confirm my order", "تأكيد طلبي")}
                     </button>
                 </div>
-                {!file && <p className="text-center text-xs text-bone/45"><T en="Add your screenshot above to continue." ar="ارفع صورة الإيصال للمتابعة." /></p>}
+                {custom && !agreed ? <p className="text-center text-xs text-[#00f23a]"><T en="Tick the box above to continue." ar="علّم على الموافقة فوق للمتابعة." /></p>
+                    : !file && <p className="text-center text-xs text-bone/45"><T en="Add your screenshot above to continue." ar="ارفع صورة الإيصال للمتابعة." /></p>}
 
                 <div className="space-y-2 border-t border-bone/10 pt-5 text-xs text-bone/55">
                     <p className="flex items-center gap-2"><Lock size={14} className="shrink-0 text-[#00f23a]" /> <T en="We never ask for card details. Instapay only." ar="الدفع بالتحويل، ولا نطلب بيانات البطاقة." /></p>

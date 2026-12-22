@@ -26,6 +26,8 @@
 
 .actions { padding: 0 16px 48px; }
 .actions > div { margin-inline: auto; }
+/* the sale band is switched off in the dashboard */
+.title + .actions { margin-top: 32px; }
 
 @media (min-width: 768px) {
   .hero { display: grid; grid-template-columns: 1fr 52%; height: 100svh; min-height: 640px; max-height: 960px; }

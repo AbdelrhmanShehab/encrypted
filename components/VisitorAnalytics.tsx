@@ -4,9 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import { clearVisitorSession, JOURNEY_CONSENT, OPEN_ANALYTICS_PREFERENCES, recordVisitorEvent, visitorSession } from "@/lib/visitorJourneyClient";
+import { analyticsEnabled, clearVisitorSession, OPEN_ANALYTICS_PREFERENCES, recordVisitorEvent, saveAnalyticsChoice, visitorSession } from "@/lib/visitorJourneyClient";
 import styles from "./VisitorAnalytics.module.css";
 import { countVisitorAction } from "@/lib/visitorCountsClient";
+import { useHeartbeat } from "@/lib/useHeartbeat";
 
 type ClarityCommand = ((...args: unknown[]) => void) & { v?: string; q?: unknown[][] };
 const browser = () => window as Window & { clarity?: ClarityCommand };
@@ -16,8 +17,9 @@ function publicShoppingPage(pathname: string) {
   return pathname === "/" || pathname === "/products" || /^\/product\/[a-zA-Z0-9_-]+$/.test(pathname);
 }
 
+// Queries stay allowed: filters and ad links (utm, fbclid) must be recorded and must not force a page reload.
 function replayAllowed(url: URL) {
-  return !url.search && !url.hash && publicShoppingPage(url.pathname);
+  return publicShoppingPage(url.pathname);
 }
 
 export function VisitorReplayBoundary({ children }: { children: ReactNode }) {
@@ -25,10 +27,10 @@ export function VisitorReplayBoundary({ children }: { children: ReactNode }) {
   return <main data-clarity-mask={publicShoppingPage(pathname) ? undefined : ""}>{children}</main>;
 }
 
-function stopReplay(revoke = false) {
+function stopReplay(turnedOff = false) {
   const clarity = browser().clarity;
   if (clarity?.v) {
-    if (revoke) clarity("consentv2", { analytics_Storage: "denied", ad_Storage: "denied" });
+    if (turnedOff) clarity("consentv2", { analytics_Storage: "denied", ad_Storage: "denied" });
     if (browser().clarity?.v) browser().clarity?.("stop");
   }
 }
@@ -45,14 +47,14 @@ function startReplay() {
   const queue: ClarityCommand = (...args) => { queue.q?.push(args); };
   queue.q = [];
   browser().clarity = queue;
-  queue("consentv2", { analytics_Storage: "granted", ad_Storage: "denied" });
+  // No consent signal: visitors are not asked, so Clarity follows the cookie setting of its own project.
   queue("set", "visitor_session", session);
   const tag = document.createElement("script");
   tag.async = true;
   tag.src = "https://www.clarity.ms/tag/" + projectId;
   tag.onload = () => {
-    const revoked = localStorage.getItem(JOURNEY_CONSENT) !== "yes";
-    if (revoked || !replayAllowed(new URL(location.href))) stopReplay(revoked);
+    const turnedOff = !analyticsEnabled();
+    if (turnedOff || !replayAllowed(new URL(location.href))) stopReplay(turnedOff);
   };
   document.head.append(tag);
 }
@@ -61,11 +63,12 @@ export default function VisitorAnalytics() {
   const pathname = usePathname();
   const { lang } = useLanguage();
   const ar = lang === "ar";
-  const [choice, setChoice] = useState<string | null>(null);
+  const [enabled, setEnabled] = useState<boolean | null>(null);
   const [settings, setSettings] = useState(false);
   const lastCountedPath = useRef("");
+  useHeartbeat(enabled === true);
   useEffect(() => {
-    try { setChoice(localStorage.getItem(JOURNEY_CONSENT) || "unset"); } catch { setChoice("no"); }
+    setEnabled(analyticsEnabled());
     const open = () => setSettings(true);
     window.addEventListener(OPEN_ANALYTICS_PREFERENCES, open);
     return () => window.removeEventListener(OPEN_ANALYTICS_PREFERENCES, open);
@@ -73,7 +76,7 @@ export default function VisitorAnalytics() {
 
   useLayoutEffect(() => {
     if (!projectId || !/^[a-z0-9]{5,20}$/i.test(projectId)) return;
-    if (choice !== "yes" || !replayAllowed(new URL(location.href))) {
+    if (!enabled || !replayAllowed(new URL(location.href))) {
       stopReplay();
       return;
     }
@@ -105,7 +108,7 @@ export default function VisitorAnalytics() {
       if (history.replaceState === wrappedReplace) history.replaceState = replace;
       removeEventListener("popstate", pop, true);
     };
-  }, [pathname, choice]);
+  }, [pathname, enabled]);
 
   useEffect(() => {
     const previous = lastCountedPath.current;
@@ -118,7 +121,7 @@ export default function VisitorAnalytics() {
   }, [pathname]);
 
   useEffect(() => {
-    if (choice !== "yes") return;
+    if (!enabled) return;
     const match = /^\/product\/([a-zA-Z0-9_-]+)$/.exec(pathname);
     if (match) {
       recordVisitorEvent("visit", { page: "product" });
@@ -130,30 +133,31 @@ export default function VisitorAnalytics() {
       const page = ({ "/": "home", "/products": "catalog", "/cart": "cart", "/encrypt": "customize" } as Record<string, string>)[pathname];
       if (page) recordVisitorEvent("visit", { page });
     }
-  }, [pathname, choice]);
+  }, [pathname, enabled]);
 
-  function save(value: "yes" | "no") {
-    try { localStorage.setItem(JOURNEY_CONSENT, value); } catch { return; }
-    if (value === "no") {
+  function save(value: boolean) {
+    if (!saveAnalyticsChoice(value)) return;
+    if (!value) {
       clearVisitorSession();
       const loaded = Boolean(browser().clarity);
       stopReplay(true);
       if (loaded) location.reload();
     }
-    setChoice(value);
+    setEnabled(value);
     setSettings(false);
   }
 
-  if (choice === null || (!settings && (choice !== "unset" || !publicShoppingPage(pathname)))) return null;
+  // Never shown by itself; only the footer link opens it.
+  if (!settings) return null;
   return (
     <aside role="region" aria-label={ar ? "إعدادات التحليلات" : "Analytics preferences"} className={styles.notice}>
-      <p>{ar ? "هل تسمح بالتحليلات لتخصيص تجربتك؟" : "Allow analytics to personalize your experience?"}</p>
+      <p>{enabled ? (ar ? "تحليلات التصفح شغالة." : "Browsing analytics is on.") : (ar ? "تحليلات التصفح مقفولة." : "Browsing analytics is off.")}</p>
       <p className={styles.detail}>{ar
-        ? "الموافقة تسمح بتحليل جلسة التصفح وتسجيل الإعادة في صفحات التسوق العامة عند تفعيلها."
-        : "Allow enables visitor journey analytics and, when configured, replays on public shopping pages."}</p>
+        ? "بنستخدم Microsoft Clarity وتحليلات المتجر على صفحات التسوق عشان نحسّن الموقع."
+        : "We use Microsoft Clarity and store analytics on shopping pages to improve the site."}</p>
       <div className={styles.actions}>
-        <button onClick={() => save("yes")} className={styles.allow}>{ar ? "أوافق" : "Allow"}</button>
-        <button onClick={() => save("no")} className={styles.decline}>{ar ? "لا أوافق" : "Decline"}</button>
+        <button onClick={() => setSettings(false)} className={styles.allow}>{ar ? "إغلاق" : "Close"}</button>
+        <button onClick={() => save(!enabled)} className={styles.decline}>{enabled ? (ar ? "إيقاف" : "Turn off") : (ar ? "تشغيل" : "Turn on")}</button>
       </div>
     </aside>
   );

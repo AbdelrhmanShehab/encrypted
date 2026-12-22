@@ -1,10 +1,16 @@
 "use client";
 import { useCheckout } from "../../context/CheckoutContext";
 import { useLanguage } from "@/context/LanguageContext";
+import T from "@/components/T";
+import CustomOrderNotice from "./CustomOrderNotice";
+import { deliveryDays, hasCustomItems } from "@/lib/checkoutValidation";
+import { formatPrice } from "@/lib/price";
 
 export default function PaymentMethod() {
-  const { order, setOrder, errors } = useCheckout();
-  const { t } = useLanguage();
+  const { order, setOrder, errors, quote } = useCheckout();
+  const { t, lang } = useLanguage();
+  const custom = hasCustomItems(order.items);
+  const [min, max] = deliveryDays(order.items);
   const opts: { id: "cod" | "online"; label: string }[] = [
     { id: "cod", label: t("checkout_cod") },
     { id: "online", label: t("checkout_online") },
@@ -25,6 +31,11 @@ export default function PaymentMethod() {
             </button>
           );
         })}
+      </div>
+      <div className="mt-5 space-y-3 text-sm text-bone/70">
+        {custom ? <CustomOrderNotice online={order.payment === "online"} /> : <p><T en={`Delivery takes ${min} to ${max} working days.`} ar={`التوصيل في خلال ${min} لـ ${max} أيام عمل.`} /></p>}
+        {!custom && order.payment === "cod" && <p><T en="No deposit needed. You pay in cash on delivery." ar="من غير عربون. بتدفع كاش عند الاستلام." /></p>}
+        {quote?.payment.depositType === "deposit" && <p><T en="Deposit to pay now:" ar="العربون المطلوب دلوقتي:" /> <span className="text-[#00f23a]">{formatPrice(quote.payment.depositAmount, lang)}</span></p>}
       </div>
       {(errors as any).payment && <p className="mt-2 text-xs text-red-400">{(errors as any).payment}</p>}
     </div>

@@ -14,7 +14,8 @@ export default function OrderSummary({ children }: { children?: ReactNode }) {
   const { t, lang } = useLanguage();
 
   const subtotal = quote?.totals.subtotal ?? order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const shipping = shippingFee;
+  const shipping = quote?.totals.shipping ?? shippingFee;
+  const freeShipping = quote?.totals.shipping === 0;
   const discount = quote?.totals.discount || 0;
   const total = quote?.totals.total ?? subtotal + shipping;
 
@@ -47,7 +48,7 @@ export default function OrderSummary({ children }: { children?: ReactNode }) {
 
       <div className="mt-8 space-y-4 text-lg">
         <div className="flex justify-between"><span>{t("checkout_subtotal")}</span><span className="text-[#00f23a]">{formatPrice(subtotal, lang)}</span></div>
-        <div className="flex justify-between"><span>{t("checkout_shipping")}</span><span className="text-[#00f23a]">{formatPrice(shipping, lang)}</span></div>
+        <div className="flex justify-between"><span>{t("checkout_shipping")}</span><span className="text-[#00f23a]">{freeShipping ? <T en="Free" ar="مجاني" /> : formatPrice(shipping, lang)}</span></div>
         {discount > 0 && <div className="flex justify-between text-base"><span>{order.couponCode}</span><span className="text-[#00f23a]">- {formatPrice(discount, lang)}</span></div>}
       </div>
       <div className="my-5 h-px bg-bone/30" />

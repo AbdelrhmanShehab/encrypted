@@ -3,6 +3,7 @@ import T from "@/components/T";
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { authenticatedFetch } from "@/lib/authenticatedFetch";
 import { Review } from "@/data/review";
 import HeartRating from "./HeartRating";
 import { useLanguage } from "@/context/LanguageContext";
@@ -40,12 +41,11 @@ export default function ReviewSection({ productId, averageRating = 0, reviewCoun
         : user.displayName || "User";
 
       // ✅ Call API route instead of addDoc
-      const res = await fetch("/api/reviews/add", {
+      const res = await authenticatedFetch("/api/reviews/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId,
-          userId: user.uid,
           userName,
           rating,
           comment: comment.trim(),
@@ -107,6 +107,7 @@ export default function ReviewSection({ productId, averageRating = 0, reviewCoun
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   className="w-full bg-ink text-bone placeholder:text-bone/35 border border-bone/15 rounded-xl p-4 text-sm focus:outline-none focus:border-[#00f23a] min-h-[120px] transition-all"
+                  maxLength={1000}
                   required
                 />
               </div>

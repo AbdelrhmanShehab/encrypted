@@ -1,25 +1,26 @@
-import { upsertDocument } from "@/lib/firestore-server";
-import { NextRequest } from "next/server";
+import { adminDb, requestCheckoutIdentity } from "@/lib/firebase-admin";
 
-export async function POST(req: NextRequest) {
+/** Presence for the dashboard's "Live visitors". The email comes from the verified account, never from the body. */
+export async function POST(request: Request) {
+  if (request.headers.get("origin") !== new URL(request.url).origin) return new Response(null, { status: 403 });
+  const body = await request.json().catch(() => null);
+  const sessionId = body?.sessionId, path = body?.path;
+  if (typeof sessionId !== "string" || !/^[a-zA-Z0-9-]{16,64}$/.test(sessionId) ||
+      typeof path !== "string" || !path.startsWith("/") || path.length > 200) {
+    return new Response(null, { status: 400 });
+  }
   try {
-    const { sessionId, path, email, uid } = await req.json();
-
-    if (!sessionId) {
-      return Response.json({ error: "Missing sessionId" }, { status: 400 });
-    }
-
-    // Use REST API to track presence
-    await upsertDocument("activePresence", sessionId, {
-      lastActive: new Date(),
-      path,
-      email: email || "Anonymous",
-      uid: uid || null,
+    const identity = await requestCheckoutIdentity(request).catch(() => null);
+    const now = Date.now();
+    await adminDb().collection("activePresence").doc(sessionId).set({
+      sessionId, path,
+      email: identity?.email || "Anonymous",
+      uid: identity?.uid || null,
+      lastActive: new Date(now),
+      expiresAt: new Date(now + 24 * 60 * 60 * 1000),
     });
-
-    return Response.json({ success: true });
-  } catch (error) {
-    console.error("API /api/heartbeat error:", error);
-    return Response.json({ error: "Internal server error" }, { status: 500 });
+    return new Response(null, { status: 204 });
+  } catch {
+    return new Response(null, { status: 503 });
   }
 }

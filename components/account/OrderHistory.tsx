@@ -6,6 +6,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Loader2, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
+import ReviewReward from "@/components/ReviewReward";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function OrderHistory() {
@@ -50,6 +51,7 @@ export default function OrderHistory() {
 
   return (
     <div className="space-y-4">
+      <ReviewReward />
       {orders.map((order) => {
         const isExpanded = expandedOrder === order.id;
         return (
@@ -58,7 +60,7 @@ export default function OrderHistory() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-bone/45">{t("orders_order_id")}</span>
-                  <span className="font-mono text-sm font-bold uppercase text-bone">#{order.id.slice(-8)}</span>
+                  <span className="font-mono text-sm font-bold uppercase text-bone">#{order.id.slice(0, 6)}</span>
                 </div>
                 <div className="text-right">
                   <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-bone/45">{t("orders_date")}</span>
@@ -71,7 +73,7 @@ export default function OrderHistory() {
                   <span className="text-lg font-bold text-[#00f23a]">EGP {order.totals?.total || order.total}</span>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <span className={`rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${statusCls(order.status)}`}>{order.status}</span>
+                  <span className={`rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${statusCls(order.status)}`}>{t(`status_${order.status || "pending"}` as any)}</span>
                   <span className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#00f23a]">
                     {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                     {isExpanded ? t("orders_hide") : t("orders_details")}
@@ -117,7 +119,8 @@ export default function OrderHistory() {
                     <h4 className="mb-3 text-[10px] font-bold uppercase tracking-widest text-bone/45">{t("orders_order_summary")}</h4>
                     <div className="space-y-2 rounded-lg border border-bone/10 bg-[#050705] p-4">
                       <div className="flex justify-between text-xs"><span className="text-bone/55">{t("orders_subtotal")}</span><span className="text-[#00f23a]">EGP {order.totals?.subtotal}</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-bone/55">{t("orders_shipping")}</span><span className="text-[#00f23a]">EGP {order.totals?.shipping}</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-bone/55">{t("orders_shipping")}</span><span className="text-[#00f23a]">{order.totals?.shipping === 0 ? <T en="Free" ar="مجاني" /> : `EGP ${order.totals?.shipping}`}</span></div>
+                      {order.totals?.discount > 0 && <div className="flex justify-between text-xs"><span className="text-bone/55"><T en="Discount" ar="الخصم" /></span><span className="text-[#00f23a]">- EGP {order.totals.discount}</span></div>}
                       <div className="mt-2 flex justify-between border-t border-bone/15 pt-2 text-sm"><span className="font-bold">{t("orders_total_paid")}</span><span className="text-base font-bold text-[#00f23a]">EGP {order.totals?.total}</span></div>
                       <p className="pt-2 text-center text-[10px] text-bone/45">{t("orders_payment_prefix")} {order.payment?.method === "cod" ? t("orders_payment_cod") : order.payment?.method}</p>
                     </div>

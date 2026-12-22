@@ -17,6 +17,8 @@ import { useFavorites } from "@/context/FavoritesContext";
 import HeartRating from "@/components/product/HeartRating";
 import ReviewSection from "@/components/product/ReviewSection";
 import { trackEvent } from "@/lib/trackEvent";
+import { formatPrice } from "@/lib/price";
+import { useStoreOffers } from "@/lib/useStoreOffers";
 import { useLanguage } from "@/context/LanguageContext";
 import { swatch } from "@/lib/colors";
 import { colorAt, colorImage, productGallery } from "@/lib/productImages";
@@ -42,6 +44,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const { lang: translationLanguage } = useLanguage();
   const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
   const { addItem } = useCart();
+  const freeShipping = useStoreOffers()?.freeShipping;
   const { user, loading: authLoading } = useAuth();
   const { toggleFavorite, isFavorite } = useFavorites();
   const { t } = useLanguage();
@@ -104,7 +107,6 @@ export default function ProductClient({ product, relatedProducts }: Props) {
       qty,
       stock: selectedVariant.stock,
     }, { open: false });
-    trackEvent(product.id, "cart", user ? { email: user.email || undefined, name: user.displayName || undefined } : undefined);
     setAdded(count => count + 1);
     clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => setAdded(0), 2000);
@@ -258,7 +260,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                   </button>
                 </div>
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-bone/45">{t("product_shipping_info")}</p>
+              <p className="mt-3 text-[11px] leading-relaxed text-bone/45">{t("product_shipping_info")}{freeShipping?.enabled && <span className="block text-[#00f23a]"><T en={`Free shipping on orders of ${formatPrice(freeShipping.min, "en")} or more.`} ar={`الشحن مجاني للطلبات من ${formatPrice(freeShipping.min, "ar")} أو أكتر.`} /></span>}</p>
             </div>
           </div>
 

@@ -29,7 +29,8 @@ export type Order = {
   payment: {
     method: "cod" | "online";
     paid: boolean;
-    depositType?: "deposit" | "full"; // COD → "deposit" (10%), online → "full" (total)
+    depositType?: "none" | "deposit" | "full"; // COD → "deposit" only for customized hoodies, online → "full" (total)
+    depositPercent?: number;
     depositAmount?: number;            // amount to be collected/confirmed
     paymentPhotoUrl?: string;          // Receipt URL from older orders.
     receiptUploaded?: boolean;         // Receipt available to authorized dashboard staff.
@@ -40,6 +41,9 @@ export type Order = {
     shipping: number;
     total: number;
   };
+  /** [from, to] working days until delivery. */
+  deliveryDays?: number[];
+  customAcknowledgedAt?: unknown;
   status: string;
   createdAt: any;
 };

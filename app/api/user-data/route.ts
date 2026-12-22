@@ -20,6 +20,10 @@ export async function GET(req: NextRequest) {
     const uid = req.nextUrl.searchParams.get("uid");
     if (uid !== identity.uid) return Response.json(null, { status: 403, headers });
     const snapshot = await adminDb().collection("users").doc(identity.uid).get();
+    // Dashboard analytics counts new customers by this date.
+    if (!snapshot.exists) {
+      await snapshot.ref.create({ email: identity.email, createdAt: new Date() }).catch(() => {});
+    }
     return Response.json(readProfile(snapshot.data() ?? {}, identity.email ?? ""), { headers });
   } catch (error) { return failure(error); }
 }

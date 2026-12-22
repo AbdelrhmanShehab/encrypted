@@ -153,7 +153,12 @@ function ProductsContent({ products, categories }: Catalog) {
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
-    if (filterCategory) result = result.filter(p => p.category === filterCategory);
+    if (filterCategory) {
+      // Products may hold the category's slug, name or ID, as the dashboard accepts all three.
+      const category = categories.find(c => c.slug === filterCategory);
+      const keys = [filterCategory, category?.id, category?.name].flatMap(key => key ? [key.trim().toLowerCase()] : []);
+      result = result.filter(p => keys.includes(p.category.trim().toLowerCase()));
+    }
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       result = result.filter(p => p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || [p.title, p.description, p.category].some(value => catalogArabic(value).includes(q)));
@@ -167,7 +172,7 @@ function ProductsContent({ products, categories }: Catalog) {
       case "price-low": result.sort((a, b) => a.price - b.price); break;
     }
     return result;
-  }, [products, filterCategory, sort, searchQuery, sizes, colors]);
+  }, [products, categories, filterCategory, sort, searchQuery, sizes, colors]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);

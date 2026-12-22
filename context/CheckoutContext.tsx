@@ -5,7 +5,7 @@ import { CheckoutOrder } from "../data/checkout";
 import { checkoutFetch } from '@/lib/authenticatedFetch';
 import { checkoutErrors } from '@/lib/checkoutValidation';
 
-type Quote = { totals: { subtotal: number; shipping: number; discount: number; total: number }; payment: { depositAmount: number } };
+type Quote = { totals: { subtotal: number; shipping: number; discount: number; total: number }; payment: { depositAmount: number; depositType: "none" | "deposit" | "full" } };
 
 type Errors = Record<string, string | undefined>;
 

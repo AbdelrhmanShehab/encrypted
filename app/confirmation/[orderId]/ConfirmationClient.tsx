@@ -10,6 +10,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Check } from "lucide-react";
+import ReviewReward from "@/components/ReviewReward";
+import { deliveryDays, hasCustomItems } from "@/lib/checkoutValidation";
 
 export default function ConfirmationClient() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -44,6 +46,7 @@ export default function ConfirmationClient() {
 
   const { items = [], delivery, payment = {} as any, totals = { subtotal: 0, shipping: 0, total: 0 }, createdAt } = order;
   const dateObj = createdAt ? (typeof createdAt === 'number' ? new Date(createdAt) : (createdAt as any).seconds ? new Date((createdAt as any).seconds * 1000) : new Date(createdAt)) : new Date();
+  const [min, max] = order.deliveryDays ?? deliveryDays(items);
   const h4 = "mb-2 text-sm font-bold text-bone";
   const val = "text-sm leading-relaxed text-bone/75";
 
@@ -62,7 +65,7 @@ export default function ConfirmationClient() {
           </p>
 
           <div className="grid grid-cols-2 gap-5 rounded-xl border border-bone/10 bg-[#050705] p-5 md:grid-cols-4">
-            <div><p className="text-[10px] font-semibold uppercase tracking-wider text-bone/40">{t("orders_order_id")}</p><p className="mt-1 text-sm font-medium">#{orderId.slice(-6).toUpperCase()}</p></div>
+            <div><p className="text-[10px] font-semibold uppercase tracking-wider text-bone/40">{t("orders_order_id")}</p><p className="mt-1 text-sm font-medium">#{orderId.slice(0, 6).toUpperCase()}</p></div>
             <div><p className="text-[10px] font-semibold uppercase tracking-wider text-bone/40">{t("orders_date")}</p><p className="mt-1 text-sm font-medium">{dateObj.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p></div>
             <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wider text-bone/40">{t("confirmation_email")}</p><p className="mt-1 truncate text-sm font-medium" title={order.contact?.email}>{order.contact?.email}</p></div>
             <div><p className="text-[10px] font-semibold uppercase tracking-wider text-bone/40">{t("orders_details")}</p><span className="mt-1 inline-block rounded-full border border-[#00f23a]/50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#00f23a]">{t(`status_${order.status || "pending"}` as any)}</span></div>
@@ -82,17 +85,20 @@ export default function ConfirmationClient() {
             {delivery.secondPhone && <p className="mt-1 text-xs text-bone/45">{t("checkout_second_phone")}: {delivery.secondPhone}</p>}
           </div>
           <div>
-            <h4 className={h4}><T en="Pick-up date" ar="موعد الاستلام" /></h4>
-            <p className={val}>{t("confirmation_pickup_desc")}<br /><span className="text-xs text-bone/45">({t("confirmation_excluding_days")})</span></p>
+            <h4 className={h4}><T en="Delivery time" ar="موعد التوصيل" /></h4>
+            <p className={val}>{t("confirmation_pickup_desc", { min, max })}{hasCustomItems(items) && <><br /><span className="text-xs text-[#00f23a]"><T en="Your customized hoodie is made specially for you." ar="الهودي المخصص بيتعمل مخصوص ليك." /></span></>}</p>
           </div>
           <div>
             <h4 className={h4}><T en="Payment Method" ar="طريقة الدفع" /></h4>
             <p className={val}>{payment?.method === "cod" ? t("checkout_cod") : t("checkout_online")}</p>
 
-            {payment?.depositType && (
+            {payment?.depositType === "none" && (
+              <p className="mt-2 text-sm text-bone/70"><T en="No deposit needed. Pay on delivery:" ar="من غير عربون. المطلوب عند الاستلام:" /> <span className="font-bold text-[#00f23a]">EGP {(totals?.total ?? 0).toLocaleString("en-US")}</span></p>
+            )}
+            {payment?.depositType && payment.depositType !== "none" && (
               <div className="mt-4 space-y-3 rounded-xl border border-[#00f23a]/30 bg-[#050705] p-5">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#00f23a]">{payment?.depositType === "deposit" ? t("confirmation_deposit_paid") : t("confirmation_full_paid")}</p>
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#00f23a]">{payment?.depositType === "deposit" ? `${t("confirmation_deposit_paid")}${payment.depositPercent ? ` (${payment.depositPercent}%)` : ""}` : t("confirmation_full_paid")}</p>
                   <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${payment?.paid ? "bg-[#00f23a]/15 text-[#00f23a]" : "bg-amber-400/15 text-amber-300"}`}>
                     {payment?.paid ? `✓ ${t("confirmation_confirmed")}` : `⏳ ${t("confirmation_awaiting")}`}
                   </span>
@@ -119,6 +125,8 @@ export default function ConfirmationClient() {
               </div>
             )}
           </div>
+
+          <ReviewReward />
 
           <div className="flex flex-wrap gap-x-10 gap-y-2 border-t border-bone/10 pt-6 text-[10px] font-medium uppercase tracking-widest text-bone/35">
             <div>{t("orders_order_id")}: {orderId}</div>
@@ -152,7 +160,7 @@ export default function ConfirmationClient() {
           </ul>
           <div className="mt-8 space-y-4 text-lg">
             <div className="flex justify-between"><span>{t("checkout_subtotal")}</span><span className="text-[#00f23a]">EGP {totals.subtotal}</span></div>
-            <div className="flex justify-between"><span>{t("checkout_shipping")}</span><span className="text-[#00f23a]">EGP {totals.shipping}</span></div>
+            <div className="flex justify-between"><span>{t("checkout_shipping")}</span><span className="text-[#00f23a]">{totals.shipping === 0 ? <T en="Free" ar="مجاني" /> : `EGP ${totals.shipping}`}</span></div>
             {!!totals.discount && <div className="flex justify-between text-base"><span>{order.coupon?.code}</span><span className="text-[#00f23a]">- EGP {totals.discount}</span></div>}
           </div>
           <div className="my-5 h-px bg-bone/30" />

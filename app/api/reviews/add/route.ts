@@ -1,25 +1,33 @@
-import { addReview } from "@/lib/firestore-server";
-import { NextRequest } from "next/server";
+import { adminDb, requestIdentity } from "@/lib/firebase-admin";
+import { validDocumentId } from "@/lib/checkoutValidation";
 
-export async function POST(req: NextRequest) {
+export async function POST(request: Request) {
   try {
-    const body = await req.json();
-    const { productId, userId, rating, comment } = body;
-
-    if (!productId || !userId || !rating || !comment) {
-      return Response.json({ error: "Missing required fields" }, { status: 400 });
+    const identity = await requestIdentity(request);
+    const body = await request.json().catch(() => null);
+    const comment = typeof body?.comment === "string" ? body.comment.trim() : "";
+    const userName = typeof body?.userName === "string" ? body.userName.trim().slice(0, 80) : "";
+    const { productId, rating } = body ?? {};
+    if (!validDocumentId(productId) || !Number.isInteger(rating) || rating < 1 || rating > 5 || !comment || comment.length > 1000) {
+      return Response.json({ error: "Enter a rating and a comment." }, { status: 400 });
     }
-
-    // Use the REST API helper to add review and update product rating aggregate
-    await addReview({
-      ...body,
-      userName: body.userName || "User",
-      comment: comment.trim(),
+    const db = adminDb();
+    const product = db.collection("products").doc(productId);
+    const saved = await db.runTransaction(async transaction => {
+      const snapshot = await transaction.get(product);
+      if (!snapshot.exists) return false;
+      const { reviewCount, averageRating } = snapshot.data()!;
+      const count = Number(reviewCount) || 0, average = Number(averageRating) || 0;
+      transaction.create(db.collection("reviews").doc(), {
+        productId, userId: identity.uid, userName: userName || "User", rating, comment, createdAt: new Date(),
+      });
+      transaction.update(product, { reviewCount: count + 1, averageRating: (average * count + rating) / (count + 1) });
+      return true;
     });
-
-    return Response.json({ success: true });
+    return saved ? Response.json({ success: true }) : Response.json({ error: "Product not found." }, { status: 404 });
   } catch (error) {
-    console.error("API /api/reviews/add error:", error);
-    return Response.json({ error: "Internal server error" }, { status: 500 });
+    if ((error as { status?: number }).status === 401) return Response.json({ error: "Please sign in again." }, { status: 401 });
+    console.error("Review could not be saved", (error as { code?: string }).code ?? "write-failed");
+    return Response.json({ error: "Could not save your review." }, { status: 500 });
   }
 }

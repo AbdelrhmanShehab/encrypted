@@ -40,6 +40,7 @@ test('guest checkout needs a valid delivery contact and a receipt when payment i
   delete body.delivery.secondPhone;
   delete body.delivery.apartment;
   assert.deepEqual(checkoutErrors(body), {});
+  body.payment.method = 'online';
   const reference = 'guest-checkout-reference';
   await assert.rejects(createCheckout(h.db, body, reference, null, new Date(), false, false, true), /payment screenshot/);
   assert.equal(h.commits, 0);
@@ -129,7 +130,7 @@ test('preview calculates discounted payment without consuming stock, usage or cr
   h.states.set('offers/SAVE', promo({ maxUses: 1 }));
   const quote = await createCheckout(h.db, body, 'preview-reference-123', null, new Date(), true);
   assert.deepEqual(quote.totals, { subtotal: 200, discount: 50, shipping: 30, total: 180 });
-  assert.equal(quote.payment.depositAmount, 150);
+  assert.deepEqual(quote.payment, { depositAmount: 0, depositType: 'none' });
   assert.equal(h.states.get('offers/SAVE').usedCount, 0);
   assert.equal(h.states.get('products/shirt').variants[0].stock, 10);
   assert.equal(h.states.size, 3);

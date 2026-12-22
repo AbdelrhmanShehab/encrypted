@@ -14,6 +14,7 @@ const arabic: Record<string, string> = {
   "There is not enough stock for this order.": "الكمية المتاحة أقل من المطلوبة.",
   "This code does not apply to the selected items.": "كود الخصم لا ينطبق على القطع اللي اخترتها.",
   "Checkout amounts changed. Review the updated payment amount before confirming.": "المبلغ اتغيّر. راجع المبلغ الجديد قبل تأكيد الطلب.",
+  "Confirm that you understand the customized hoodie is made specially for you.": "أكّد إنك فاهم إن الهودي المخصص بيتعمل مخصوص ليك.",
   "Upload failed": "تعذّر رفع الصورة. حاول مرة تانية.",
   "No file provided": "اختار صورة للإيصال الأول."
 };

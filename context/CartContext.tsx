@@ -10,6 +10,7 @@ import {
 } from "react";
 import { Check } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useAuth } from "@/context/AuthContext";
 import type { CartItem } from "@/data/cart";
 import { trackEvent } from "@/lib/trackEvent";
 
@@ -44,6 +45,7 @@ export function CartProvider({
   const [isOpen, setIsOpen] = useState(false);
   const [notice, setNotice] = useState<number | null>(null);
   const { lang } = useLanguage();
+  const { user } = useAuth();
 
   useEffect(() => {
     if (notice === null) return;
@@ -100,7 +102,8 @@ export function CartProvider({
 
     setNotice(previous => (previous ?? 0) + 1);
     if (options?.open !== false) setIsOpen(true);
-    trackEvent(item.productId, "cart");
+    // The only place a cart addition is tracked, so the dashboard counts it once.
+    trackEvent(item.productId, "cart", user ? { email: user.email || undefined, name: user.displayName || undefined } : undefined);
     countVisitorAction("add_to_cart");
     recordVisitorEvent("add_to_cart", { productId: item.productId });
   };

@@ -34,7 +34,7 @@ function Decoded({ lines, by }: { lines: string[]; by: "letter" | "word" }) {
 }
 
 /** First screen: the campaign picture with the headline on its dark floor, then the sale band and two ways in. */
-export default function LandingHero() {
+export default function LandingHero({ sale }: { sale: number }) {
   return (
     <section className={`${styles.hero} bg-ink`} aria-labelledby="landing-title">
       <div className={styles.picture}>
@@ -56,9 +56,9 @@ export default function LandingHero() {
           />
         </h1>
 
-        <Link href="/products" className={styles.sale}>
-          <T en="Up to 45% off" ar={<>خصم لحد <bdi dir="ltr">45%</bdi></>} />
-        </Link>
+        {sale > 0 && <Link href="/products" className={styles.sale}>
+          <T en={`Up to ${sale}% off`} ar={<>خصم لحد <bdi dir="ltr">{sale}%</bdi></>} />
+        </Link>}
 
         <div className={styles.actions}>
           <p className="text-[17px] text-neon md:text-xl">

@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { deliveryDays, hasCustomItems } from "./checkoutValidation";
 
 const getEnvVars = () => {
     return {
@@ -81,7 +82,11 @@ const generateOrderHTML = (order: any, isCustomer = false, statusUpdate = false)
             `).join('')}
             ${totals?.discount > 0 ? `<div>Promo discount: -${totals.discount} EGP</div>` : ""}
             <div class="total">Total: ${total} EGP</div>
+            ${payment?.depositType === "deposit" ? `<div>Deposit for the customized hoodie (${payment.depositPercent}%): ${payment.depositAmount} EGP</div><div>To pay on delivery: ${total - payment.depositAmount} EGP</div>` : ""}
+            ${payment?.depositType === "none" ? `<div>To pay on delivery: ${total} EGP (no deposit)</div>` : ""}
           </div>
+          ${hasCustomItems(items) ? `<p><strong>The customized hoodie is made specially for this order.</strong>${payment?.depositType === "deposit" ? " Its deposit is non-refundable once the order is confirmed, unless there is a defect." : ""}</p>` : ""}
+          <p><strong>Delivery:</strong> ${deliveryDays(items).join(" to ")} working days from confirming the order (excluding Friday and Saturday)</p>
 
           <div class="details">
             <p><strong>Customer:</strong> ${delivery?.firstName || "N/A"} ${delivery?.lastName || ""}</p>

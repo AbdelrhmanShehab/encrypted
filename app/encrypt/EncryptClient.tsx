@@ -9,7 +9,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCart } from "@/context/CartContext";
 import type { Product } from "@/data/product";
+import { useAuth } from "@/context/AuthContext";
+import { trackEvent } from "@/lib/trackEvent";
+import { countVisitorAction } from "@/lib/visitorCountsClient";
+import { recordVisitorEvent } from "@/lib/visitorJourneyClient";
 import { colorImage } from "@/lib/productImages";
+import CustomOrderNotice from "@/components/checkout/CustomOrderNotice";
 import { SECRET_PROMPTS } from "@/lib/secretPrompts";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -112,6 +117,16 @@ function Sleeve({ side, bits, keyText, stitched, thread, sweep, alt }: { side: "
 export default function EncryptClient({ product }: { product: Product }) {
   const router = useRouter();
   const { addItem } = useCart();
+  const { user, loading: authLoading } = useAuth();
+  // Same signals as a product page, so the hoodie shows up in Product Stats and the sales funnel.
+  useEffect(() => {
+    if (!authLoading) trackEvent(product.id, "view", user ? { email: user.email || undefined, name: user.displayName || undefined } : undefined);
+  }, [product.id, authLoading, user]);
+  useEffect(() => {
+    countVisitorAction("product_view");
+    recordVisitorEvent("visit", { page: "customize" });
+    recordVisitorEvent("product_view", { productId: product.id });
+  }, [product.id]);
   const { lang } = useLanguage();
   const c = COPY[lang];
   const [message, setMessage] = useState("");
@@ -302,6 +317,8 @@ export default function EncryptClient({ product }: { product: Product }) {
               </div>
               <p className="mt-1 min-h-[18px] text-[12px] text-red-400" role="alert">{errors.size}</p>
             </section>
+
+            <div className="mt-3"><CustomOrderNotice /></div>
 
             <section className="mt-3 rounded-xl border border-[#1d1d1d] p-4">
               <div className="flex items-baseline justify-between">

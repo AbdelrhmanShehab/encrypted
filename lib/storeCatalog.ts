@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { adminDb, hasFirebaseProject } from "./firebase-admin";
 import { ENCRYPTED_HOODIE_ID } from "./checkoutService";
+import { normalizeOffers } from "./storeOffers";
 import type { Product, ProductVariant } from "@/data/product";
 
 function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Product | null {
@@ -30,6 +31,8 @@ function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Produc
     images: (Array.isArray(data.images) ? data.images : []).filter((image: unknown) => typeof image === "string"),
     ...(Object.keys(colorImages).length ? { colorImages } : {}),
     ...(typeof data.originalPrice === "number" ? { originalPrice: data.originalPrice } : {}),
+    ...(Number.isFinite(data.averageRating) && Number.isInteger(data.reviewCount) && data.reviewCount > 0
+      ? { averageRating: data.averageRating, reviewCount: data.reviewCount } : {}),
     ...(data.createdAt?.toMillis ? { createdAt: data.createdAt.toMillis() } : {}),
     variants,
   };
@@ -58,8 +61,32 @@ export async function loadStoreCategories() {
   return snapshot.docs.flatMap(doc => {
     const data = doc.data();
     return data.isArchived || typeof data.name !== "string" ? [] : [{
-      id: doc.id, name: data.name, slug: typeof data.slug === "string" ? data.slug : doc.id,
+      id: doc.id, // The dashboard saves the category name on products when there is no slug.
+      name: data.name, slug: typeof data.slug === "string" && data.slug ? data.slug : data.name,
       ...(typeof data.image === "string" ? { image: data.image } : {}),
     }];
   });
+}
+
+/** Free shipping, review reward and sale banner, as set in the dashboard. */
+export async function loadStoreOffers() {
+  if (!hasFirebaseProject()) return normalizeOffers(null);
+  try {
+    return normalizeOffers((await adminDb().collection("settings").doc("offers").get()).data());
+  } catch (error) {
+    console.error("Store offers unavailable", (error as { code?: string }).code ?? "query-failed");
+    return normalizeOffers(null);
+  }
+}
+
+/** Homepage sections switched on or off in the dashboard. A section is visible unless it was hidden. */
+export async function loadHomeSections(): Promise<Record<string, boolean>> {
+  if (!hasFirebaseProject()) return {};
+  try {
+    const snapshot = await adminDb().collection("settings").doc("homepage").get();
+    return snapshot.data()?.sections ?? {};
+  } catch (error) {
+    console.error("Homepage sections unavailable", (error as { code?: string }).code ?? "query-failed");
+    return {};
+  }
 }

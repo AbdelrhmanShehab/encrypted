@@ -10,6 +10,11 @@ import { RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/instapay";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 const guestReference = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Product costs and refund notes are for the dashboard only.
+function customerOrder(order: FirebaseFirestore.DocumentData) {
+  const { refund: _refund, items, ...visible } = order;
+  return { ...visible, items: (Array.isArray(items) ? items : []).map(({ cost: _cost, ...item }) => item) };
+}
 const guestCookieName = (id: string) => "guest_order_" + id;
 
 async function readCheckout(req: NextRequest) {
@@ -64,7 +69,7 @@ export async function GET(req: NextRequest) {
       }
 
       return NextResponse.json({
-        ...order,
+        ...customerOrder(order),
         createdAt: order.createdAt?.toMillis?.() ?? order.createdAt,
       }, { headers: privateHeaders });
     }
@@ -75,7 +80,7 @@ export async function GET(req: NextRequest) {
       const snapshot = await adminDb().collection("orders").where("userId", "==", uid).get();
       const orders = snapshot.docs.map(doc => {
         const data = doc.data();
-        return { ...data, id: doc.id, createdAt: data.createdAt?.toMillis?.() ?? Number(data.createdAt || 0) };
+        return { ...customerOrder(data), id: doc.id, createdAt: data.createdAt?.toMillis?.() ?? Number(data.createdAt || 0) };
       }).sort((a, b) => b.createdAt - a.createdAt);
       return NextResponse.json(orders, { headers: privateHeaders });
     }
