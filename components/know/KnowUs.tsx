@@ -51,16 +51,7 @@ export default function KnowUs() {
 
   const our = [1, 2, 3, 4].map(n => ({ q: t(`faq_our_q${n}` as any), a: t(`faq_our_a${n}` as any) }));
   const deposit = [1, 2, 3, 4].map(n => ({ q: t(`faq_deposit_q${n}` as any), a: t(`faq_deposit_a${n}` as any) }));
-  const delivery = [
-    { q: t("faq_delivery_q1" as any), a: <>{t("faq_delivery_a1_p1" as any)} {t("faq_delivery_a1_li1" as any)} {t("faq_delivery_a1_li2" as any)} {t("faq_delivery_a2" as any)}</> },
-    { q: t("faq_delivery_q2" as any), a: t("faq_delivery_a2" as any) },
-  ];
-  const returns = [
-    { q: t("faq_return_q1" as any), a: t("faq_return_a1" as any) },
-    { q: t("faq_return_q2" as any), a: <>{t("faq_return_a2_p1" as any)} {t("faq_return_a2_li1" as any)} {t("faq_return_a2_li2" as any)} {t("faq_return_a2_li3" as any)} {t("faq_return_no_trying" as any)}</> },
-  ];
   const faqs = [...our, ...deposit];
-  const ship = [...delivery, ...returns];
   const half = (list: { q: string; a: React.ReactNode }[]) => [list.slice(0, Math.ceil(list.length / 2)), list.slice(Math.ceil(list.length / 2))];
 
   const h = "text-lg font-bold text-bone md:text-xl";
@@ -127,13 +118,18 @@ export default function KnowUs() {
           </>
         )}
 
-        {(active === "faqs" || active === "shipping") && (
+        {active === "faqs" && (
           <>
             <div className="mx-auto grid max-w-5xl gap-x-16 md:grid-cols-2">
-              {half(active === "faqs" ? faqs : ship).map((col, i) => <Accordion key={`${active}-${i}`} items={col} numbered={active === "faqs"} />)}
+              {half(faqs).map((col, i) => <Accordion key={i} items={col} numbered />)}
             </div>
-            <p className="mt-14 text-center text-base text-[#00f23a] md:mt-20 md:text-xl">{active === "faqs" ? "Your FAQs, answered!" : "Shop with confidence, easy returns guaranteed."}</p>
+            <p className="mt-14 text-center text-base text-[#00f23a] md:mt-20 md:text-xl">Your FAQs, answered!</p>
           </>
+        )}
+        {active === "shipping" && (
+          <p className="text-center text-base text-[#00f23a] md:text-xl">
+            <T en="Shop with confidence, easy returns guaranteed." ar="تسوّق بثقة، استرجاع سهل ومضمون." />
+          </p>
         )}
       </div>
     </main>

@@ -97,10 +97,9 @@ function ProductsContent({ products, categories }: Catalog) {
   const [colors, setColors] = useState<string[]>([]);
 
   // Sidebar edits are staged until "Apply filter" is pressed.
-  const [draftCategory, setDraftCategory] = useState<string | null>(urlCategory);
   const [draftSizes, setDraftSizes] = useState<string[]>([]);
   const [draftColors, setDraftColors] = useState<string[]>([]);
-  const [open, setOpen] = useState({ sort: true, category: true, size: false, color: false });
+  const [open, setOpen] = useState({ sort: true, size: false, color: false });
   const [dense, setDense] = useState(false);
   const [panel, setPanel] = useState(false);
 
@@ -118,7 +117,7 @@ function ProductsContent({ products, categories }: Catalog) {
   }, []);
 
   useEffect(() => {
-    if (urlCategory !== filterCategory) { setFilterCategory(urlCategory); setDraftCategory(urlCategory); }
+    if (urlCategory !== filterCategory) setFilterCategory(urlCategory);
     if (urlSort !== sort) setSort(urlSort);
     if (urlSearch !== searchQuery) setSearchQuery(urlSearch);
     if (urlPage !== page) setPage(urlPage);
@@ -186,7 +185,7 @@ function ProductsContent({ products, categories }: Catalog) {
   ];
 
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
-  const apply = () => { setFilterCategory(draftCategory); setSizes(draftSizes); setColors(draftColors); resetPage(); setPanel(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const apply = () => { setSizes(draftSizes); setColors(draftColors); resetPage(); setPanel(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const surprise = () => { if (filteredProducts.length) router.push(`/product/${filteredProducts[Math.floor(Math.random() * filteredProducts.length)].id}`); };
 
   const pageTitle = sort === "new" && !filterCategory ? translateText("New Drops", "المجموعة الجديدة") : filterCategory ? (categories.find(c => c.slug === filterCategory)?.name ?? filterCategory.replace(/-/g, " ")) : translateText("All Clothing", "كل الملابس");
@@ -226,6 +225,20 @@ function ProductsContent({ products, categories }: Catalog) {
 
   return (
     <section className="site-container py-8 md:py-10">
+      <h1 className="section-title mb-4 capitalize">{pageTitle}</h1>
+      <div role="group" aria-label={translateText("Product categories", "فئات المنتجات")} className="mb-6 flex gap-2 overflow-x-auto border-b border-bone/15 pb-4">
+        {[{ slug: null, name: "All clothing" }, ...categories].map(({ slug, name }) => (
+          <button
+            key={slug ?? "all-clothing"}
+            type="button"
+            aria-pressed={filterCategory === slug}
+            onClick={() => { setFilterCategory(slug); resetPage(); }}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-neon ${filterCategory === slug ? "border-neon bg-neon font-semibold text-ink" : "border-bone/25 text-bone hover:border-neon"}`}
+          >
+            {slug === null ? <T en={name} ar="كل الملابس" /> : <T en={name} ar={catalogArabic(name)} />}
+          </button>
+        ))}
+      </div>
       {/* VIEW AS (desktop) */}
       <div className="mb-8 hidden items-center justify-center gap-3 text-[10px] uppercase text-bone/70 md:flex">
         <T en="View as:" ar="طريقة العرض" />
@@ -236,7 +249,6 @@ function ProductsContent({ products, categories }: Catalog) {
       <div className="grid gap-8 md:grid-cols-[210px_1fr] md:gap-10">
         <div>
           <div className="flex items-center justify-between md:block">
-            <h1 className="section-title capitalize md:mb-8">{pageTitle}</h1>
             <button onClick={() => setPanel(v => !v)} className="btn-outline px-3 py-2 md:hidden" aria-expanded={panel}>{panel ? <X size={14} /> : <SlidersHorizontal size={14} />} <T en="Filters" ar="التصفية" /></button>
           </div>
           <div className={`${panel ? "mt-5 block" : "hidden"} md:block`}>{sidebar}</div>

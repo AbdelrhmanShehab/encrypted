@@ -14,6 +14,7 @@ import { useLanguage } from "@/context/LanguageContext";
 type Props = {
   product: Product;
   onClose: () => void;
+  initialColor?: string;
   /** Optional size to keep selected when the person picked one before opening the modal. */
   initialSize?: string;
 };
@@ -21,6 +22,7 @@ type Props = {
 export default function QuickAddModal({
   product,
   onClose,
+  initialColor = "",
   initialSize = "",
 }: Props) {
   const { addItem } = useCart();
@@ -43,7 +45,7 @@ export default function QuickAddModal({
   }, [variants]);
 
   const [selectedColor, setSelectedColor] =
-    useState<string>("");
+    useState<string>(initialColor);
   const [selectedSize, setSelectedSize] =
     useState<string>(initialSize);
   const [qty, setQty] = useState<number>(1);
@@ -81,7 +83,7 @@ export default function QuickAddModal({
 
   return (
     <div className="fixed inset-0 bg-ink/50 flex items-center justify-center z-50">
-      <div className="bg-white w-[400px] p-6 rounded-2xl">
+      <div className="mx-3 max-h-[90dvh] w-full max-w-[400px] overflow-y-auto rounded-2xl bg-white p-6">
         <div className="flex justify-between items-center mb-4">
           <div>
             <h2 className="text-xl font-medium text-gray-900 mb-1">
