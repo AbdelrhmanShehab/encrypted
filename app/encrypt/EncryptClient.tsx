@@ -314,6 +314,7 @@ export default function EncryptClient({ product }: { product: Product }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-[family-name:var(--font-terminal)] text-[16px] tracking-[.16em] text-bone/50">{c.step3}</p>
                 <FitAdvisor title={product.title} image={product.images[0] ?? ""} guide={product.fitGuide}
+                  sizes={product.variants.map(variant => variant.size)}
                   availableSizes={threadVariants.filter(variant => variant.stock > 0).map(variant => variant.size)}
                   onSelect={chosenSize => { setSize(chosenSize); setAdded(0); setErrors(previous => ({ ...previous, size: undefined })); }} />
               </div>

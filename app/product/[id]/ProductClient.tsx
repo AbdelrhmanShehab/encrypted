@@ -250,7 +250,8 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                     {selectedSize && <span className="text-xs text-bone/50">Fit: {selectedVariant?.fit || "N/A"}</span>}
                     <div className="ms-auto">
                       <FitAdvisor title={translateText(product.title, catalogArabic(product.title))} image={colorImage(product, selectedColor)}
-                        guide={product.fitGuide} availableSizes={variants.filter(variant => variant.color === selectedColor && variant.stock > 0).map(variant => variant.size)}
+                        guide={product.fitGuide} sizes={sizes}
+                        availableSizes={variants.filter(variant => variant.color === selectedColor && variant.stock > 0).map(variant => variant.size)}
                         onSelect={size => { setSelectedSize(size); setQty(1); }} />
                     </div>
                   </div>

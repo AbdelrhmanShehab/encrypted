@@ -9,6 +9,23 @@ export type FitRange = {
 export const HEIGHT_CM = { min: 100, max: 250 };
 export const WEIGHT_KG = { min: 25, max: 300 };
 
+// General adult tops estimates for products without a dashboard fit guide.
+const ADULT_TOPS_RANGES: FitRange[] = [
+  { size: "XS", minHeightCm: 145, maxHeightCm: 175, minWeightKg: 40, maxWeightKg: 57 },
+  { size: "S", minHeightCm: 150, maxHeightCm: 182, minWeightKg: 50, maxWeightKg: 67 },
+  { size: "M", minHeightCm: 155, maxHeightCm: 190, minWeightKg: 60, maxWeightKg: 79 },
+  { size: "L", minHeightCm: 160, maxHeightCm: 197, minWeightKg: 73, maxWeightKg: 92 },
+  { size: "XL", minHeightCm: 165, maxHeightCm: 205, minWeightKg: 86, maxWeightKg: 107 },
+  { size: "XXL", minHeightCm: 170, maxHeightCm: 210, minWeightKg: 100, maxWeightKg: 122 },
+];
+
+export function generalFitGuide(sizes: string[]): FitRange[] {
+  return ADULT_TOPS_RANGES.flatMap(range => {
+    const size = sizes.find(label => label.trim().toUpperCase().replace(/^2XL$/, "XXL") === range.size);
+    return size ? [{ ...range, size }] : [];
+  });
+}
+
 export function readFitGuide(value: unknown, sizes: string[]): FitRange[] {
   if (!Array.isArray(value)) return [];
   const allowed = new Map(sizes.map(size => [size.trim(), size]));

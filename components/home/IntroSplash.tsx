@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import T from "@/components/T";
 import styles from "./IntroSplash.module.css";
 
 const DURATION = 3000;
@@ -35,18 +34,24 @@ export default function IntroSplash() {
 
   return (
     <dialog ref={dialog} className={styles.intro} aria-label="Encrypted">
-      <div className={styles.frame}>
-        <div className={styles.scan} aria-hidden />
-        <div className={styles.logo}>
-          <Image src="/encrypted-logo.png" alt="Encrypted" width={970} height={157} unoptimized />
-          <span className={styles.slice} aria-hidden />
-          <span className={styles.slice} aria-hidden />
+      <div className={styles.frame} dir="ltr" aria-hidden="true">
+        <div className={styles.titleBar}>
+          <span className={styles.indicator} />
+          encrypted@store:~
         </div>
-        <div className={styles.progress} aria-hidden />
+        <div className={styles.scan} />
+        <div className={styles.output}>
+          <p><span className={styles.command}><b>$</b> ./boot storefront</span></p>
+          <p><span className={styles.command}><b>[ok]</b> catalog mounted</span></p>
+          <p><span className={styles.command}><b>[ok]</b> storefront online</span></p>
+        </div>
+        <div className={styles.logo}>
+          <Image src="/encrypted-logo.png" alt="" width={970} height={157} unoptimized />
+          <span className={styles.slice} />
+          <span className={styles.slice} />
+        </div>
+        <p className={styles.prompt}>$ <span className={styles.cursor} /></p>
       </div>
-      <button type="button" autoFocus className={styles.skip} onClick={() => dialog.current?.close()}>
-        <T en="Skip intro" ar="تخطّي المقدّمة" />
-      </button>
     </dialog>
   );
 }

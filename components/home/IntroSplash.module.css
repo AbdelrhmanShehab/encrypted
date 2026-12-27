@@ -26,43 +26,79 @@
 
 .frame {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 58rem);
-  height: min(73svh, 36rem);
+  inline-size: min(100%, 40rem);
   overflow: hidden;
-  border: 1px solid rgb(0 242 58 / 17%);
+  border: 1px solid rgb(0 242 58 / 35%);
+  border-radius: .5rem;
+  box-shadow: 0 0 3rem rgb(0 242 58 / 12%);
   background:
-    repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / 25%) 3px 4px),
-    repeating-linear-gradient(90deg, transparent 0 47px, rgb(0 242 58 / 6%) 47px 48px),
-    radial-gradient(ellipse at center, #0b2913, #030704 72%);
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / 20%) 3px 4px),
+    radial-gradient(ellipse at center, #0a2010, #030704 78%);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: clamp(.75rem, 3.25vw, 1rem);
+  line-height: 1.6;
+  animation: terminal-glitch 3s steps(1, end) both;
 }
 
-.frame::before,
-.frame::after {
-  content: "";
-  position: absolute;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-style: solid;
-  border-color: var(--color-neon);
+.titleBar {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .65rem clamp(.8rem, 4vw, 1.6rem);
+  border-block-end: 1px solid rgb(0 242 58 / 22%);
+  background: #0a150c;
 }
 
-.frame::before { inset: 0 auto auto 0; border-width: 2px 0 0 2px; }
-.frame::after { inset: auto 0 0 auto; border-width: 0 2px 2px 0; }
+.indicator {
+  inline-size: .45rem;
+  block-size: .45rem;
+  border-radius: 50%;
+  background: var(--color-neon);
+  box-shadow: 0 0 .6rem var(--color-neon);
+}
 
 .scan {
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 38%, rgb(0 242 58 / 12%) 49%, rgb(0 242 58 / 35%) 50%, transparent 52%);
+  pointer-events: none;
+  background: linear-gradient(transparent 46%, rgb(0 242 58 / 13%) 50%, rgb(0 242 58 / 24%) 51%, transparent 52%);
   animation: scan 2.6s ease-out both;
+}
+
+.output,
+.prompt {
+  position: relative;
+  margin-inline: clamp(.8rem, 4vw, 1.6rem);
+}
+
+.output {
+  margin-block-start: clamp(.9rem, 4vw, 1.5rem);
+}
+
+.output p {
+  display: flex;
+}
+
+.command {
+  display: inline-block;
+  white-space: nowrap;
+  animation: type-command 280ms steps(19, end) both;
+}
+
+.output p:nth-child(2) .command { animation-delay: 430ms; }
+.output p:nth-child(3) .command { animation-delay: 790ms; }
+
+.command b,
+.prompt {
+  color: var(--color-neon);
 }
 
 .logo {
   position: relative;
-  width: min(78%, 35rem);
-  filter: drop-shadow(0 0 1.5rem rgb(0 242 58 / 36%));
-  animation: lock-in 1.95s both;
+  width: min(64%, 24rem);
+  margin: clamp(1rem, 5vw, 2rem) auto;
+  filter: drop-shadow(0 0 1rem rgb(0 242 58 / 36%));
+  animation: lock-in 480ms 1.05s steps(1, end) both;
 }
 
 .logo img {
@@ -77,52 +113,49 @@
   mask: url("/encrypted-logo.png") center / 100% 100% no-repeat;
   clip-path: inset(28% 0 56%);
   opacity: 0;
-  animation: slices 2.25s steps(1, end) both;
+  animation: slices 1.18s 1.12s steps(1, end) both;
 }
 
 .slice:last-child {
   clip-path: inset(61% 0 24%);
   background: var(--color-bone);
-  animation-delay: 110ms;
-  animation-direction: reverse;
+  animation-delay: 1.17s;
 }
 
-.progress {
-  position: absolute;
-  inset: auto 22% 17%;
-  height: 2px;
-  background: rgb(0 242 58 / 17%);
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-block-end: clamp(.9rem, 4vw, 1.5rem);
+  animation: prompt-in 1ms 1.55s both;
 }
 
-.progress::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform-origin: left;
+.cursor {
+  inline-size: .6em;
+  block-size: 1em;
   background: var(--color-neon);
-  box-shadow: 0 0 14px var(--color-neon);
-  animation: progress 2.55s cubic-bezier(.3, .6, .4, 1) both;
+  animation: cursor-blink 560ms 1.55s step-end 2;
 }
 
-.skip {
-  position: absolute;
-  inset-inline-end: clamp(1rem, 5vw, 4rem);
-  inset-block-end: max(1rem, env(safe-area-inset-bottom));
-  min-height: 2.75rem;
-  padding-inline: .9rem;
-  border: 1px solid rgb(0 242 58 / 36%);
-  border-radius: .5rem;
-  background: #030704;
-  color: var(--color-bone);
-  font-weight: 600;
-  font-size: .875rem;
+@keyframes type-command {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
-.skip:hover,
-.skip:focus-visible {
-  border-color: var(--color-neon);
-  outline: 2px solid var(--color-neon);
-  outline-offset: 3px;
+@keyframes terminal-glitch {
+  0%, 8%, 36%, 82%, 100% { transform: none; }
+  5% { transform: translateX(-4px) skewX(-1deg); }
+  34% { transform: translateX(4px) skewX(1deg); }
+  80% { transform: translateX(-5px) skewX(-1deg); }
+}
+
+@keyframes prompt-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
 }
 
 @keyframes reveal {
@@ -136,9 +169,9 @@
 }
 
 @keyframes lock-in {
-  0% { opacity: .38; transform: scale(.96) skewX(-6deg); }
-  14% { opacity: .85; transform: scale(1.02); }
-  35%, 100% { opacity: 1; transform: none; }
+  0% { opacity: 0; }
+  20% { opacity: .55; transform: translateX(-4px) skewX(-6deg); }
+  48%, 100% { opacity: 1; transform: none; }
 }
 
 @keyframes slices {
@@ -148,11 +181,6 @@
   57% { opacity: .47; transform: translateX(-2.5%); }
 }
 
-@keyframes progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .intro, .scan, .logo, .slice, .progress::after { animation: none !important; }
+  .intro[open], .frame, .scan, .command, .logo, .slice, .prompt, .cursor { animation: none; }
 }

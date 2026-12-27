@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import Image from "next/image";
 import { Minus, Plus, Ruler, X } from "lucide-react";
 import { useCopy } from "@/context/LanguageContext";
-import { HEIGHT_CM, WEIGHT_KG, recommendSize } from "@/lib/fitGuide";
+import { HEIGHT_CM, WEIGHT_KG, generalFitGuide, recommendSize } from "@/lib/fitGuide";
 import type { FitRange } from "@/lib/fitGuide";
 
 const COPY = {
@@ -13,6 +13,7 @@ const COPY = {
     intro: "Adjust your height and weight for a size estimate.",
     units: "Measurement units", metric: "cm / kg", imperial: "ft / lb",
     height: "Height", weight: "Weight", estimate: "Suggested size",
+    generalEstimate: "General estimate for adult tops. Fit may vary by product.",
     decrease: (label: string) => `Decrease ${label.toLowerCase()}`, increase: (label: string) => `Increase ${label.toLowerCase()}`,
     noMatch: "No size matches both measurements.",
     unavailable: "This size is sold out in your current selection.",
@@ -23,6 +24,7 @@ const COPY = {
     intro: "عدّل طولك ووزنك عشان نرشّح لك مقاس.",
     units: "وحدات القياس", metric: "سم / كجم", imperial: "قدم / رطل",
     height: "الطول", weight: "الوزن", estimate: "المقاس المقترح",
+    generalEstimate: "تقدير عام لمقاسات ملابس الكبار. المقاس ممكن يختلف حسب المنتج.",
     decrease: (label: string) => `قلّل ${label}`, increase: (label: string) => `زوّد ${label}`,
     noMatch: "مفيش مقاس مناسب للطول والوزن مع بعض.",
     unavailable: "المقاس ده خلص في اختيارك الحالي.",
@@ -34,20 +36,23 @@ type Props = {
   title: string;
   image: string;
   guide?: FitRange[];
+  sizes: string[];
   availableSizes: string[];
   onSelect: (size: string) => void;
 };
 
-export default function FitAdvisor({ title, image, guide, availableSizes, onSelect }: Props) {
+export default function FitAdvisor({ title, image, guide, sizes, availableSizes, onSelect }: Props) {
   const copy = useCopy(COPY);
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [imperial, setImperial] = useState(false);
   const [height, setHeight] = useState(170);
   const [weight, setWeight] = useState(70);
-  if (!guide?.length) return null;
+  const hasProductGuide = !!guide?.length;
+  const ranges = hasProductGuide ? guide : generalFitGuide(sizes);
+  if (!ranges.length) return null;
 
-  const size = recommendSize(guide, height, weight);
+  const size = recommendSize(ranges, height, weight);
   const available = !!size && availableSizes.includes(size);
   const inches = Math.round(height / 2.54);
   const displayedHeight = imperial ? `${Math.floor(inches / 12)}′ ${inches % 12}″` : `${height} cm`;
@@ -100,6 +105,7 @@ export default function FitAdvisor({ title, image, guide, availableSizes, onSele
           </div>
           {(!size || !available) && <p className="mt-1 text-xs text-bone/70">{size ? copy.unavailable : copy.noMatch}</p>}
         </div>
+        {!hasProductGuide && <p className="mt-2 text-xs text-bone/65">{copy.generalEstimate}</p>}
         <button type="button" disabled={!available} onClick={() => {
           if (!size || !available) return;
           onSelect(size);

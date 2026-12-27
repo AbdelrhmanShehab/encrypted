@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFitGuide, recommendSize } from '../lib/fitGuide.ts';
+import { generalFitGuide, readFitGuide, recommendSize } from '../lib/fitGuide.ts';
 
 const guide = [
   { size: 'S', minHeightCm: 155, maxHeightCm: 172, minWeightKg: 45, maxWeightKg: 68 },
@@ -28,4 +28,14 @@ test('the storefront ignores removed and malformed ranges and keeps the stored v
   ];
   assert.deepEqual(readFitGuide(chart, ['S ', 'M']), [{ ...guide[0], size: 'S ' }, guide[1]]);
   assert.deepEqual(readFitGuide(undefined, ['S', 'M']), []);
+});
+
+test('an unconfigured product estimates a size using its catalog labels', () => {
+  const ranges = generalFitGuide(['M', 'L', 'XL', ' 2xl ', 'One Size']);
+  assert.deepEqual(ranges.map(range => range.size), ['M', 'L', 'XL', ' 2xl ']);
+  assert.equal(recommendSize(ranges, 170, 70), 'M');
+  assert.equal(recommendSize(ranges, 180, 82), 'L');
+  assert.equal(recommendSize(ranges, 185, 96), 'XL');
+  assert.equal(recommendSize(ranges, 135, 70), undefined);
+  assert.deepEqual(generalFitGuide(['One Size']), []);
 });
