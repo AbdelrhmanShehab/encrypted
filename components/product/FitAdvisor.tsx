@@ -1,11 +1,13 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Minus, Plus, Ruler, X } from "lucide-react";
 import { useCopy } from "@/context/LanguageContext";
 import { HEIGHT_CM, WEIGHT_KG, generalFitGuide, recommendSize } from "@/lib/fitGuide";
 import type { FitRange } from "@/lib/fitGuide";
+import styles from "./FitAdvisor.module.css";
 
 const COPY = {
   en: {
@@ -13,6 +15,7 @@ const COPY = {
     intro: "Adjust your height and weight for a size estimate.",
     units: "Measurement units", metric: "cm / kg", imperial: "ft / lb",
     height: "Height", weight: "Weight", estimate: "Suggested size",
+    mascot: "Runs on pockets.",
     generalEstimate: "General estimate for adult tops. Fit may vary by product.",
     decrease: (label: string) => `Decrease ${label.toLowerCase()}`, increase: (label: string) => `Increase ${label.toLowerCase()}`,
     noMatch: "No size matches both measurements.",
@@ -24,6 +27,7 @@ const COPY = {
     intro: "عدّل طولك ووزنك عشان نرشّح لك مقاس.",
     units: "وحدات القياس", metric: "سم / كجم", imperial: "قدم / رطل",
     height: "الطول", weight: "الوزن", estimate: "المقاس المقترح",
+    mascot: "بيشتغل بالجيوب.",
     generalEstimate: "تقدير عام لمقاسات ملابس الكبار. المقاس ممكن يختلف حسب المنتج.",
     decrease: (label: string) => `قلّل ${label}`, increase: (label: string) => `زوّد ${label}`,
     noMatch: "مفيش مقاس مناسب للطول والوزن مع بعض.",
@@ -62,6 +66,11 @@ export default function FitAdvisor({ title, image, guide, sizes, availableSizes,
     { label: copy.weight, display: displayedWeight, value: weight, setValue: setWeight, ...WEIGHT_KG },
   ];
   const stepButton = "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/20 text-bone hover:border-neon disabled:opacity-35";
+  // Scale the illustration gently across the input range, independently of the fit estimate.
+  const mascotStyle = {
+    "--figure-height": 0.76 + 0.38 * (height - HEIGHT_CM.min) / (HEIGHT_CM.max - HEIGHT_CM.min),
+    "--figure-build": 0.78 + 0.5 * Math.sqrt((weight - WEIGHT_KG.min) / (WEIGHT_KG.max - WEIGHT_KG.min)),
+  } as CSSProperties;
 
   return (
     <>
@@ -87,17 +96,31 @@ export default function FitAdvisor({ title, image, guide, sizes, availableSizes,
             <button type="button" key={label} aria-pressed={imperial === Boolean(index)} onClick={() => setImperial(Boolean(index))} className="rounded-full border border-bone/20 px-3 py-2 text-xs transition aria-pressed:border-neon aria-pressed:bg-neon/10 aria-pressed:text-neon">{label}</button>
           ))}
         </div>
-        <div className="mt-4 space-y-4">
-          {measurements.map(({ label, display, value, setValue, min, max }) => (
-            <div key={label}>
-              <div className="flex items-center justify-between gap-3 text-sm">{label}<strong dir="ltr" className="text-lg text-neon">{display}</strong></div>
-              <div dir="ltr" className="mt-1 flex items-center gap-3">
-                <button type="button" disabled={value <= min} aria-label={copy.decrease(label)} onClick={() => setValue(value - 1)} className={stepButton}><Minus size={15} aria-hidden /></button>
-                <input type="range" min={min} max={max} value={value} onChange={event => setValue(event.target.valueAsNumber)} aria-label={label} aria-valuetext={display} className="h-8 min-w-0 flex-1 accent-neon" />
-                <button type="button" disabled={value >= max} aria-label={copy.increase(label)} onClick={() => setValue(value + 1)} className={stepButton}><Plus size={15} aria-hidden /></button>
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-[360px]:gap-4">
+          <div className="space-y-4">
+            {measurements.map(({ label, display, value, setValue, min, max }) => (
+              <div key={label}>
+                <div className="flex items-center justify-between gap-3 text-sm">{label}<strong dir="ltr" className="text-lg text-neon">{display}</strong></div>
+                <div dir="ltr" className="mt-1 flex items-center gap-1.5 min-[360px]:gap-3">
+                  <button type="button" disabled={value <= min} aria-label={copy.decrease(label)} onClick={() => setValue(value - 1)} className={stepButton}><Minus size={15} aria-hidden /></button>
+                  <input type="range" min={min} max={max} value={value} onChange={event => setValue(event.target.valueAsNumber)} aria-label={label} aria-valuetext={display} className="h-8 min-w-0 flex-1 accent-neon" />
+                  <button type="button" disabled={value >= max} aria-label={copy.increase(label)} onClick={() => setValue(value + 1)} className={stepButton}><Plus size={15} aria-hidden /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div aria-hidden="true" className={styles.mascot} style={mascotStyle}>
+            <div className={styles.stage}>
+              <div className={styles.figure}>
+                <div className={styles.legs} />
+                <div className={styles.hoodie}>
+                  {size && <span key={size} dir="ltr" className={styles.sizeTag}>{size}</span>}
+                </div>
+                <div className={styles.hood}><span className={styles.visor} /></div>
               </div>
             </div>
-          ))}
+            <p className={styles.caption}>{copy.mascot}</p>
+          </div>
         </div>
         <div aria-live="polite" className="mt-3 min-h-16 rounded-xl border border-neon/20 bg-neon/5 px-4 py-3">
           <div className="flex items-center justify-between gap-4 text-sm">
