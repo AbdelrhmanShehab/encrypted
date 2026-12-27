@@ -1,9 +1,7 @@
 "use client";
 import T from "@/components/T";
-import { authenticatedFetch } from "@/lib/authenticatedFetch";
-import { useState, useEffect } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { useState } from "react";
+import { useCustomerOrders } from "@/lib/useCustomerOrders";
 import { Loader2, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import ReviewReward from "@/components/ReviewReward";
@@ -11,34 +9,16 @@ import { useLanguage } from "@/context/LanguageContext";
 
 export default function OrderHistory() {
   const { t } = useLanguage();
-  const [orders, setOrders] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { orders, loading, failed, hasMore, loadMore } = useCustomerOrders();
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        try {
-          const res = await authenticatedFetch(`/api/orders?uid=${encodeURIComponent(user.uid)}`);
-          if (res.ok) {
-            const data = await res.json();
-            setOrders(data);
-          }
-        } catch (error) {
-          console.error("Error fetching orders:", error);
-        }
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
 
   const toggleOrder = (id: string) => {
     setExpandedOrder(expandedOrder === id ? null : id);
   };
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-[#00f23a]" /></div>;
+  if (loading && !orders.length) return <div className="flex justify-center py-12"><Loader2 className="animate-spin text-[#00f23a]" /></div>;
+
+  if (!orders.length && failed) return <div role="alert" className="space-y-2"><p className="text-sm text-red-500"><T en="Could not load orders." ar="تعذر تحميل الطلبات." /></p><button type="button" onClick={loadMore} disabled={loading} className="btn-outline px-4 py-2 disabled:opacity-50"><T en="Try again" ar="حاول مرة أخرى" /></button></div>;
 
   if (orders.length === 0) return (
     <div>
@@ -120,7 +100,7 @@ export default function OrderHistory() {
                     <div className="space-y-2 rounded-lg border border-bone/10 bg-[#050705] p-4">
                       <div className="flex justify-between text-xs"><span className="text-bone/55">{t("orders_subtotal")}</span><span className="text-[#00f23a]">EGP {order.totals?.subtotal}</span></div>
                       <div className="flex justify-between text-xs"><span className="text-bone/55">{t("orders_shipping")}</span><span className="text-[#00f23a]">{order.totals?.shipping === 0 ? <T en="Free" ar="مجاني" /> : `EGP ${order.totals?.shipping}`}</span></div>
-                      {order.totals?.discount > 0 && <div className="flex justify-between text-xs"><span className="text-bone/55"><T en="Discount" ar="الخصم" /></span><span className="text-[#00f23a]">- EGP {order.totals.discount}</span></div>}
+                      {(order.totals?.discount ?? 0) > 0 && <div className="flex justify-between text-xs"><span className="text-bone/55"><T en="Discount" ar="الخصم" /></span><span className="text-[#00f23a]">- EGP {order.totals.discount}</span></div>}
                       <div className="mt-2 flex justify-between border-t border-bone/15 pt-2 text-sm"><span className="font-bold">{t("orders_total_paid")}</span><span className="text-base font-bold text-[#00f23a]">EGP {order.totals?.total}</span></div>
                       <p className="pt-2 text-center text-[10px] text-bone/45">{t("orders_payment_prefix")} {order.payment?.method === "cod" ? t("orders_payment_cod") : order.payment?.method}</p>
                     </div>
@@ -131,6 +111,7 @@ export default function OrderHistory() {
           </div>
         );
       })}
+      {failed ? <div role="alert" className="space-y-2"><p className="text-sm text-red-500"><T en="Could not load orders." ar="تعذر تحميل الطلبات." /></p><button type="button" onClick={loadMore} disabled={loading} className="btn-outline px-4 py-2 disabled:opacity-50"><T en="Try again" ar="حاول مرة أخرى" /></button></div> : hasMore && <button type="button" onClick={loadMore} disabled={loading} className="btn-outline px-4 py-2 disabled:opacity-50"><T en="Load older orders" ar="عرض طلبات أقدم" /></button>}
     </div>
   );
 }

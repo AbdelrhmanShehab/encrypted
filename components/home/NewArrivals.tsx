@@ -24,7 +24,7 @@ export default function NewArrivals({ products }: { products: Product[] }) {
     const discount = product.originalPrice && product.originalPrice > price ? Math.round(((product.originalPrice - price) / product.originalPrice) * 100) : 0;
     return (
       <div key={product.id} className={`group relative overflow-hidden bg-[#0c110d] ${isBig ? "col-span-2 aspect-[4/5] md:col-span-1 md:row-span-2 md:aspect-auto" : "aspect-square md:aspect-auto"}`}>
-        <Link href={`/product/${product.id}`} className="absolute inset-0" aria-label={title}>
+        <Link prefetch={false} href={`/product/${product.id}`} className="absolute inset-0" aria-label={title}>
           <Image src={product.images?.[0] ?? "/placeholder-product.jpg"} alt={title} fill sizes={isBig ? "(max-width: 768px) 100vw, 36vw" : "(max-width: 768px) 50vw, 22vw"} className={`object-cover transition duration-700 group-hover:scale-105 ${sold ? "opacity-60 grayscale" : ""}`} />
         </Link>
         {/* Mobile caption (no hover on touch) */}

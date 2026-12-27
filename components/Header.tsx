@@ -23,13 +23,31 @@ export default function Header({ overlay = false }: { overlay?: boolean }) {
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    if (!overlay) return;
-    const check = () => setScrolled(window.scrollY > 40);
-    check();
+    let anchor = Math.max(0, window.scrollY);
+    let pastHeroEdge = anchor > 40;
+    let concealed = false;
+    setScrolled(pastHeroEdge);
+    setHidden(false);
+    const check = () => {
+      const position = Math.max(0, window.scrollY);
+      if (overlay && (position > 40) !== pastHeroEdge) {
+        pastHeroEdge = position > 40;
+        setScrolled(pastHeroEdge);
+      }
+      const movement = position - anchor;
+      if (position > 64 && Math.abs(movement) < 8) return;
+      anchor = position;
+      const nextHidden = !menuOpen && position > 64 && movement > 0;
+      if (nextHidden !== concealed) {
+        concealed = nextHidden;
+        setHidden(concealed);
+      }
+    };
     window.addEventListener("scroll", check, { passive: true });
     return () => window.removeEventListener("scroll", check);
-  }, [overlay]);
+  }, [menuOpen, overlay]);
   const clear = overlay && !scrolled && !menuOpen;
   const [query, setQuery] = useState("");
   const router = useRouter();
@@ -46,7 +64,7 @@ export default function Header({ overlay = false }: { overlay?: boolean }) {
     {links.map((item,i)=><Link key={item.href} href={item.href} style={item.color?{color:item.color}:undefined} className={`rounded-lg px-3 py-2.5 text-[12px] font-semibold transition ${i===0?"text-bone":"text-bone/75 hover:text-[#00f03a]"}`}>{item.label}</Link>)}
   </nav>;
 
-  return <header className={`${overlay ? "fixed" : "sticky"} inset-x-0 top-0 z-40 text-bone transition-[background-color,border-color] duration-300 ${clear ? "border-b border-transparent bg-transparent" : "border-b border-bone/[.08] bg-ink/90 backdrop-blur-xl"}`}>
+  return <header className={`${overlay ? "fixed" : "sticky"} inset-x-0 top-0 z-40 text-bone transition-[translate,background-color,border-color] duration-300 motion-reduce:transition-none ${hidden && !menuOpen ? "-translate-y-full has-[:focus-visible]:translate-y-0" : "translate-y-0"} ${clear ? "border-b border-transparent bg-transparent" : "border-b border-bone/[.08] bg-ink/90 backdrop-blur-xl"}`}>
     {/* the fade: dark at the top so the icons stay readable over the picture, gone by the bottom edge */}
     <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[150%] bg-gradient-to-b from-ink/85 via-ink/40 to-transparent transition-opacity duration-300 ${clear ? "opacity-100" : "opacity-0"}`} />
     <div className="site-container relative grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 lg:py-3">

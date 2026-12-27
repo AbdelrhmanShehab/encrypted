@@ -18,7 +18,7 @@ export default function MobileLanding({ products = [] }: { products?: Product[] 
           const wide = list.length % 2 === 1 && i === list.length - 1;
           return (
             <div key={p.id} className={`relative overflow-hidden rounded-lg bg-[#0c110d] ${wide ? "col-span-2 aspect-[4/5]" : "aspect-[3/4]"}`}>
-              <Link href={`/product/${p.id}`} className="group absolute inset-0 block">
+              <Link prefetch={false} href={`/product/${p.id}`} className="group absolute inset-0 block">
                 <ColorSlides product={p} offset={i} sizes={wide ? "100vw" : "50vw"} />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
                 <span className="absolute inset-x-0 bottom-3 px-3 text-sm font-bold uppercase leading-tight text-bone"><T en={p.title} ar={catalogArabic(p.title)} /></span>

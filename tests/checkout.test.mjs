@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCheckout } from '../lib/checkoutService.js';
-import { checkoutErrors, sanitizeCheckout } from '../lib/checkoutValidation.js';
+import { checkoutErrors, deliveryCityFee, deliveryErrors, sanitizeCheckout } from '../lib/checkoutValidation.js';
 
 const input = () => ({ items: [{ productId: 'shirt', variantId: 'small', qty: 2 }], delivery: { firstName: 'Test', lastName: 'Buyer', phone: '01012345678', secondPhone: '01112345678', address: '10 Main Street', apartment: '2', city: 'Cairo' }, contact: { email: 'buyer@example.com' }, payment: { method: 'cod' } });
 function database() {
@@ -35,6 +35,25 @@ test('checkout rejects missing/malformed contact and delivery fields, quantities
   const body = input(); body.delivery.firstName = ' '; body.delivery.phone = '01912345678'; body.items[0].variantId = '../bad';
   assert.ok(checkoutErrors(body).firstName); assert.ok(checkoutErrors(body).phone); assert.ok(checkoutErrors(body).items);
 });
+test('profile and checkout use the same delivery requirements and accept optional blank fields', () => {
+  const body = input();
+  Object.assign(body.delivery, { firstName: 'محمد', lastName: 'علي', phone: '+20 10 1234 5678', address: 'شارع ١', secondPhone: '', apartment: '' });
+  assert.deepEqual(deliveryErrors(body.delivery), {});
+  assert.deepEqual(checkoutErrors(body), {});
+  Object.assign(body.delivery, { phone: '', city: '..', secondPhone: 'invalid', apartment: 'x'.repeat(81) });
+  const errors = deliveryErrors(body.delivery);
+  assert.deepEqual(Object.keys(errors).sort(), ['apartment', 'city', 'phone', 'secondPhone']);
+  assert.deepEqual(checkoutErrors(body), errors);
+});
+
+test('delivery city fees accept free and legacy numeric rates, and reject unavailable cities', () => {
+  assert.equal(deliveryCityFee({ fee: 0 }), 0);
+  assert.equal(deliveryCityFee({ fee: '30' }), 30);
+  for (const city of [undefined, { fee: 30, isActive: false }, { fee: -1 }, { fee: ' ' }, { fee: Infinity }]) {
+    assert.equal(deliveryCityFee(city), null);
+  }
+});
+
 test('guest checkout needs a valid delivery contact and a receipt when payment is due', async () => {
   const h = database(), body = input();
   delete body.delivery.secondPhone;

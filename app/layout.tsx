@@ -1,5 +1,4 @@
 import "./globals.css";
-import { CheckoutProvider } from "../context/CheckoutContext";
 import { CartProvider } from "../context/CartContext";
 import { CartSidebar } from "../components/CardSiderbar";
 import { AuthProvider } from "../context/AuthContext";
@@ -83,16 +82,14 @@ export default async function RootLayout({
             <AuthProvider>
               <FavoritesProvider>
                 <CartProvider>
-                  <CheckoutProvider>
-                    <Suspense fallback={null}>
-                      <ScrollToTop />
-                    </Suspense>
-                    <MaintenanceGuard>
-                      <VisitorReplayBoundary>{children}</VisitorReplayBoundary>
-                    </MaintenanceGuard>
-                    <div data-clarity-mask=""><CartSidebar /></div>
-                    <VisitorAnalytics />
-                  </CheckoutProvider>
+                  <Suspense fallback={null}>
+                    <ScrollToTop />
+                  </Suspense>
+                  <MaintenanceGuard>
+                    <VisitorReplayBoundary>{children}</VisitorReplayBoundary>
+                  </MaintenanceGuard>
+                  <div data-clarity-mask=""><CartSidebar /></div>
+                  <VisitorAnalytics />
                 </CartProvider>
               </FavoritesProvider>
             </AuthProvider>

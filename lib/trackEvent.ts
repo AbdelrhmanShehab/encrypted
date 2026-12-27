@@ -22,17 +22,10 @@ export function trackEvent(productId: string, event: TrackableEvent, userInfo?: 
   // Stable view IDs survive refresh; each cart addition is its own event.
   const eventId = deduplicate ? event + "_" + day + "_" + (userInfo?.email ? "signed" : "guest") : browserUuid();
   pending.add(key);
-  void (async () => {
-    try {
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const response = await fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ productId, event, userInfo, sessionId, eventId }), keepalive: true });
-        if (response.ok) {
-          return;
-        }
-        if (response.status < 500) return;
-        await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
-      }
-    } catch { /* Tracking failures must not interrupt shopping. */ }
-    finally { pending.delete(key); }
-  })();
+  void fetch("/api/track", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ productId, event, userInfo, sessionId, eventId }),
+    keepalive: true,
+  }).catch(() => {}).finally(() => pending.delete(key));
 }

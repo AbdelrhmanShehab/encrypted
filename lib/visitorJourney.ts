@@ -32,25 +32,39 @@ export function parseVisitorEvent(value: unknown): JourneyEvent | null {
   return null;
 }
 
-export async function recordJourneyEvent(sessionId: string, event: JourneyEvent, device?: string) {
+export function recordJourneyEvent(sessionId: string, event: JourneyEvent, device?: string) {
+  return recordJourneyEvents(sessionId, [event], device);
+}
+
+export async function recordJourneyEvents(sessionId: string, incoming: JourneyEvent[], device?: string) {
   const db = adminDb();
   const ref = db.collection(JOURNEY_COLLECTION).doc(sessionId);
   await db.runTransaction(async tx => {
     const snapshot = await tx.get(ref);
     const previous = snapshot.data();
-    if (event.kind === "order_placed" && !previous) return;
-    if (previous && event.at - previous.lastAt > SESSION_MS) return;
-    const events: JourneyEvent[] = Array.isArray(previous?.events) ? previous.events : [];
-    if (events.some(value => value.kind === event.kind && value.page === event.page &&
-      value.productId === event.productId && value.orderId === event.orderId)) return;
+    const events: JourneyEvent[] = Array.isArray(previous?.events) ? [...previous.events] : [];
+    let lastAt = previous?.lastAt ?? 0;
+    let startedAt = previous?.startedAt;
+    let changed = false;
     // Leave a slot for the first confirmed purchase even on busy sessions.
-    if (events.length >= (event.kind === "order_placed" ? 50 : 49)) return;
+    for (const event of incoming) {
+      if (!startedAt && event.kind === "order_placed") continue;
+      if (startedAt && event.at - lastAt > SESSION_MS) continue;
+      if (events.length >= (event.kind === "order_placed" ? 50 : 49)) continue;
+      if (events.some(value => value.kind === event.kind && value.page === event.page &&
+        value.productId === event.productId && value.orderId === event.orderId)) continue;
+      startedAt ??= event.at;
+      lastAt = Math.max(lastAt, event.at);
+      events.push(event);
+      changed = true;
+    }
+    if (!changed) return;
     tx.set(ref, {
-      startedAt: previous?.startedAt ?? event.at,
-      lastAt: Math.max(previous?.lastAt ?? 0, event.at),
-      expiresAt: new Date(event.at + TtlMs),
+      startedAt,
+      lastAt,
+      expiresAt: new Date(lastAt + TtlMs),
       device: previous?.device ?? (device === "mobile" ? "mobile" : "desktop"),
-      events: [...events, event].sort((a, b) => a.at - b.at),
+      events: events.sort((a, b) => a.at - b.at),
     });
   });
 }

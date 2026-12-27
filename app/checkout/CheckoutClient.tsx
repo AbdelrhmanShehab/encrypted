@@ -1,5 +1,6 @@
 "use client";
 import { checkoutMessage } from "@/lib/checkoutCopy";
+import { checkoutErrors } from "@/lib/checkoutValidation";
 import T from "@/components/T";
 
 import PromoCode from "@/components/checkout/PromoCode";
@@ -17,7 +18,7 @@ import Footer from "@/components/Footer";
 
 export default function CheckoutClient() {
   const { items } = useCart();
-  const { setOrder, quote, quoteError, quoteLoading } = useCheckout();
+  const { order, setOrder, errors, setErrors, quote, quoteError, quoteLoading, refreshQuote } = useCheckout();
   const { t, lang } = useLanguage();
   const router = useRouter();
 
@@ -30,6 +31,13 @@ export default function CheckoutClient() {
   const isFormValid = !!quote && !quoteError && !quoteLoading;
 
   const proceedToPayment = () => {
+    const errors = checkoutErrors(order);
+    if (Object.keys(errors).length) {
+      setErrors(errors);
+      const field = Object.keys(errors).map(key => document.getElementById(`co-${key}`)).find(Boolean);
+      field?.focus();
+      return;
+    }
     if (isFormValid) router.push("/checkout/payment-upload");
   };
 
@@ -50,9 +58,10 @@ export default function CheckoutClient() {
           <PaymentMethod />
           <p className="flex items-center gap-2 border-s-2 border-[#00f23a] ps-3 font-[family-name:var(--font-terminal)] text-lg tracking-[.08em] text-[#00f23a]"><T en="Secure checkout" ar="إتمام الطلب بشكل آمن" /></p>
           <div>
-            {quoteError && <p role="alert" className="mb-3 text-sm text-red-400">{checkoutMessage(quoteError, lang)}</p>}
+            {(quoteError || errors.items) && <p role="alert" className="mb-3 text-sm text-red-400">{checkoutMessage(quoteError || errors.items || "", lang)}</p>}
+            {quoteError && <button type="button" onClick={refreshQuote} disabled={quoteLoading} className="btn-outline mb-3 px-4 py-2"><T en="Retry checkout" ar="حاول مجددًا" /></button>}
             {quoteLoading && <p role="status" className="mb-3 text-sm text-bone/60"><T en="Validating checkout..." ar="جاري مراجعة الطلب…" /></p>}
-            <button onClick={proceedToPayment} disabled={!isFormValid} className="btn-green w-full !py-4 !text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[320px]">
+            <button onClick={proceedToPayment} disabled={quoteLoading} className="btn-green w-full !py-4 !text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:max-w-[320px]">
               {t("checkout_save_proceed")}
             </button>
             {!isFormValid && <p className="mt-3 text-xs text-bone/45">{t("checkout_complete_fields")}</p>}

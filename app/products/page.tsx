@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import ProductsClient from "./ProductsClient";
 import { loadStoreCatalog, loadStoreCategories } from "@/lib/storeCatalog";
 
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "تسوّق كل الملابس",
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProductsPage() {
+  await connection();
   const [catalog, categories] = await Promise.all([
     loadStoreCatalog(),
     loadStoreCategories().catch(() => []),

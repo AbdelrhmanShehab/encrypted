@@ -13,7 +13,6 @@ import { backImage, colorImage } from "@/lib/productImages";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatPrice } from "@/lib/price";
 
-const SIZES_ATTR = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
 
 /** One storefront product: pick or swipe a colour, then add it to the cart in a chosen size. */
 export default function CollectionCard({ product, priority }: { product: Product; priority: boolean }) {
@@ -106,7 +105,7 @@ export default function CollectionCard({ product, priority }: { product: Product
         onClickCapture={e => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }}
         onDragStart={e => e.preventDefault()}
       >
-        <Link href={href} dir="ltr" className="absolute inset-0 block" draggable={false}>
+        <Link prefetch={false} href={href} dir="ltr" className="absolute inset-0 block" draggable={false}>
           <div
             className={`flex h-full ${drag ? "" : "transition-transform duration-500 ease-out"} ${sold ? "opacity-50 grayscale" : ""}`}
             style={{ transform: `translateX(calc(${-index * 100}% + ${drag}px))` }}
@@ -115,8 +114,8 @@ export default function CollectionCard({ product, priority }: { product: Product
               const back = backImage(product, c);
               return (
                 <div key={c} className="relative h-full w-full shrink-0">
-                  <Image data-color={c} src={colorImage(product, c)} alt={`${product.title} ${c}`} fill draggable={false} priority={priority && k === 0} sizes={SIZES_ATTR} className={`object-cover transition duration-700 ${back ? "group-hover:opacity-0" : "group-hover:scale-105"}`} />
-                  {back && <Image src={back} alt="" fill draggable={false} sizes={SIZES_ATTR} className="object-cover opacity-0 transition duration-700 group-hover:opacity-100" />}
+                  <Image data-color={c} src={colorImage(product, c)} alt={`${product.title} ${c}`} fill unoptimized draggable={false} priority={priority && k === 0} className={`object-cover transition duration-700 ${back ? "group-hover:opacity-0" : "group-hover:scale-105"}`} />
+                  {back && <Image src={back} alt="" fill unoptimized draggable={false} className="object-cover opacity-0 transition duration-700 group-hover:opacity-100" />}
                 </div>
               );
             })}
@@ -131,7 +130,7 @@ export default function CollectionCard({ product, priority }: { product: Product
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-base font-bold uppercase tracking-tight text-bone md:text-lg">
-            <Link href={href} className="hover:text-[#00f23a]"><T en={product.title} ar={catalogArabic(product.title)} /></Link>
+            <Link prefetch={false} href={href} className="hover:text-[#00f23a]"><T en={product.title} ar={catalogArabic(product.title)} /></Link>
           </h3>
           {colors.length > 0 && (
             <div className="mt-2 flex items-center gap-2" role="group" aria-label={ar ? "الألوان المتاحة" : "Available colors"}>

@@ -3,7 +3,8 @@ import { catalogArabic } from "@/lib/catalogCopy";
 import T from "@/components/T";
 
 import { Product } from "@/data/product";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
 import { Heart, ChevronRight, ChevronLeft, ShoppingCart, Check, Facebook, Link2, Plus, Minus } from "lucide-react";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import HeartRating from "@/components/product/HeartRating";
+import FitAdvisor from "@/components/product/FitAdvisor";
 import ReviewSection from "@/components/product/ReviewSection";
 import { trackEvent } from "@/lib/trackEvent";
 import { formatPrice } from "@/lib/price";
@@ -64,7 +66,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const [qty, setQty] = useState(1);
   const images = useMemo(() => productGallery(product), [product]);
   const [activeImg, setActiveImg] = useState(() => Math.max(0, images.indexOf(colorImage(product, colors[0] || ""))));
-  const touchX = useRef<number | null>(null);
+  const [galleryRef, gallery] = useEmblaCarousel({ align: "start", direction: "ltr", skipSnaps: false });
   const [added, setAdded] = useState(0);
   const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(addedTimer.current), []);
@@ -76,13 +78,35 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const onSale = !!product.originalPrice && product.originalPrice > product.price;
 
   /** Shows a gallery photo and keeps the selected colour in step with it. */
-  const showImage = (i: number) => {
+  const showImage = useCallback((i: number) => {
     const at = Math.max(0, Math.min(i, images.length - 1));
     setActiveImg(at);
     const mapped = colorAt(product, at, images)?.trim().toLowerCase();
     const color = colors.find(value => value.trim().toLowerCase() === mapped);
     if (color && color !== selectedColor) { setSelectedColor(color); setSelectedSize(""); }
-  };
+  }, [images, product, colors, selectedColor]);
+
+  useEffect(() => {
+    if (!gallery) return;
+    const onSelect = () => {
+      const index = gallery.selectedScrollSnap();
+      if (index !== activeImg) showImage(index);
+    };
+    gallery.on("select", onSelect);
+    return () => { gallery.off("select", onSelect); };
+  }, [gallery, showImage, activeImg]);
+
+  useEffect(() => {
+    if (!gallery) return;
+    const sync = () => {
+      if (gallery.scrollSnapList().length > activeImg && gallery.selectedScrollSnap() !== activeImg) {
+        gallery.scrollTo(activeImg, true);
+      }
+    };
+    sync();
+    gallery.on("reInit", sync);
+    return () => { gallery.off("reInit", sync); };
+  }, [gallery, activeImg]);
 
   // Arriving from a storefront card with a colour already picked (?color=Gray).
   useEffect(() => {
@@ -158,32 +182,37 @@ export default function ProductClient({ product, relatedProducts }: Props) {
               <div className="hidden w-[84px] shrink-0 flex-col gap-2.5 md:flex">
                 {images.map((img, i) => (
                   <button key={i} onClick={() => showImage(i)} aria-label={`Image ${i + 1}`} className={`relative aspect-[6/5] overflow-hidden rounded-md bg-white transition ${activeImg === i ? "ring-2 ring-[#00f23a]" : "opacity-80 hover:opacity-100"}`}>
-                    <Image src={img} alt="" fill sizes="84px" className="object-cover" />
+                    <Image src={img} alt="" fill unoptimized className="object-cover" />
                   </button>
                 ))}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-2xl bg-white" onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (touchX.current === null) return; const dx = e.changedTouches[0].clientX - touchX.current; touchX.current = null; if (Math.abs(dx) < 40) return; showImage(activeImg + (dx < 0 ? 1 : -1)); }}>
-                  <Image src={images[activeImg] ?? images[0]} alt={product.title} fill priority sizes="(max-width:1024px) 100vw, 55vw" className="object-cover" />
+                <div className="relative hidden aspect-[4/5] overflow-hidden rounded-2xl bg-white md:block">
+                  <Image src={images[activeImg] ?? images[0]} alt={product.title} fill unoptimized className="object-cover" />
                   {activeImg > 0 && <button onClick={() => showImage(activeImg - 1)} aria-label={translateText("Previous image", "الصورة السابقة")} className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur md:grid"><ChevronLeft size={20} /></button>}
                   {activeImg < images.length - 1 && <button onClick={() => showImage(activeImg + 1)} aria-label={translateText("Next image", "الصورة التالية")} className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-[#00f23a] backdrop-blur md:grid"><ChevronRight size={20} /></button>}
-                  {images.length > 1 && (
-                    <div dir="ltr" className="absolute inset-x-3 bottom-3 mx-auto flex w-fit flex-wrap justify-center rounded-full bg-ink/60 px-1.5 backdrop-blur md:hidden">
+                  {onSale && <span className="absolute left-3 top-3 rounded-full bg-[#00f23a] px-3 py-1 text-xs font-bold uppercase text-ink"><T en="Sale" ar="خصم" /></span>}
+                </div>
+                <div className="md:hidden" dir="ltr" role="region" aria-label={translateText("Product photos", "صور المنتج")}>
+                  <div className="relative overflow-hidden" ref={galleryRef}>
+                    <div className="flex touch-pan-y gap-2">
                       {images.map((img, i) => (
-                        <button key={img} type="button" onClick={() => showImage(i)} aria-label={translateText(`Show image ${i + 1}`, `عرض الصورة ${i + 1}`)} aria-current={activeImg === i ? "true" : undefined} className="grid h-7 w-5 place-items-center">
-                          <span className={`h-2 rounded-full transition-all duration-300 ${activeImg === i ? "w-4 bg-[#00f23a]" : "w-2 bg-bone/60"}`} />
+                        <div key={img} className={`relative aspect-[4/5] min-w-0 shrink-0 overflow-hidden rounded-xl bg-[#101711] ${images.length > 1 ? "basis-[88%]" : "basis-full"}`}>
+                          <Image src={img} alt={`${product.title} — ${translateText("Photo", "صورة")} ${i + 1}`} fill unoptimized draggable={false} className="object-cover" />
+                        </div>
+                      ))}
+                    </div>
+                    {onSale && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-neon px-3 py-1 text-xs font-bold uppercase text-ink"><T en="Sale" ar="خصم" /></span>}
+                  </div>
+                  {images.length > 1 && (
+                    <div className="mt-2 flex flex-wrap justify-center" aria-label={translateText("Choose a photo", "اختار صورة")}>
+                      {images.map((img, i) => (
+                        <button key={img} type="button" onClick={() => gallery ? gallery.scrollTo(i) : showImage(i)} aria-label={translateText(`Show photo ${i + 1}`, `عرض الصورة ${i + 1}`)} aria-current={activeImg === i ? "true" : undefined} className="grid h-8 w-7 place-items-center rounded focus-visible:outline-2 focus-visible:outline-neon">
+                          <span className={`h-1.5 rounded-full transition-all ${activeImg === i ? "w-4 bg-neon" : "w-1.5 bg-bone/50"}`} />
                         </button>
                       ))}
                     </div>
                   )}
-                  {onSale && <span className="absolute left-3 top-3 rounded-full bg-[#00f23a] px-3 py-1 text-xs font-bold uppercase text-ink"><T en="Sale" ar="خصم" /></span>}
-                </div>
-                <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto md:hidden">
-                  {images.map((img, i) => (
-                    <button key={i} onClick={() => showImage(i)} aria-label={`Image ${i + 1}`} className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-md bg-white ${activeImg === i ? "ring-2 ring-[#00f23a]" : "opacity-80"}`}>
-                      <Image src={img} alt="" fill sizes="64px" className="object-cover" />
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>
@@ -216,9 +245,14 @@ export default function ProductClient({ product, relatedProducts }: Props) {
 
               {selectedColor && (
                 <div className="mt-8">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center gap-x-3">
                     <p className="text-lg font-medium"><T en="Size:" ar="المقاس:" /></p>
                     {selectedSize && <span className="text-xs text-bone/50">Fit: {selectedVariant?.fit || "N/A"}</span>}
+                    <div className="ms-auto">
+                      <FitAdvisor title={translateText(product.title, catalogArabic(product.title))} image={colorImage(product, selectedColor)}
+                        guide={product.fitGuide} availableSizes={variants.filter(variant => variant.color === selectedColor && variant.stock > 0).map(variant => variant.size)}
+                        onSelect={size => { setSelectedSize(size); setQty(1); }} />
+                    </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2.5">
                     {sizes.map((size) => {

@@ -1,3 +1,5 @@
+import type { FitRange } from "@/lib/fitGuide";
+
 export type ProductStatus = "active" | "inactive";
 
 export interface ProductVariant {
@@ -38,6 +40,7 @@ export interface Product {
   shareCount?: number;
 
   variants: ProductVariant[];
+  fitGuide?: FitRange[];
   /** Made to order with the customer's message (the encrypted hoodie). Bought from /encrypt, not the product page. */
   customizable?: boolean;
   averageRating?: number;

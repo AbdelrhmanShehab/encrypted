@@ -1,0 +1,158 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: clamp(1rem, 5vw, 4rem);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #030704;
+  color: var(--color-bone);
+  isolation: isolate;
+}
+
+.intro[open] {
+  display: grid;
+  place-items: center;
+  animation: reveal 3s both;
+}
+
+.intro::backdrop {
+  background: transparent;
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 58rem);
+  height: min(73svh, 36rem);
+  overflow: hidden;
+  border: 1px solid rgb(0 242 58 / 17%);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / 25%) 3px 4px),
+    repeating-linear-gradient(90deg, transparent 0 47px, rgb(0 242 58 / 6%) 47px 48px),
+    radial-gradient(ellipse at center, #0b2913, #030704 72%);
+}
+
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-style: solid;
+  border-color: var(--color-neon);
+}
+
+.frame::before { inset: 0 auto auto 0; border-width: 2px 0 0 2px; }
+.frame::after { inset: auto 0 0 auto; border-width: 0 2px 2px 0; }
+
+.scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 38%, rgb(0 242 58 / 12%) 49%, rgb(0 242 58 / 35%) 50%, transparent 52%);
+  animation: scan 2.6s ease-out both;
+}
+
+.logo {
+  position: relative;
+  width: min(78%, 35rem);
+  filter: drop-shadow(0 0 1.5rem rgb(0 242 58 / 36%));
+  animation: lock-in 1.95s both;
+}
+
+.logo img {
+  width: 100%;
+  height: auto;
+}
+
+.slice {
+  position: absolute;
+  inset: 0;
+  background: var(--color-neon);
+  mask: url("/encrypted-logo.png") center / 100% 100% no-repeat;
+  clip-path: inset(28% 0 56%);
+  opacity: 0;
+  animation: slices 2.25s steps(1, end) both;
+}
+
+.slice:last-child {
+  clip-path: inset(61% 0 24%);
+  background: var(--color-bone);
+  animation-delay: 110ms;
+  animation-direction: reverse;
+}
+
+.progress {
+  position: absolute;
+  inset: auto 22% 17%;
+  height: 2px;
+  background: rgb(0 242 58 / 17%);
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--color-neon);
+  box-shadow: 0 0 14px var(--color-neon);
+  animation: progress 2.55s cubic-bezier(.3, .6, .4, 1) both;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 5vw, 4rem);
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  min-height: 2.75rem;
+  padding-inline: .9rem;
+  border: 1px solid rgb(0 242 58 / 36%);
+  border-radius: .5rem;
+  background: #030704;
+  color: var(--color-bone);
+  font-weight: 600;
+  font-size: .875rem;
+}
+
+.skip:hover,
+.skip:focus-visible {
+  border-color: var(--color-neon);
+  outline: 2px solid var(--color-neon);
+  outline-offset: 3px;
+}
+
+@keyframes reveal {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes scan {
+  from { transform: translateY(-76%); }
+  to { transform: translateY(75%); }
+}
+
+@keyframes lock-in {
+  0% { opacity: .38; transform: scale(.96) skewX(-6deg); }
+  14% { opacity: .85; transform: scale(1.02); }
+  35%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes slices {
+  0%, 27%, 48%, 68%, 100% { opacity: 0; transform: none; }
+  10% { opacity: .75; transform: translateX(-5%); }
+  39% { opacity: .65; transform: translateX(4%); }
+  57% { opacity: .47; transform: translateX(-2.5%); }
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .scan, .logo, .slice, .progress::after { animation: none !important; }
+}

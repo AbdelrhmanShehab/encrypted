@@ -1,74 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Logo from "@/components/Logo";
+import { useEffect, useRef } from "react";
+import Image from "next/image";
+import T from "@/components/T";
+import styles from "./IntroSplash.module.css";
 
-const DURATION = 2800; // ms for the bar to fill
-const FADE = 500;
-const LINES = [
-  { at: 4, text: "> establishing secure link" },
-  { at: 34, text: "> decrypting style files" },
-  { at: 72, text: "> access granted" },
-];
-const ease = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2; // easeInOutSine
+const DURATION = 3000;
+const SESSION_KEY = "encrypted-glitch-seen";
+let played = false;
 
-/** Mobile-only boot screen shown once per visit, hands over to the landing screen when it finishes. */
 export default function IntroSplash() {
-  const [phase, setPhase] = useState<"show" | "fade" | "gone">("show");
-  const [pct, setPct] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem("enc-intro") === "1"; } catch {}
-    if (seen) { setPhase("gone"); return; }
+    let timeout: ReturnType<typeof setTimeout>;
+    const intro = dialog.current;
+    const frame = requestAnimationFrame(() => {
+      if (!intro?.isConnected || played || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      try {
+        if (sessionStorage.getItem(SESSION_KEY) === "1") return;
+      } catch {}
 
-    document.documentElement.style.overflow = "hidden";
-    const start = performance.now();
-    let id = 0;
-    let t2: ReturnType<typeof setTimeout>;
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / DURATION);
-      setPct(Math.round(ease(p) * 100));
-      if (p < 1) { id = requestAnimationFrame(step); return; }
-      try { sessionStorage.setItem("enc-intro", "1"); } catch {}
-      document.documentElement.style.overflow = "";
-      window.dispatchEvent(new Event("enc-intro-done"));
-      setPhase("fade");
-      t2 = setTimeout(() => setPhase("gone"), FADE);
+      intro.showModal();
+      played = true;
+      try { sessionStorage.setItem(SESSION_KEY, "1"); } catch {}
+      timeout = setTimeout(() => intro.close(), DURATION);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+      if (intro?.open) intro.close();
     };
-    id = requestAnimationFrame(step);
-    return () => { cancelAnimationFrame(id); clearTimeout(t2); document.documentElement.style.overflow = ""; };
   }, []);
 
-  if (phase === "gone") return null;
-
   return (
-    <div
-      aria-hidden
-      className="fixed inset-0 z-[200] flex flex-col bg-ink md:hidden"
-      style={{ opacity: phase === "fade" ? 0 : 1, transition: `opacity ${FADE}ms ease`, pointerEvents: phase === "fade" ? "none" : "auto" }}
-    >
-      <div className="cyber-grid absolute inset-0 opacity-60" />
-      <div className="absolute inset-0" style={{ background: "radial-gradient(60% 40% at 50% 45%, rgba(0,242,58,.12), transparent 70%)" }} />
-
-      <div className="relative flex flex-1 flex-col items-center justify-center px-8">
-        <Logo size="lg" href={null} />
-        <div className="mt-10 h-[72px] w-full max-w-[280px] font-[family-name:var(--font-terminal)] text-[17px] leading-6 tracking-wider text-[#00f23a]" style={{ textShadow: "0 0 10px #00f23a88" }}>
-          {LINES.map((l) => (
-            <p key={l.text} style={{ opacity: pct >= l.at ? 1 : 0, transform: pct >= l.at ? "none" : "translateY(6px)", transition: "opacity .3s, transform .3s" }}>{l.text}</p>
-          ))}
+    <dialog ref={dialog} className={styles.intro} aria-label="Encrypted">
+      <div className={styles.frame}>
+        <div className={styles.scan} aria-hidden />
+        <div className={styles.logo}>
+          <Image src="/encrypted-logo.png" alt="Encrypted" width={970} height={157} unoptimized />
+          <span className={styles.slice} aria-hidden />
+          <span className={styles.slice} aria-hidden />
         </div>
+        <div className={styles.progress} aria-hidden />
       </div>
-
-      <div className="relative px-8 pb-14">
-        <div className="mb-3 flex items-end justify-between font-[family-name:var(--font-terminal)] text-[#00f23a]">
-          <span className="text-sm tracking-[.25em] opacity-80">LOADING</span>
-          <span className="text-4xl leading-none" style={{ textShadow: "0 0 14px #00f23a88" }}>{String(pct).padStart(2, "0")}%</span>
-        </div>
-        <div className="h-[2px] w-full bg-[#00f23a]/15">
-          <div className="h-full bg-[#00f23a]" style={{ width: `${pct}%`, boxShadow: "0 0 12px #00f23a, 0 0 24px #00f23a88" }} />
-        </div>
-      </div>
-    </div>
+      <button type="button" autoFocus className={styles.skip} onClick={() => dialog.current?.close()}>
+        <T en="Skip intro" ar="تخطّي المقدّمة" />
+      </button>
+    </dialog>
   );
 }

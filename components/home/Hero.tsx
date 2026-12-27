@@ -27,7 +27,7 @@ export default function Hero({ products = [] }: { products?: Product[] }) {
           </div>
         </div>
         {list.map((p, i) => (
-          <Link key={p.id} href={`/product/${p.id}`} className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-bone/10 bg-[#0c110d]">
+          <Link key={p.id} prefetch={false} href={`/product/${p.id}`} className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-bone/10 bg-[#0c110d]">
             <ColorSlides product={p} offset={i} sizes="(max-width: 1280px) 22vw, 300px" />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />
             <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 text-sm font-bold uppercase leading-tight text-bone lg:text-base">

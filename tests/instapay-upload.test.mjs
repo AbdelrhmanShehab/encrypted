@@ -24,6 +24,7 @@ async function harness() {
     } },
     '@/lib/checkoutValidation': { CheckoutError, validDocumentId },
     '@/lib/email-service': { sendOrderConfirmationEmail: async () => {} },
+    '@/lib/customerOrders': { customerOrder() {}, readCustomerOrderPage() {} },
     '@/lib/visitorJourney': { recordJourneyEvent: async () => {}, validVisitorSession: () => false, VISITOR_COOKIE: 'encrypted_visitor' },
     '@/lib/instapay': { RECEIPT_MAX_BYTES: 3 * 1024 * 1024, RECEIPT_TYPES: ['image/png', 'image/jpeg', 'image/webp'] },
   };

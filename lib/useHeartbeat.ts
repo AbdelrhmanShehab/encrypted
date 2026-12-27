@@ -9,12 +9,25 @@ export function useHeartbeat(enabled: boolean) {
   const { user, loading } = useAuth();
   const pathname = usePathname();
   const session = useRef("");
+  const lastSent = useRef(0);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_LIVE_PRESENCE_ENABLED === "false") return;
     if (!enabled || loading) return;
-    session.current ||= browserUuid();
+    if (!session.current) {
+      try {
+        session.current = localStorage.getItem("encrypted-presence-browser") || browserUuid();
+        localStorage.setItem("encrypted-presence-browser", session.current);
+      } catch { session.current = browserUuid(); }
+    }
     const send = () => {
       if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      let previous = lastSent.current;
+      try { previous = Math.max(previous, Number(localStorage.getItem("encrypted-presence-last-sent")) || 0); } catch {}
+      if (now >= previous && now - previous < 55000) return;
+      lastSent.current = now;
+      try { localStorage.setItem("encrypted-presence-last-sent", String(now)); } catch {}
       void checkoutFetch("/api/heartbeat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

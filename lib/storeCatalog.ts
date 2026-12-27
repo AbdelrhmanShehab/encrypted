@@ -1,7 +1,10 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { validDocumentId } from "./checkoutValidation";
 import { adminDb, hasFirebaseProject } from "./firebase-admin";
 import { ENCRYPTED_HOODIE_ID } from "./checkoutService";
 import { normalizeOffers } from "./storeOffers";
+import { readFitGuide } from "./fitGuide";
 import type { Product, ProductVariant } from "@/data/product";
 
 function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Product | null {
@@ -38,15 +41,19 @@ function publicProduct(id: string, data: FirebaseFirestore.DocumentData): Produc
   };
 }
 
+const readCatalog = unstable_cache(async () => {
+  const snapshot = await adminDb().collection("products").get();
+  return snapshot.docs.map(doc => publicProduct(doc.id, doc.data())).filter((product): product is Product => product !== null);
+}, ["public-store-catalog"], { revalidate: 60 });
+
 export const loadStoreCatalog = cache(async () => {
   if (!hasFirebaseProject()) {
     console.error("Store catalogue unavailable: Firebase project ID is not configured");
     return { products: [], unavailable: true };
   }
   try {
-    const snapshot = await adminDb().collection("products").get();
     return {
-      products: snapshot.docs.map(doc => publicProduct(doc.id, doc.data())).filter((product): product is Product => product !== null),
+      products: await readCatalog(),
       unavailable: false,
     };
   } catch (error) {
@@ -55,8 +62,7 @@ export const loadStoreCatalog = cache(async () => {
   }
 });
 
-export async function loadStoreCategories() {
-  if (!hasFirebaseProject()) return [];
+const readCategories = unstable_cache(async () => {
   const snapshot = await adminDb().collection("categories").get();
   return snapshot.docs.flatMap(doc => {
     const data = doc.data();
@@ -66,6 +72,38 @@ export async function loadStoreCategories() {
       ...(typeof data.image === "string" ? { image: data.image } : {}),
     }];
   });
+}, ["public-store-categories"], { revalidate: 60 });
+
+export async function loadStoreCategories() {
+  return hasFirebaseProject() ? readCategories() : [];
+}
+
+const readProduct = unstable_cache(async (id: string) => {
+  const snapshot = await adminDb().collection("products").doc(id).get();
+  const data = snapshot.data();
+  if (!data) return null;
+  const product = publicProduct(snapshot.id, data);
+  if (!product) return null;
+  const fitGuide = readFitGuide(data.fitGuide, product.variants.map(variant => variant.size));
+  return fitGuide.length ? { ...product, fitGuide } : product;
+}, ["public-store-product"], { revalidate: 60 });
+
+export const loadStoreProduct = cache(async (id: string) => {
+  if (!hasFirebaseProject() || !validDocumentId(id)) return null;
+  return readProduct(id);
+});
+
+const readRelatedProducts = unstable_cache(async (category: string) => {
+  const snapshot = await adminDb().collection("products").where("category", "==", category).limit(12).get();
+  return snapshot.docs.flatMap(doc => {
+    const product = publicProduct(doc.id, doc.data());
+    return product && !product.customizable ? [product] : [];
+  });
+}, ["public-related-products"], { revalidate: 60 });
+
+export async function loadRelatedProducts(category: string, id: string) {
+  if (!category || !hasFirebaseProject()) return [];
+  return (await readRelatedProducts(category)).filter(product => product.id !== id).slice(0, 4);
 }
 
 /** Free shipping, review reward and sale banner, as set in the dashboard. */
