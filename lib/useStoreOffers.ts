@@ -1,20 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
 import { normalizeOffers } from "./storeOffers";
+import { fetchPublicStoreSettings } from "./publicStoreSettingsClient";
 
 type Offers = ReturnType<typeof normalizeOffers>;
-let request: Promise<Offers | null> | undefined;
 
 /** The offers set in the dashboard, or null until they load. */
 export function useStoreOffers() {
   const [offers, setOffers] = useState<Offers | null>(null);
   useEffect(() => {
     let mounted = true;
-    request ??= fetch("/api/settings").then(async response => {
-      if (!response.ok) throw new Error("Offers unavailable");
-      return normalizeOffers((await response.json()).offers);
-    }).catch(() => { request = undefined; return null; });
-    void request.then(value => { if (mounted) setOffers(value); });
+    void fetchPublicStoreSettings()
+      .then(settings => { if (mounted) setOffers(normalizeOffers(settings.offers)); })
+      .catch(() => {});
     return () => { mounted = false; };
   }, []);
   return offers;

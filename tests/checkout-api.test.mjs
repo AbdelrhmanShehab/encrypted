@@ -6,7 +6,7 @@ import { SourceTextModule, SyntheticModule } from 'node:vm';
 import ts from 'typescript';
 import path from 'node:path';
 import * as crypto from 'node:crypto';
-import { CheckoutError, checkoutErrors, egyptPhone, validDocumentId } from '../lib/checkoutValidation.js';
+import * as checkoutValidation from '../lib/checkoutValidation.js';
 class NextResponse extends Response {
   static json(value, options) { return new NextResponse(JSON.stringify(value), options); }
   cookies = { set: (name, value, options) => {
@@ -18,9 +18,9 @@ async function route(name) {
   let writes = 0;
   const values = new Map([['users/buyer', { firstName: 'Old', role: 'worker', status: 'active' }], ['cities/Cairo', { fee: 30 }], ['orders/private', { userId: 'other', items: [] }]]);
   const exports = {
-    'next/server': { NextResponse },
+    'next/server': { NextResponse, after() {} },
     'firebase-admin/storage': { getDownloadURL: async () => { throw new Error('Must not publish invalid input'); } },
-    '@/lib/checkoutValidation': { CheckoutError, checkoutErrors, egyptPhone, validDocumentId },
+    '@/lib/checkoutValidation': checkoutValidation,
     '@/lib/checkoutService': { createCheckout: async (_db, body, key, identity) => {
       assert.equal(identity, null);
       assert.equal(body.contact.email, 'guest@example.com');
@@ -31,6 +31,9 @@ async function route(name) {
       return { orderId, duplicate: false, order: values.get('orders/' + orderId) };
     } },
     '@/lib/email-service': { sendOrderConfirmationEmail: async () => {} },
+    '@/lib/customerOrders': { customerOrder: order => order, readCustomerOrderPage: async () => ({ orders: [] }) },
+    '@/lib/visitorJourney': { recordJourneyEvent: async () => {}, validVisitorSession: () => false, VISITOR_COOKIE: 'encrypted_visitor' },
+    '@/lib/instapay': { RECEIPT_MAX_BYTES: 3 * 1024 * 1024, RECEIPT_TYPES: ['image/png', 'image/jpeg', 'image/webp'] },
     '@/lib/firestore-server': { fetchUserOrders: async () => [] },
     '@/lib/firebase-admin': {
       requestIdentity: async request => { if (request.headers.get('Authorization') !== 'Bearer signed-in') throw Object.assign(new Error('Please sign in again.'), { status: 401 }); return { uid: 'buyer', email: 'buyer@example.com', email_verified: true }; },
@@ -66,13 +69,17 @@ test('profile API rejects anonymous requests', async () => {
 });
 test('profile validation rejects blank names and malformed phones and addresses', async () => {
   const h = await route('user-data');
-  const response = await h.api.POST(request('POST', { uid: 'buyer', firstName: ' ', lastName: ' ', phone: 'wrong', address: 'short' }));
+  const response = await h.api.POST(request('POST', { uid: 'buyer', firstName: ' ', lastName: ' ', phone: 'wrong', address: 'tiny' }));
   assert.equal(response.status, 400); const body = await response.json(); assert.ok(body.fields.firstName); assert.ok(body.fields.phone); assert.ok(body.fields.address); assert.equal(h.writes(), 0);
 });
 test('profile writes require ownership and preserve role/status despite injected fields', async () => {
   const h = await route('user-data');
   const body = { uid: 'buyer', firstName: 'Good', lastName: 'Buyer', phone: '01012345678', secondPhone: '01112345678', address: '10 Main Street', apartment: '2', city: 'Cairo', role: 'admin', status: 'inactive', email: 'attacker@example.com' };
   assert.equal((await h.api.POST(request('POST', { ...body, uid: 'other' }))).status, 403);
+  const unavailable = await h.api.POST(request('POST', { ...body, city: 'Unavailable' }));
+  assert.equal(unavailable.status, 400);
+  assert.equal((await unavailable.json()).fields.city, 'Choose an available delivery city.');
+  assert.equal(h.writes(), 0);
   assert.equal((await h.api.POST(request('POST', body))).status, 200);
   assert.equal(h.values.get('users/buyer').role, 'worker'); assert.equal(h.values.get('users/buyer').status, 'active'); assert.equal(h.values.get('users/buyer').email, 'buyer@example.com');
   assert.equal((await h.api.GET(request('GET', undefined, true, '?uid=other'))).status, 403);
@@ -105,10 +112,12 @@ test('customer order lookups cannot read another customer order', async () => {
   assert.equal((await h.api.GET(request('GET', undefined, true, '?uid=other'))).status, 403);
 });
 test('payment-proof upload rejects empty, oversized and disguised files', async () => {
-  const h = await route('upload');
+  const h = await route('orders');
   for (const file of [new File([], 'proof.png', { type: 'image/png' }), new File(['<script>bad</script>'], 'proof.png', { type: 'image/png' }), new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'proof.png', { type: 'image/png' })]) {
-    const body = new FormData(); body.append('file', file);
-    const request = new Request('http://localhost/api/upload', { method: 'POST', headers: { Authorization: 'Bearer signed-in' }, body });
+    const body = new FormData();
+    body.set('order', JSON.stringify({ payment: { method: 'online' } }));
+    body.set('receipt', file);
+    const request = new Request('http://localhost/api/orders', { method: 'POST', headers: { Authorization: 'Bearer signed-in' }, body });
     assert.equal((await h.api.POST(request)).status, 400);
   }
 });

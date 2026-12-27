@@ -11,12 +11,13 @@ const { outputText } = ts.transpileModule(source, {
 
 async function harness() {
   const records = new Map();
+  let transactions = 0;
   const database = {
     collection: () => ({ doc: id => id }),
-    runTransaction: fn => fn({
+    runTransaction: fn => (++transactions, fn({
       get: async id => ({ data: () => records.get(id) }),
       set: (id, data) => records.set(id, data),
-    }),
+    })),
   };
   const module = new SourceTextModule(outputText);
   await module.link(async name => {
@@ -24,8 +25,17 @@ async function harness() {
     return new SyntheticModule(['adminDb'], function () { this.setExport('adminDb', () => database); });
   });
   await module.evaluate();
-  return { api: module.namespace, records };
+  return { api: module.namespace, records, transactions: () => transactions };
 }
+
+test('an entire journey batch uses one transaction and deduplicates events', async () => {
+  const { api, records, transactions } = await harness();
+  const session = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const view = { kind: 'product_view', productId: 'hoodie-1', at: 2 };
+  await api.recordJourneyEvents(session, [{ kind: 'visit', page: 'product', at: 1 }, view, view], 'mobile');
+  assert.equal(transactions(), 1);
+  assert.equal(records.get(session).events.length, 2);
+});
 
 test('visitor events discard personal details and the public payload cannot create a purchase', async () => {
   const { api } = await harness();

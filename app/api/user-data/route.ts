@@ -1,5 +1,5 @@
 import { adminDb, requestIdentity } from "@/lib/firebase-admin";
-import { egyptPhone } from "@/lib/checkoutValidation";
+import { deliveryCityFee, deliveryErrors, egyptPhone } from "@/lib/checkoutValidation";
 import { NextRequest } from "next/server";
 
 const headers = { "Cache-Control": "private, no-store" };
@@ -34,22 +34,18 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") return Response.json({ error: "Enter valid profile details." }, { status: 400, headers });
     if (body.uid !== identity.uid) return Response.json(null, { status: 403, headers });
-    const data = Object.fromEntries(profileFields.map(field => [field, typeof body[field] === "string" ? body[field].trim() : ""]));
-    const fields: Record<string, string> = {};
-    for (const field of ["firstName", "lastName"]) {
-      if (!data[field] || data[field].length > 80) fields[field] = "Enter a valid name.";
-    }
-    for (const field of ["phone", "secondPhone"]) {
-      if (!data[field]) continue;
-      const normalized = egyptPhone(data[field]);
-      if (!normalized) fields[field] = "Enter a valid Egyptian mobile number.";
-      else data[field] = normalized;
-    }
-    if (data.address && (data.address.length < 10 || data.address.length > 500)) fields.address = "Enter a valid address.";
-    if (data.city.length > 120 || data.apartment.length > 80) fields.address = "Enter valid delivery details.";
+    const fields = deliveryErrors(body);
     if (Object.keys(fields).length) return Response.json({ error: "Check your profile details.", fields }, { status: 400, headers });
 
+    const data = Object.fromEntries(profileFields.map(field => [field, typeof body[field] === "string" ? body[field].trim() : ""]));
+    const city = await adminDb().collection("cities").doc(data.city).get();
+    if (deliveryCityFee(city.data()) === null) {
+      return Response.json({ fields: { city: "Choose an available delivery city." } }, { status: 400, headers });
+    }
+    data.phone = egyptPhone(data.phone);
+    data.secondPhone = egyptPhone(data.secondPhone);
+
     await adminDb().collection("users").doc(identity.uid).set({ ...data, email: identity.email, updatedAt: new Date() }, { merge: true });
-    return Response.json({ success: true }, { headers });
+    return Response.json({ success: true, profile: readProfile(data, identity.email ?? "") }, { headers });
   } catch (error) { return failure(error); }
 }

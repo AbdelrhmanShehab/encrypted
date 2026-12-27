@@ -9,6 +9,7 @@ let active = "";
 let last = 0;
 let sent = new Set<string>();
 let queue = Promise.resolve();
+let pending: { key: string; session: string; event: { kind: string; page?: string; productId?: string } }[] = [];
 
 export function analyticsEnabled() {
   try { return localStorage.getItem(ANALYTICS_CHOICE) !== "no"; } catch { return false; }
@@ -37,6 +38,7 @@ export function clearVisitorSession() {
   active = "";
   last = 0;
   sent.clear();
+  pending = [];
   document.cookie = cookie + "=; Max-Age=0; Path=/; SameSite=Lax";
 }
 
@@ -47,13 +49,29 @@ export function recordVisitorEvent(kind: string, detail: { page?: string; produc
   const key = [kind, detail.page, detail.productId].join(":");
   if (sent.has(key)) return;
   sent.add(key);
+  const schedule = pending.length === 0;
+  pending.push({ key, session, event: { kind, ...detail } });
+  if (schedule) queueMicrotask(flushJourney);
+}
+
+function flushJourney() {
+  const session = active;
+  const events = pending.filter(item => item.session === session);
+  pending = [];
+  if (!events.length) return;
   const device = matchMedia("(pointer: coarse)").matches ? "mobile" : "desktop";
-  queue = queue.then(async () => {
-    if (!analyticsEnabled() || active !== session) return;
-    const response = await fetch("/api/visitor-journey", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind, ...detail, device }), keepalive: true,
-    });
-    if (!response.ok && active === session) sent.delete(key);
-  }).catch(() => { if (active === session) sent.delete(key); });
+  for (let start = 0; start < events.length; start += 12) {
+    const batch = events.slice(start, start + 12);
+    const clearFailed = () => {
+      if (active === session) batch.forEach(({ key }) => sent.delete(key));
+    };
+    queue = queue.then(async () => {
+      if (!analyticsEnabled() || active !== session) return;
+      const response = await fetch("/api/visitor-journey", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ events: batch.map(item => item.event), device }), keepalive: true,
+      });
+      if (!response.ok) clearFailed();
+    }).catch(clearFailed);
+  }
 }

@@ -2,6 +2,7 @@ import { adminDb, requestCheckoutIdentity } from "@/lib/firebase-admin";
 
 /** Presence for the dashboard's "Live visitors". The email comes from the verified account, never from the body. */
 export async function POST(request: Request) {
+  if (process.env.NEXT_PUBLIC_LIVE_PRESENCE_ENABLED === "false") return new Response(null, { status: 204 });
   if (request.headers.get("origin") !== new URL(request.url).origin) return new Response(null, { status: 403 });
   const body = await request.json().catch(() => null);
   const sessionId = body?.sessionId, path = body?.path;

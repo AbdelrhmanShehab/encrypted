@@ -22,12 +22,17 @@ export default function ReviewSection({ productId, averageRating = 0, reviewCoun
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // ✅ One-time fetch via API route — no Firebase SDK, no channel connections
   useEffect(() => {
-    fetch(`/api/reviews?productId=${encodeURIComponent(productId)}`)
-      .then(res => res.json())
-      .then(data => setReviews(Array.isArray(data) ? data : []))
-      .catch(err => console.error("Error fetching reviews:", err));
+    const controller = new AbortController();
+    setReviews([]);
+    void fetch("/api/reviews?productId=" + encodeURIComponent(productId), { signal: controller.signal })
+      .then(res => {
+        if (!res.ok) throw new Error("Reviews unavailable");
+        return res.json();
+      })
+      .then(data => { if (!controller.signal.aborted) setReviews(Array.isArray(data) ? data : []); })
+      .catch(error => { if (!controller.signal.aborted) console.error("Error fetching reviews:", error); });
+    return () => controller.abort();
   }, [productId]);
 
   const handleSubmit = async (e: React.FormEvent) => {

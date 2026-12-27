@@ -36,6 +36,12 @@ export default async function Home() {
     loadStoreOffers(),
   ]);
   const products = catalog.products.filter(product => !product.customizable);
+  const picturedCategories = categories.map(category => {
+    if (category.image) return category;
+    const keys = new Set([category.id, category.slug, category.name].map(value => value.trim().toLowerCase()));
+    const product = products.find(item => keys.has(item.category.trim().toLowerCase()) && (item.images.length || item.colorImages));
+    return { ...category, image: product?.images[0] || Object.values(product?.colorImages ?? {})[0] };
+  });
   const { unavailable } = catalog;
   // Never promise more than the best discount a customer can really find in the store.
   const sale = offers.saleBanner.enabled ? Math.min(offers.saleBanner.percent, highestDiscount(catalog.products)) : 0;
@@ -74,10 +80,10 @@ export default async function Home() {
       <main className="mainContainer">
         {show("hero") && <LandingHero sale={sale} />}
         {unavailable && <CatalogRetry />}
+        {show("categories") && <Categories categories={picturedCategories} />}
         {show("collection") && <ErrorBoundary fallback={null}>
           <Collection products={products} />
         </ErrorBoundary>}
-        {show("categories") && <Categories categories={categories} />}
         {show("brandSignal") && <BrandSignal />}
         {show("sleeveStory") && <SleeveStory />}
         {show("secretCards") && <SecretCards />}

@@ -50,9 +50,9 @@ export default function FavoritesClient() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-8">
             {products.map(p => (
               <div key={p.id} className="relative">
-                <Link href={`/product/${p.id}`} className="block">
+                <Link prefetch={false} href={`/product/${p.id}`} className="block">
                   <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white">
-                    <Image src={p.images?.[0] ?? "/placeholder-product.jpg"} alt={p.title} fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover" />
+                    <Image src={p.images?.[0] ?? "/placeholder-product.jpg"} alt={p.title} fill unoptimized className="object-cover" />
                   </div>
                   <p className="mt-3 truncate text-[11px] text-bone"><T en={p.title} ar={catalogArabic(p.title)} /></p>
                 </Link>

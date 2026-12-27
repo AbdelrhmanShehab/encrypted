@@ -1,5 +1,7 @@
 "use client";
 
+import FitAdvisor from "@/components/product/FitAdvisor";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -309,7 +311,12 @@ export default function EncryptClient({ product }: { product: Product }) {
             </section>
 
             <section className="mt-6">
-              <p className="font-[family-name:var(--font-terminal)] text-[16px] tracking-[.16em] text-bone/50">{c.step3}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-[family-name:var(--font-terminal)] text-[16px] tracking-[.16em] text-bone/50">{c.step3}</p>
+                <FitAdvisor title={product.title} image={product.images[0] ?? ""} guide={product.fitGuide}
+                  availableSizes={threadVariants.filter(variant => variant.stock > 0).map(variant => variant.size)}
+                  onSelect={chosenSize => { setSize(chosenSize); setAdded(0); setErrors(previous => ({ ...previous, size: undefined })); }} />
+              </div>
               <div className="mt-2 flex gap-2">
                 {threadVariants.map(({ size: s, stock }) => (
                   <button key={s} type="button" disabled={stock <= 0} onClick={() => { setSize(s); setAdded(0); setErrors((x) => ({ ...x, size: undefined })); }} aria-pressed={size === s} className="h-12 flex-1 rounded-lg border text-[15px] font-semibold transition active:scale-[.97] disabled:opacity-35" style={{ borderColor: size === s ? t.color : errors.size ? "#e25b5b" : "#262626", color: size === s ? t.color : "#ddd6c8", background: size === s ? `${t.color}12` : "transparent" }}>{s}</button>

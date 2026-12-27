@@ -3,6 +3,7 @@ import { adminDb, requestCheckoutIdentity, requestIdentity } from "@/lib/firebas
 import { createCheckout } from "@/lib/checkoutService";
 import { CheckoutError, validDocumentId } from "@/lib/checkoutValidation";
 import { sendOrderConfirmationEmail } from "@/lib/email-service";
+import { customerOrder, readCustomerOrderPage } from "@/lib/customerOrders";
 
 import { after, NextRequest, NextResponse } from "next/server";
 import { recordJourneyEvent, validVisitorSession, VISITOR_COOKIE } from "@/lib/visitorJourney";
@@ -10,11 +11,6 @@ import { RECEIPT_MAX_BYTES, RECEIPT_TYPES } from "@/lib/instapay";
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
 const guestReference = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-// Product costs and refund notes are for the dashboard only.
-function customerOrder(order: FirebaseFirestore.DocumentData) {
-  const { refund: _refund, items, ...visible } = order;
-  return { ...visible, items: (Array.isArray(items) ? items : []).map(({ cost: _cost, ...item }) => item) };
-}
 const guestCookieName = (id: string) => "guest_order_" + id;
 
 async function readCheckout(req: NextRequest) {
@@ -70,25 +66,26 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({
         ...customerOrder(order),
-        createdAt: order.createdAt?.toMillis?.() ?? order.createdAt,
+        id,
       }, { headers: privateHeaders });
     }
 
     if (uid) {
       const identity = await requestIdentity(req);
       if (identity.uid !== uid) return NextResponse.json(null, { status: 403, headers: privateHeaders });
-      const snapshot = await adminDb().collection("orders").where("userId", "==", uid).get();
-      const orders = snapshot.docs.map(doc => {
-        const data = doc.data();
-        return { ...customerOrder(data), id: doc.id, createdAt: data.createdAt?.toMillis?.() ?? Number(data.createdAt || 0) };
-      }).sort((a, b) => b.createdAt - a.createdAt);
-      return NextResponse.json(orders, { headers: privateHeaders });
+      const cursor = searchParams.get("cursor");
+      if (cursor !== null && !validDocumentId(cursor)) throw new CheckoutError("Invalid order page.", 400);
+      const { orders, nextCursor } = await readCustomerOrderPage(adminDb(), uid, cursor);
+      return NextResponse.json(orders, {
+        headers: { ...privateHeaders, ...(nextCursor ? { "X-Next-Cursor": encodeURIComponent(nextCursor) } : {}) },
+      });
     }
 
     return NextResponse.json({ error: "UID or ID is required" }, { status: 400, headers: privateHeaders });
   } catch (error) {
     const status = (error as { status?: number }).status;
     if (status === 401) return NextResponse.json(null, { status, headers: privateHeaders });
+    if (error instanceof CheckoutError) return NextResponse.json({ error: error.message }, { status: error.status, headers: privateHeaders });
     console.error("GET /api/orders error:", error);
     return NextResponse.json(null, { status: 500, headers: privateHeaders });
   }
@@ -108,7 +105,9 @@ export async function POST(req: NextRequest) {
       if (validVisitorSession(session)) {
         after(() => recordJourneyEvent(session, { kind: "order_placed", orderId: result.orderId, at: Date.now() }).catch(() => {}));
       }
-      try { await sendOrderConfirmationEmail(result.order); } catch { console.error("Order confirmation email failed"); }
+      after(async () => {
+        try { await sendOrderConfirmationEmail(result.order); } catch { console.error("Order confirmation email failed"); }
+      });
     }
 
     const response = NextResponse.json(

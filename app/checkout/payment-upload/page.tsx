@@ -1,4 +1,6 @@
 "use client";
+import { readCheckoutValue, writeCheckoutValue } from "@/lib/checkoutDraft";
+import { compactPaymentReceipt } from "@/lib/paymentReceiptImage";
 import { checkoutMessage } from "@/lib/checkoutCopy";
 import T from "@/components/T";
 import { useLanguage } from "@/context/LanguageContext";
@@ -33,7 +35,7 @@ function Shell({ children }: { children: ReactNode }) {
 export default function PaymentUploadPage() {
   const { lang: translationLanguage } = useLanguage();
   const translateText = (en: string, ar: string) => translationLanguage === "ar" ? ar : en;
-    const { order, shippingFee, quote, quoteError, quoteLoading } = useCheckout();
+    const { order, shippingFee, quote, quoteError, quoteLoading, refreshQuote, checkoutOwner, clearCheckoutDraft } = useCheckout();
     const { clearCart } = useCart();
     const router = useRouter();
 
@@ -45,11 +47,11 @@ export default function PaymentUploadPage() {
     useEffect(() => {
         const signature = JSON.stringify(order);
         try {
-            const saved = JSON.parse(sessionStorage.getItem('checkout_request') || 'null');
+            const saved = readCheckoutValue<{ signature: string; key: string }>("reference", checkoutOwner);
             checkoutReference.current = saved?.signature === signature ? saved.key : browserUuid();
-            sessionStorage.setItem('checkout_request', JSON.stringify({ signature, key: checkoutReference.current }));
+            writeCheckoutValue("reference", checkoutOwner, { signature, key: checkoutReference.current });
         } catch { checkoutReference.current = browserUuid(); }
-    }, [order]);
+    }, [order, checkoutOwner]);
     const [copied, setCopied] = useState(false);
     const instapayNumber = INSTAPAY_NUMBER;
     const copyNumber = async () => {
@@ -151,7 +153,7 @@ export default function PaymentUploadPage() {
                         total,
                     },
             }));
-            if (file && amountDue > 0) submission.set("receipt", file);
+            if (file && amountDue > 0) submission.set("receipt", await compactPaymentReceipt(file));
             const response = await checkoutFetch("/api/orders", {
                 method: "POST",
                 headers: { "Idempotency-Key": checkoutReference.current },
@@ -160,12 +162,13 @@ export default function PaymentUploadPage() {
 
             const data = await response.json();
             if (!response.ok) {
+                if (response.status === 409 && data.error === "Checkout amounts changed. Review the updated payment amount before confirming.") refreshQuote();
                 setError(data.error ?? translateText("Something went wrong. Please try again.", "حصل خطأ. حاول مرة تانية."));
                 setUploading(false);
                 return;
             }
 
-            sessionStorage.removeItem("checkout_request");
+            clearCheckoutDraft();
             clearCart();
             router.push(`/confirmation/${data.orderId}`);
         } catch (err: unknown) {
@@ -179,6 +182,7 @@ export default function PaymentUploadPage() {
     if (!quote || quoteError || quoteLoading) return <Shell>
         <div className={card}>
             <p role={quoteError ? 'alert' : 'status'} className={quoteError ? 'text-red-400' : 'text-bone/70'}>{checkoutMessage(quoteError, translationLanguage) || translateText("Validating your checkout and payment amount...", "جاري مراجعة الطلب والمبلغ المطلوب…")}</p>
+            {quoteError && <button type="button" onClick={refreshQuote} disabled={quoteLoading} className="btn-outline px-4 py-2">{translateText("Refresh checkout", "تحديث بيانات الطلب")}</button>}
             <button onClick={() => router.push('/checkout')} className="btn-outline"><T en="Back to checkout" ar="الرجوع لإتمام الطلب" /></button>
         </div>
     </Shell>;

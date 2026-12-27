@@ -23,21 +23,18 @@ export default function ConfirmationClient() {
   useEffect(() => {
     if (!orderId) return;
 
-    const fetchOrder = async () => {
-      try {
-        const res = await checkoutFetch(`/api/orders?id=${encodeURIComponent(orderId)}`);
-        if (res.ok) {
-          const data = await res.json();
-          setOrder(data);
-        }
-      } catch (err) {
-        console.error("Error fetching order:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrder();
+    const controller = new AbortController();
+    setOrder(null);
+    setLoading(true);
+    void checkoutFetch("/api/orders?id=" + encodeURIComponent(orderId), { signal: controller.signal })
+      .then(async res => {
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!controller.signal.aborted) setOrder(data);
+      })
+      .catch(error => { if (!controller.signal.aborted) console.error("Error fetching order:", error); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, [orderId]);
 
   const Wrap = ({ children }: { children: React.ReactNode }) => <div className="page-shell text-bone"><Header />{children}<Footer /></div>;

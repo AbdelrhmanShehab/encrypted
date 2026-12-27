@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import MaintenanceMode from "./MaintenanceMode";
+import { fetchPublicStoreSettings } from "@/lib/publicStoreSettingsClient";
 
 export default function MaintenanceGuard({
   children,
@@ -25,11 +26,8 @@ export default function MaintenanceGuard({
 
     const fetchStatus = async () => {
       try {
-        const res = await fetch("/api/settings");
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted) setIsActive(data?.isActive ?? true);
-        }
+        const data = await fetchPublicStoreSettings();
+        if (isMounted) setIsActive(data.isActive ?? true);
       } catch (error) {
         console.error("Error fetching website status:", error);
         if (isMounted) setIsActive(true);

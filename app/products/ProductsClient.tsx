@@ -11,6 +11,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import { Search, ChevronLeft, ChevronRight, Minus, Plus, SlidersHorizontal, X } from "lucide-react";
 import { swatch } from "@/lib/colors";
+import { matchesStockFilters } from "@/lib/productFilters";
 import { useLanguage } from "@/context/LanguageContext";
 
 /* ---------------- TYPES ---------------- */
@@ -162,8 +163,7 @@ function ProductsContent({ products, categories }: Catalog) {
       const q = searchQuery.toLowerCase();
       result = result.filter(p => p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || [p.title, p.description, p.category].some(value => catalogArabic(value).includes(q)));
     }
-    if (sizes.length) result = result.filter(p => p.variants?.some(v => sizes.includes(v.size) && v.stock > 0));
-    if (colors.length) result = result.filter(p => p.variants?.some(v => colors.includes(v.color)));
+    result = result.filter(product => matchesStockFilters(product.variants ?? [], sizes, colors));
     switch (sort) {
       case "new": result.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)); break;
       case "best": result = result.filter(p => p.isBestSeller); break;

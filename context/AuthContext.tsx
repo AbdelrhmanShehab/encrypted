@@ -1,9 +1,10 @@
 "use client";
-import { authenticatedFetch } from "@/lib/authenticatedFetch";
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "../lib/firebase";
+import { syncCheckoutStorage } from "@/lib/checkoutDraft";
+import { invalidateCustomerProfile, readCustomerProfile } from "@/lib/customerProfileClient";
 
 interface AuthContextType {
   user: User | null;
@@ -23,30 +24,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+    let revision = 0;
+    let previousUid: string | undefined;
+    const unsubscribeAuth = onAuthStateChanged(auth, async firebaseUser => {
+      const current = ++revision;
+      syncCheckoutStorage(firebaseUser ? "user:" + firebaseUser.uid : "guest");
+      if (previousUid !== firebaseUser?.uid) invalidateCustomerProfile(previousUid);
+      previousUid = firebaseUser?.uid;
       setUser(firebaseUser);
+      setUserData(null);
+      setLoading(Boolean(firebaseUser));
+      if (!firebaseUser) return;
 
-      if (firebaseUser) {
-        try {
-          const res = await authenticatedFetch(`/api/user-data?uid=${firebaseUser.uid}`);
-          if (res.ok) {
-            setUserData(await res.json());
-          } else {
-            setUserData(null);
-          }
-        } catch (error) {
-          console.error("Error fetching user data:", error);
-          setUserData(null);
-        } finally {
-          setLoading(false);
-        }
-      } else {
-        setUserData(null);
-        setLoading(false);
+      try {
+        const profile = await readCustomerProfile(firebaseUser.uid);
+        if (revision === current) setUserData(profile);
+      } catch (error) {
+        if (revision === current) console.error("Error fetching user data:", error);
+      } finally {
+        if (revision === current) setLoading(false);
       }
     });
 
-    return () => unsubscribeAuth();
+    return () => { revision++; unsubscribeAuth(); };
   }, []);
 
   return (

@@ -46,9 +46,9 @@ function Card({ product }: Props) {
   return (
     <>
       <div className="group/card relative">
-        <Link href={{ pathname: `/product/${product.id}`, query: color ? { color } : {} }} onClick={() => trackEvent(product.id, "click", user ? { email: user.email || undefined, name: user.displayName || undefined } : undefined)} className="block">
+        <Link prefetch={false} href={{ pathname: `/product/${product.id}`, query: color ? { color } : {} }} onClick={() => trackEvent(product.id, "click", user ? { email: user.email || undefined, name: user.displayName || undefined } : undefined)} className="block">
           <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white">
-            <Image src={img} alt={title} fill sizes="(max-width:768px) 50vw, 320px" className="object-cover transition duration-500 group-hover/card:scale-105" />
+            <Image src={img} alt={title} fill unoptimized className="object-cover transition duration-500 group-hover/card:scale-105" />
             {!hasStock && <div className="absolute inset-0 grid place-items-center bg-ink/70 text-xs text-bone md:text-sm"><T en="Sold out" ar="نفدت الكمية" /></div>}
           </div>
           <p className="mt-3 truncate text-[11px] text-bone md:text-xs"><T en={title} ar={catalogArabic(title)} /></p>
