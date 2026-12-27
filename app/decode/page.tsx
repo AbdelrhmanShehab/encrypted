@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DecodeClient from "./DecodeClient";
 
 export const metadata: Metadata = {
-  title: "فك شفرة الهودي",
+  title: "Decode Your Hoodie",
   description: "Saw an Encrypted sleeve? Type its binary code and key to reveal the message stitched into it.",
 };
 

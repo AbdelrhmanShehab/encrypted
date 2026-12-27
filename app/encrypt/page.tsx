@@ -9,7 +9,7 @@ import Footer from "@/components/Footer";
 import T from "@/components/T";
 
 export const metadata: Metadata = {
-  title: "تخصيص الهودي",
+  title: "Customize Your Hoodie",
   description: "Write your message, pick neon green or neon pink thread, and see it encrypted onto the sleeves of a black Encrypted hoodie. Only encrypted can decode it.",
 };
 

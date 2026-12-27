@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FavoritesClient from "./FavoritesClient";
 
 export const metadata: Metadata = {
-  title: "المفضلة",
+  title: "Favorites",
   description: "View your saved menswear picks from Encrypted and add them to your bag.",
   robots: {
     index: false,

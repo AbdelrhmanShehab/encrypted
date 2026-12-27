@@ -19,13 +19,13 @@ import SleeveStory from "@/components/home/SleeveStory";
 import SecretCards from "@/components/home/SecretCards";
 
 export const metadata: Metadata = {
-  title: { absolute: "Encrypted | ملابس رجالي بتصميم مصري" },
+  title: { absolute: "Encrypted | Egyptian Menswear" },
   description:
-    "تسوّق من Encrypted ملابس رجالي بتصميم مصري من القاهرة.",
+    "Shop Egyptian menswear and streetwear from Encrypted in Cairo.",
   openGraph: {
-    title: "Encrypted | ملابس رجالي بتصميم مصري",
+    title: "Encrypted | Egyptian Menswear",
     description:
-      "تسوّق من Encrypted ملابس رجالي بتصميم مصري من القاهرة.",
+      "Shop Egyptian menswear and streetwear from Encrypted in Cairo.",
   },
 };
 
@@ -57,7 +57,7 @@ export default async function Home() {
         name: "Encrypted",
         description:
           "An Egyptian menswear brand: streetwear and everyday essentials.",
-        inLanguage: ["ar-EG", "en"],
+        inLanguage: ["en", "ar-EG"],
       },
       {
         "@type": "Organization",

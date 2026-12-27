@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import KnowUs from "@/components/know/KnowUs";
 
 export const metadata: Metadata = {
-  title: "تعرّف علينا",
+  title: "About Us",
   description: "About Encrypted, contact details, FAQs and our shipping and returns policy.",
 };
 

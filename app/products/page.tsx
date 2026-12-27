@@ -5,7 +5,7 @@ import { loadStoreCatalog, loadStoreCategories } from "@/lib/storeCatalog";
 
 
 export const metadata: Metadata = {
-  title: "تسوّق كل الملابس",
+  title: "Shop All Clothing",
   description:
     "Browse independent Egyptian menswear, streetwear, and everyday essentials. Filter by category or sort by new drops and best sellers.",
   openGraph: {

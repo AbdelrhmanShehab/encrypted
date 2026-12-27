@@ -3,9 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import en, { TranslationKeys } from "@/locales/en";
 import ar from "@/locales/ar";
+import { DEFAULT_LANGUAGE, LANG_COOKIE, type Lang } from "@/lib/language";
 
-export type Lang = "en" | "ar";
-export const LANG_COOKIE = "lang";
+export type { Lang } from "@/lib/language";
 
 interface LanguageContextValue {
   lang: Lang;
@@ -17,17 +17,17 @@ interface LanguageContextValue {
 const dictionaries = { en, ar } as const;
 
 const LanguageContext = createContext<LanguageContextValue>({
-  lang: "ar",
+  lang: DEFAULT_LANGUAGE,
   setLang: () => {},
-  t: (key) => ar[key],
-  isRTL: true,
+  t: (key) => dictionaries[DEFAULT_LANGUAGE][key],
+  isRTL: false,
 });
 
 /**
- * Arabic by default, with a language switch for English. The choice is kept in a cookie so the
+ * English by default, with a language switch for Arabic. The choice is kept in a cookie so the
  * server renders the right language and direction on the next visit (see app/layout.tsx).
  */
-export function LanguageProvider({ children, initialLang = "ar" }: { children: React.ReactNode; initialLang?: Lang }) {
+export function LanguageProvider({ children, initialLang = DEFAULT_LANGUAGE }: { children: React.ReactNode; initialLang?: Lang }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
 
   useEffect(() => {

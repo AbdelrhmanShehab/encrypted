@@ -6,6 +6,7 @@ import { FavoritesProvider } from "../context/FavoritesContext";
 import { LanguageProvider } from "../context/LanguageContext";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { LANG_COOKIE, resolveLanguage } from "@/lib/language";
 import ScrollToTop from "../components/ScrollToTop";
 import { Suspense } from "react";
 import MaintenanceGuard from "../components/MaintenanceGuard";
@@ -14,11 +15,11 @@ import VisitorAnalytics, { VisitorReplayBoundary } from "../components/VisitorAn
 
 export const metadata: Metadata = {
   title: {
-    default: "Encrypted | ملابس رجالي بتصميم مصري",
+    default: "Encrypted | Egyptian Menswear",
     template: "%s | Encrypted",
   },
   description:
-    "Encrypted علامة مصرية للملابس الرجالي بتصاميم يومية من القاهرة.",
+    "Shop Egyptian menswear, streetwear, and everyday essentials from Encrypted in Cairo.",
   keywords: [
     "Encrypted",
     "Encrypted menswear",
@@ -44,9 +45,10 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "ar_EG",
+    locale: "en_US",
+    alternateLocale: ["ar_EG"],
     siteName: "Encrypted",
-    title: "Encrypted | ملابس رجالي بتصميم مصري",
+    title: "Encrypted | Egyptian Menswear",
     description:
       "Egyptian menswear, streetwear and everyday essentials from Encrypted.",
   },
@@ -70,7 +72,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const lang = (await cookies()).get("lang")?.value === "en" ? "en" : "ar";
+  const lang = resolveLanguage((await cookies()).get(LANG_COOKIE)?.value);
   return (
   <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
     <head>
