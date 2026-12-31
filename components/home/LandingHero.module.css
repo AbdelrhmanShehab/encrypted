@@ -1,11 +1,11 @@
 /* The new portrait campaign artwork fills the first screen on mobile and desktop. */
 .hero { position: relative; overflow: hidden; }
 .picture { position: absolute; inset: 0; width: 100%; height: 100%; }
-.picture :global(img) { object-position: center 48%; }
+.picture :global(img) { object-position: center 42%; transform: scale(1.035) translateY(-1.5%); }
 .picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 5%) 30%, rgb(0 0 0 / 30%) 62%, rgb(0 0 0 / 80%) 100%); }
-.copy { position: relative; display: flex; min-height: min(92svh, 980px); flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 20px 42px; text-align: center; }
+.copy { position: relative; display: flex; min-height: min(92svh, 980px); flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 18px 18px; text-align: center; }
 
-.title { font-size: clamp(54px, 17vw, 120px); font-weight: 800; line-height: .95; letter-spacing: -.045em; padding-inline: 16px; text-shadow: 0 2px 24px #000; }
+.title { font-size: clamp(48px, 15vw, 120px); font-weight: 800; line-height: .95; letter-spacing: -.045em; padding-inline: 12px; text-shadow: 0 2px 24px #000; }
 .title:lang(ar) { line-height: 1.15; letter-spacing: 0; }
 
 .part { position: relative; display: inline-block; animation: show 1ms var(--at) both; }
@@ -14,7 +14,7 @@
 @keyframes hide { to { opacity: 0; } }
 
 /* A strip of woven tape, wider than the screen so the tilt never shows its ends. */
-.sale { position: relative; z-index: 1; display: block; margin: 26px -5vw 24px; transform: rotate(-3deg); background: var(--color-neon); color: var(--color-ink); padding: .2em 0 .24em; font-family: var(--font-display); font-size: clamp(40px, 12vw, 104px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
+.sale { position: relative; z-index: 1; display: block; margin: 20px -5vw 18px; transform: rotate(-3deg); background: var(--color-neon); color: var(--color-ink); padding: .2em 0 .24em; font-family: var(--font-display); font-size: clamp(36px, 10.8vw, 104px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; }
 .sale:lang(ar) { letter-spacing: 0; }
 /* the running stitch that holds the tape down */
 .sale::before, .sale::after { content: ""; position: absolute; inset-inline: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--color-ink) 0 10px, transparent 10px 17px); opacity: .75; }
@@ -23,14 +23,14 @@
 .sale:hover { background: var(--color-gold-soft); }
 .sale:focus-visible { outline: 3px solid var(--color-bone); outline-offset: -14px; }
 
-.actions { padding: 0 16px 48px; }
+.actions { padding: 0 16px 28px; }
 .actions > div { margin-inline: auto; }
 /* the sale band is switched off in the dashboard */
 .title + .actions { margin-top: 32px; }
 
 @media (min-width: 768px) {
   .copy { min-height: min(94svh, 1040px); align-items: flex-start; padding: 0 max(48px, calc((100vw - 1280px) / 2)) 58px; text-align: start; }
-  .picture :global(img) { object-position: center 42%; }
+  .picture :global(img) { object-position: center 42%; transform: none; }
   .picture::after { background: linear-gradient(90deg, rgb(0 0 0 / 25%), transparent 70%), linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 78%) 100%); }
   .title { padding: 0; font-size: clamp(60px, 7.4vw, 112px); }
   .sale { margin: 26px 0 22px; transform: rotate(-2.5deg); font-size: clamp(44px, 5.6vw, 78px); }
