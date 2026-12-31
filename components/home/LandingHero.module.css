@@ -1,10 +1,9 @@
-/* Phones: the picture runs edge to edge and the headline sits on its dark floor.
-   Desktop: text on one side, the picture as a tall column on the other, the band crossing between them. */
+/* The new portrait campaign artwork fills the first screen on mobile and desktop. */
 .hero { position: relative; overflow: hidden; }
-.picture { position: relative; aspect-ratio: 808 / 1240; max-height: 84svh; width: 100%; }
-.picture :global(img) { object-position: 50% 62%; }
-.picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 62%, #000 97%); }
-.copy { position: relative; margin-top: -140px; text-align: center; }
+.picture { position: absolute; inset: 0; width: 100%; height: 100%; }
+.picture :global(img) { object-position: center 48%; }
+.picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 5%) 30%, rgb(0 0 0 / 30%) 62%, rgb(0 0 0 / 80%) 100%); }
+.copy { position: relative; display: flex; min-height: min(92svh, 980px); flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 20px 42px; text-align: center; }
 
 .title { font-size: clamp(54px, 17vw, 120px); font-weight: 800; line-height: .95; letter-spacing: -.045em; padding-inline: 16px; text-shadow: 0 2px 24px #000; }
 .title:lang(ar) { line-height: 1.15; letter-spacing: 0; }
@@ -30,20 +29,14 @@
 .title + .actions { margin-top: 32px; }
 
 @media (min-width: 768px) {
-  .hero { display: grid; grid-template-columns: 1fr 52%; height: 100svh; min-height: 640px; max-height: 960px; }
-  .picture { order: 2; aspect-ratio: auto; max-height: none; height: 100%; }
-  .picture::after { background: linear-gradient(to right, #000, transparent 14%), linear-gradient(transparent 78%, #000); }
-  :lang(ar) .picture::after { background: linear-gradient(to left, #000, transparent 14%), linear-gradient(transparent 78%, #000); }
-  .picture :global(img) { object-position: 50% 30%; }
-  .copy { margin: 0; padding-top: 64px; display: flex; flex-direction: column; justify-content: center; text-align: start; padding-inline: max(32px, calc((100vw - 1280px) / 2)); }
-  .title { padding: 0; font-size: clamp(60px, 7.4vw, 128px); }
-  /* reaches into the picture column so the tape crosses over the clothes */
-  .sale { margin: 44px 0 40px; margin-inline-end: -26vw; margin-inline-start: -4vw; padding-inline-start: 4vw; transform: rotate(-2.5deg); font-size: clamp(44px, 5.6vw, 96px); }
+  .copy { min-height: min(94svh, 1040px); align-items: flex-start; padding: 0 max(48px, calc((100vw - 1280px) / 2)) 58px; text-align: start; }
+  .picture :global(img) { object-position: center 42%; }
+  .picture::after { background: linear-gradient(90deg, rgb(0 0 0 / 25%), transparent 70%), linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 78%) 100%); }
+  .title { padding: 0; font-size: clamp(60px, 7.4vw, 112px); }
+  .sale { margin: 26px 0 22px; transform: rotate(-2.5deg); font-size: clamp(44px, 5.6vw, 78px); }
   .actions { padding: 0; }
   .actions > div { margin-inline: 0; }
 }
-
-@media (min-width: 1100px) { .hero { grid-template-columns: 1fr 46%; } }
 
 @media (prefers-reduced-motion: reduce) {
   .part { animation: none; }

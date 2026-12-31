@@ -39,12 +39,12 @@ export default function LandingHero({ sale }: { sale: number }) {
     <section className={`${styles.hero} bg-ink`} aria-labelledby="landing-title">
       <div className={styles.picture}>
         <Image
-          src="/landing-campaign.webp"
-          alt="Three people in Encrypted hoodies and a quarter-zip in a dark server room"
+          src="/landing-campaign.png"
+          alt="Encrypted streetwear campaign with three models in burgundy and black hoodies against a dark green studio backdrop"
           fill
           preload
           sizes="(min-width: 768px) 52vw, 100vw"
-          className="object-cover object-bottom"
+          className="object-cover object-[center_48%]"
         />
       </div>
 

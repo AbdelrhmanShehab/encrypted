@@ -10,22 +10,40 @@ import { useEffect, useState } from "react";
 
 const slides = [
   {
-    title: "Write a secret message", titleAr: "اكتب رسالة خاصة",
-    description: "A name, a date, or an inside joke. Write it in English or Arabic.", descriptionAr: "اسم أو تاريخ أو جملة خاصة بيك. اكتبها بالعربي أو بالإنجليزي.",
-    image: "/sleeves/sleeve-code-green.jpg",
-    alt: "Green code stitched on a black hoodie sleeve", altAr: "كود أخضر مطرّز على كمّ هودي أسود",
+    title: "Code on the back", titleAr: "الكود على الظهر",
+    description: "A bold encrypted mark across the back of a black hoodie.", descriptionAr: "علامة مشفّرة مميزة على ظهر هودي أسود.",
+    image: "/code-idea-back-green.png",
+    alt: "Back of a black hoodie with a neon green encrypted graphic", altAr: "ظهر هودي أسود عليه تصميم مشفّر أخضر نيون",
   },
   {
-    title: "Choose your thread color", titleAr: "اختار لون الخيط",
-    description: "Pick neon green or neon pink for the code on your black hoodie.", descriptionAr: "اختار أخضر نيون أو وردي نيون لتطريز الكود على الهودي الأسود.",
-    image: "/sleeves/sleeve-code-pink.jpg",
-    alt: "Pink code stitched on a black hoodie sleeve", altAr: "كود وردي مطرّز على كمّ هودي أسود",
+    title: "The front detail", titleAr: "تفاصيل الواجهة",
+    description: "A minimal front view with a small encrypted signature and sleeve details.", descriptionAr: "تصميم بسيط من الأمام مع علامة مشفّرة وتفاصيل على الكم.",
+    image: "/code-idea-front-pink.png",
+    alt: "Front of a black hoodie with a pink encrypted mark and sleeve details", altAr: "واجهة هودي أسود بعلامة مشفّرة وردية وتفاصيل على الكم",
   },
   {
-    title: "We stitch it onto your hoodie", titleAr: "بنطرّزها على الهودي",
-    description: "Your message becomes a code on one sleeve. The key goes on the other. Enter both on our site to reveal it.", descriptionAr: "بنطرّز الكود على كمّ والمفتاح على الكمّ التاني. اكتب الاتنين على موقعنا عشان تظهر الرسالة.",
-    image: "/sleeves/sleeve-key-green.jpg",
-    alt: "Green key stitched on the other hoodie sleeve", altAr: "المفتاح الأخضر مطرّز على الكمّ التاني",
+    title: "The key detail", titleAr: "تفصيلة المفتاح",
+    description: "A close look at the key mark stitched near the cuff.", descriptionAr: "لقطة قريبة لعلامة المفتاح المطرّزة قرب نهاية الكم.",
+    image: "/code-idea-key-green.jpeg",
+    alt: "Close-up of a neon green key detail on a black hoodie sleeve", altAr: "لقطة قريبة لتفصيلة مفتاح أخضر نيون على كم هودي أسود",
+  },
+  {
+    title: "A pink signature", titleAr: "علامة وردية",
+    description: "The same sleeve detail, shown in a vivid pink thread color.", descriptionAr: "تفصيلة الكم نفسها بلون خيط وردي واضح.",
+    image: "/code-idea-key-pink.png",
+    alt: "Close-up of a pink key detail on a black hoodie sleeve", altAr: "لقطة قريبة لتفصيلة مفتاح وردية على كم هودي أسود",
+  },
+  {
+    title: "Your message in code", titleAr: "رسالتك في صورة كود",
+    description: "A personal message becomes a line of binary on the sleeve.", descriptionAr: "رسالتك الخاصة تتحوّل إلى كود ثنائي على الكم.",
+    image: "/code-idea-binary-pink.jpeg",
+    alt: "Pink binary message printed on a black hoodie sleeve", altAr: "رسالة ثنائية وردية على كم هودي أسود",
+  },
+  {
+    title: "Choose your code color", titleAr: "اختار لون الكود",
+    description: "See the binary sleeve design in neon green.", descriptionAr: "شوف تصميم الكود الثنائي على الكم باللون الأخضر النيون.",
+    image: "/code-idea-binary-green.jpeg",
+    alt: "Green binary message printed on a black hoodie sleeve", altAr: "رسالة ثنائية خضراء على كم هودي أسود",
   },
 ];
 
@@ -70,8 +88,8 @@ export default function SleeveStory() {
             <div className="flex touch-pan-y">
               {slides.map((slide, index) => (
                 <div key={slide.title} role="group" aria-roledescription="slide" aria-label={translateText(`${index + 1} of ${slides.length}`, `${index + 1} من ${slides.length}`)} aria-hidden={selected !== index} className="min-w-0 flex-[0_0_100%]">
-                  <div className="relative aspect-[4/3]">
-                    <Image src={slide.image} alt={translateText(slide.alt, slide.altAr)} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-center" />
+                  <div className="relative aspect-[4/5] bg-[#050805]">
+                    <Image src={slide.image} alt={translateText(slide.alt, slide.altAr)} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain object-center" />
                   </div>
                   <div dir={translationLanguage === "ar" ? "rtl" : "ltr"} className="min-h-32 p-4">
                     <h3 className="text-xl font-bold text-bone">{translateText(slide.title, slide.titleAr)}</h3>
@@ -104,10 +122,10 @@ export default function SleeveStory() {
                 type="button"
                 aria-pressed={thread.id === option.id}
                 onClick={() => setThread(option)}
-                className="relative aspect-[4/5] overflow-hidden rounded-lg border-2 border-white/20 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="relative aspect-[4/5] overflow-hidden rounded-lg border-2 border-white/20 bg-[#050805] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ borderColor: thread.id === option.id ? option.accent : undefined, outlineColor: option.accent }}
               >
-                <Image src={"/sleeves/sleeve-code-" + option.id + ".jpg"} alt="" fill sizes="(min-width: 640px) 225px, 45vw" className="origin-[68%_40%] scale-[1.2] object-cover" />
+                <Image src={option.id === "green" ? "/code-idea-binary-green.jpeg" : "/code-idea-binary-pink.jpeg"} alt="" fill sizes="(min-width: 640px) 225px, 45vw" className="object-contain object-center" />
                 {thread.id === option.id && (
                   <span aria-hidden="true" className="absolute end-2 top-2 grid size-6 place-items-center rounded-full text-[#080808]" style={{ backgroundColor: option.accent }}>
                     <Check size={15} strokeWidth={3} />
