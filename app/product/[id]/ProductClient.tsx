@@ -23,7 +23,7 @@ import { formatPrice } from "@/lib/price";
 import { useStoreOffers } from "@/lib/useStoreOffers";
 import { useLanguage } from "@/context/LanguageContext";
 import { swatch } from "@/lib/colors";
-import { colorAt, colorImage, productGallery } from "@/lib/productImages";
+import { colorAt, colorImage, colorImageIndex, productGallery } from "@/lib/productImages";
 
 type Props = { product: Product; relatedProducts: Product[] };
 
@@ -65,7 +65,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
   const [selectedSize, setSelectedSize] = useState("");
   const [qty, setQty] = useState(1);
   const images = useMemo(() => productGallery(product), [product]);
-  const [activeImg, setActiveImg] = useState(() => Math.max(0, images.indexOf(colorImage(product, colors[0] || ""))));
+  const [activeImg, setActiveImg] = useState(() => colorImageIndex(product, colors[0] || "", images));
   const [galleryRef, gallery] = useEmblaCarousel({ align: "start", direction: "ltr", skipSnaps: false });
   const [added, setAdded] = useState(0);
   const addedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -114,7 +114,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
     if (!color || !colors.includes(color)) return;
     setSelectedColor(color);
     setSelectedSize("");
-    setActiveImg(Math.max(0, images.indexOf(colorImage(product, color))));
+    setActiveImg(colorImageIndex(product, color, images));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id]);
 
@@ -233,7 +233,7 @@ export default function ProductClient({ product, relatedProducts }: Props) {
                     const ok = variants.some((v) => v.color === color && (v.stock ?? 0) > 0);
                     const on = selectedColor === color;
                     return (
-                      <button key={color} title={color} aria-label={color} aria-pressed={on} disabled={!ok} onClick={() => { setSelectedColor(color); setSelectedSize(""); setActiveImg(Math.max(0, images.indexOf(colorImage(product, color)))); }}
+                      <button key={color} title={color} aria-label={color} aria-pressed={on} disabled={!ok} onClick={() => { setSelectedColor(color); setSelectedSize(""); setActiveImg(colorImageIndex(product, color, images)); }}
                         className={`grid h-10 w-10 place-items-center rounded-full border transition ${on ? "border-[#00f23a] ring-2 ring-[#00f23a]/50" : "border-bone/25 hover:border-bone/60"} ${!ok ? "cursor-not-allowed opacity-30" : ""}`}
                         style={{ background: swatch(color) }}>
                         {on && <Check size={16} className="text-[#00f23a] drop-shadow-[0_0_3px_#000]" />}
