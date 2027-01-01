@@ -43,20 +43,21 @@ export function readFitGuide(value: unknown, sizes: string[]): FitRange[] {
   });
 }
 
+/** How far a measurement falls outside a range; zero when it is inside. */
+const gap = (value: number, min: number, max: number) => Math.max(min - value, value - max, 0);
+
+/**
+ * Picks the size whose range holds both measurements, or the nearest one when they fall between sizes.
+ * Returns undefined when a measurement is beyond every size in the guide.
+ */
 export function recommendSize(guide: FitRange[], heightCm: number, weightKg: number): string | undefined {
-  if (!Number.isFinite(heightCm) || !Number.isFinite(weightKg)) return undefined;
-  let closest: string | undefined;
-  let distance = Infinity;
-  for (const row of guide) {
-    if (heightCm < row.minHeightCm || heightCm > row.maxHeightCm ||
-        weightKg < row.minWeightKg || weightKg > row.maxWeightKg) continue;
-    const heightDifference = heightCm - (row.minHeightCm + row.maxHeightCm) / 2;
-    const weightDifference = weightKg - (row.minWeightKg + row.maxWeightKg) / 2;
-    const score = heightDifference ** 2 + weightDifference ** 2;
-    if (score < distance) {
-      distance = score;
-      closest = row.size;
-    }
-  }
-  return closest;
+  if (!Number.isFinite(heightCm) || !Number.isFinite(weightKg) || !guide.length) return undefined;
+  if (heightCm < Math.min(...guide.map(row => row.minHeightCm)) || heightCm > Math.max(...guide.map(row => row.maxHeightCm)) ||
+      weightKg < Math.min(...guide.map(row => row.minWeightKg)) || weightKg > Math.max(...guide.map(row => row.maxWeightKg))) return undefined;
+  const [closest] = guide.map(row => ({
+    size: row.size,
+    outside: gap(heightCm, row.minHeightCm, row.maxHeightCm) ** 2 + gap(weightKg, row.minWeightKg, row.maxWeightKg) ** 2,
+    fromMiddle: (heightCm - (row.minHeightCm + row.maxHeightCm) / 2) ** 2 + (weightKg - (row.minWeightKg + row.maxWeightKg) / 2) ** 2,
+  })).sort((a, b) => a.outside - b.outside || a.fromMiddle - b.fromMiddle);
+  return closest.size;
 }
