@@ -3,6 +3,8 @@ import { CartProvider } from "../context/CartContext";
 import { CartSidebar } from "../components/CardSiderbar";
 import { AuthProvider } from "../context/AuthContext";
 import { FavoritesProvider } from "../context/FavoritesContext";
+import { StoreOffersProvider } from "../context/StoreOffersContext";
+import { loadStoreOffers } from "@/lib/storeCatalog";
 import { LanguageProvider } from "../context/LanguageContext";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -72,7 +74,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const lang = resolveLanguage((await cookies()).get(LANG_COOKIE)?.value);
+  const [cookieStore, offers] = await Promise.all([cookies(), loadStoreOffers()]);
+  const lang = resolveLanguage(cookieStore.get(LANG_COOKIE)?.value);
   return (
   <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
     <head>
@@ -80,6 +83,7 @@ export default async function RootLayout({
   </head>
     <body className="font-body">
         <ErrorBoundary>
+          <StoreOffersProvider offers={offers}>
           <LanguageProvider initialLang={lang}>
             <AuthProvider>
               <FavoritesProvider>
@@ -96,6 +100,7 @@ export default async function RootLayout({
               </FavoritesProvider>
             </AuthProvider>
           </LanguageProvider>
+          </StoreOffersProvider>
         </ErrorBoundary>
       </body>
     </html >

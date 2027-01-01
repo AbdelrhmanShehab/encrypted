@@ -106,11 +106,16 @@ export async function loadRelatedProducts(category: string, id: string) {
   return (await readRelatedProducts(category)).filter(product => product.id !== id).slice(0, 4);
 }
 
+const readOffers = unstable_cache(async () => {
+  const data = (await adminDb().collection("settings").doc("offers").get()).data();
+  return normalizeOffers(data);
+}, ["public-store-offers"], { revalidate: 15 });
+
 /** Free shipping, review reward and sale banner, as set in the dashboard. */
 export async function loadStoreOffers() {
   if (!hasFirebaseProject()) return normalizeOffers(null);
   try {
-    return normalizeOffers((await adminDb().collection("settings").doc("offers").get()).data());
+    return await readOffers();
   } catch (error) {
     console.error("Store offers unavailable", (error as { code?: string }).code ?? "query-failed");
     return normalizeOffers(null);

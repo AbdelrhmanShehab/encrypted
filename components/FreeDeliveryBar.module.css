@@ -1,0 +1,7 @@
+/* Flat strip of the same woven tape as the homepage sale band. */
+.bar { position: relative; display: flex; min-height: 36px; align-items: center; justify-content: center; gap: 8px; padding: 7px 16px; background: var(--color-neon); color: var(--color-ink); font-size: 13px; font-weight: 600; line-height: 1.35; text-align: center; }
+.bar::before, .bar::after { content: ""; position: absolute; inset-inline: 0; height: 1px; background: repeating-linear-gradient(90deg, var(--color-ink) 0 7px, transparent 7px 12px); opacity: .55; }
+.bar::before { top: 3px; }
+.bar::after { bottom: 3px; }
+.amount { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) { .bar { font-size: 14px; } }

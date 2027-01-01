@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import Logo from "./Logo";
+import FreeDeliveryBar from "./FreeDeliveryBar";
 import { useCopy, useLanguage } from "@/context/LanguageContext";
 
 const COPY = {
@@ -67,6 +68,7 @@ export default function Header({ overlay = false }: { overlay?: boolean }) {
   return <header className={`${overlay ? "fixed" : "sticky"} inset-x-0 top-0 z-40 text-bone transition-[translate,background-color,border-color] duration-300 motion-reduce:transition-none ${hidden && !menuOpen ? "-translate-y-full has-[:focus-visible]:translate-y-0" : "translate-y-0"} ${clear ? "border-b border-transparent bg-transparent" : "border-b border-bone/[.08] bg-ink/90 backdrop-blur-xl"}`}>
     {/* the fade: dark at the top so the icons stay readable over the picture, gone by the bottom edge */}
     <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[150%] bg-gradient-to-b from-ink/85 via-ink/40 to-transparent transition-opacity duration-300 ${clear ? "opacity-100" : "opacity-0"}`} />
+    <FreeDeliveryBar />
     <div className="site-container relative grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 lg:py-3">
       <div className="flex items-center gap-2">
         <button suppressHydrationWarning className="grid h-10 w-9 place-items-center text-[#00f03a] xl:hidden" onClick={()=>setMenuOpen(v=>!v)} aria-label={menuOpen?c.closeMenu:c.openMenu} aria-expanded={menuOpen}>{menuOpen?<X/>:<Menu/>}</button>

@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { normalizeOffers } from "./storeOffers";
+import { useInitialStoreOffers } from "@/context/StoreOffersContext";
+import type { StoreOffers } from "@/context/StoreOffersContext";
 import { fetchPublicStoreSettings } from "./publicStoreSettingsClient";
-
-type Offers = ReturnType<typeof normalizeOffers>;
 
 /** The offers set in the dashboard, or null until they load. */
 export function useStoreOffers() {
-  const [offers, setOffers] = useState<Offers | null>(null);
+  const [offers, setOffers] = useState<StoreOffers | null>(useInitialStoreOffers());
   useEffect(() => {
     let mounted = true;
     void fetchPublicStoreSettings()
