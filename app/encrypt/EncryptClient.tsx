@@ -6,7 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Check, ShoppingBag, Zap } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ShoppingBag, Zap } from "lucide-react";
+import useEmblaCarousel from "embla-carousel-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCart } from "@/context/CartContext";
@@ -59,6 +60,14 @@ const SAMPLES = ["May I be kind to myself", "وما نيل المطالب بال
 const AR = { fontFamily: "var(--font-arabic), var(--font-display), sans-serif" } as const;
 const isArabic = (s: string) => /[؀-ۿ]/.test(s);
 const KEY_ALPHABET = "ACDEFGHJKMNPQRTUVWXY34679";
+const PRODUCT_VIEWS = [
+  { image: "/code-idea-front-pink.png", en: "Front view", ar: "الواجهة" },
+  { image: "/code-idea-back-green.png", en: "Back view", ar: "الظهر" },
+  { image: "/code-idea-binary-pink.jpeg", en: "Pink code detail", ar: "تفصيلة الكود الوردية" },
+  { image: "/code-idea-binary-green.jpeg", en: "Green code detail", ar: "تفصيلة الكود الخضراء" },
+  { image: "/code-idea-key-pink.png", en: "Pink key detail", ar: "تفصيلة المفتاح الوردية" },
+  { image: "/code-idea-key-green.jpeg", en: "Green key detail", ar: "تفصيلة المفتاح الخضراء" },
+] as const;
 
 // Where the embroidery sits on each clean sleeve photo (centre in %, tilt in degrees).
 const PLACEMENT = {
@@ -116,6 +125,51 @@ function Sleeve({ side, bits, keyText, stitched, thread, sweep, alt }: { side: "
   );
 }
 
+function ProductPhotoSlider({ lang }: { lang: "en" | "ar" }) {
+  const [viewportRef, carousel] = useEmblaCarousel({ align: "start", direction: lang === "ar" ? "rtl" : "ltr", loop: true });
+  const [selected, setSelected] = useState(0);
+
+  useEffect(() => {
+    if (!carousel) return;
+    const sync = () => setSelected(carousel.selectedScrollSnap());
+    carousel.on("select", sync).on("reInit", sync);
+    return () => { carousel.off("select", sync).off("reInit", sync); };
+  }, [carousel]);
+
+  return (
+    <section className="mb-5" aria-label={lang === "ar" ? "صور الهودي المشفّر" : "Encoded hoodie product photos"}>
+      <div className="mb-2 flex items-center justify-between">
+        <p className="font-[family-name:var(--font-terminal)] text-[14px] tracking-[.16em] text-neon">{lang === "ar" ? "شوف الهودي" : "THE HOODIE / UP CLOSE"}</p>
+        <p className="font-[family-name:var(--font-terminal)] text-[12px] tracking-[.12em] text-bone/50">{String(selected + 1).padStart(2, "0")} / {String(PRODUCT_VIEWS.length).padStart(2, "0")}</p>
+      </div>
+      <div ref={viewportRef} dir={lang === "ar" ? "rtl" : "ltr"} className="overflow-hidden rounded-2xl border border-neon/20 bg-[#07100a]">
+        <div className="flex touch-pan-y">
+          {PRODUCT_VIEWS.map((view, index) => (
+            <div key={view.image} role="group" aria-roledescription="slide" aria-label={`${index + 1} / ${PRODUCT_VIEWS.length}`} className="min-w-0 flex-[0_0_100%]">
+              <div className="relative aspect-[4/5] max-h-[62svh] bg-[radial-gradient(ellipse_at_50%_35%,#14271a_0%,#07100a_62%,#030503_100%)]">
+                <Image src={view.image} alt={lang === "ar" ? view.ar : view.en} fill sizes="(min-width: 768px) 48vw, 100vw" className="object-contain" priority={index === 0} />
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" />
+                <span className="absolute bottom-3 start-3 rounded-full border border-white/15 bg-black/65 px-3 py-1.5 text-xs font-semibold text-bone backdrop-blur">{lang === "ar" ? view.ar : view.en}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center justify-between">
+        <button type="button" onClick={() => carousel?.scrollPrev()} aria-label={lang === "ar" ? "الصورة السابقة" : "Previous product photo"} className="grid size-10 place-items-center rounded-full border border-white/15 text-bone transition hover:border-neon hover:text-neon">
+          {lang === "ar" ? <ChevronRight size={18} aria-hidden /> : <ChevronLeft size={18} aria-hidden />}
+        </button>
+        <div className="flex items-center gap-1.5" role="group" aria-label={lang === "ar" ? "اختار صورة" : "Choose a product photo"}>
+          {PRODUCT_VIEWS.map((view, index) => <button key={view.image} type="button" onClick={() => carousel?.scrollTo(index)} aria-label={lang === "ar" ? `الصورة ${index + 1}` : `Photo ${index + 1}`} aria-current={selected === index} className={`h-1.5 rounded-full transition-all ${selected === index ? "w-6 bg-neon" : "w-1.5 bg-bone/35"}`} />)}
+        </div>
+        <button type="button" onClick={() => carousel?.scrollNext()} aria-label={lang === "ar" ? "الصورة التالية" : "Next product photo"} className="grid size-10 place-items-center rounded-full border border-white/15 text-bone transition hover:border-neon hover:text-neon">
+          {lang === "ar" ? <ChevronLeft size={18} aria-hidden /> : <ChevronRight size={18} aria-hidden />}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export default function EncryptClient({ product }: { product: Product }) {
   const router = useRouter();
   const { addItem } = useCart();
@@ -146,6 +200,7 @@ export default function EncryptClient({ product }: { product: Product }) {
   const [added, setAdded] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const stitchTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sizeSectionRef = useRef<HTMLElement>(null);
 
   const text = message.trim() ? message.replace(/\s+/g, " ").trim() : SAMPLES[0];
   const isExample = !message.trim();
@@ -195,10 +250,14 @@ export default function EncryptClient({ product }: { product: Product }) {
 
   const add = (thenCheckout: boolean) => {
     const clean = validate();
-    if (!clean) return;
+    if (!clean) {
+      if (!message.replace(/\s+/g, " ").trim() || [...message.replace(/\s+/g, " ").trim()].length > MAX) messageInput.current?.focus();
+      else sizeSectionRef.current?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" });
+      return;
+    }
     const color = THREADS[thread].name;
     const variant = selectedVariant;
-    if (!variant || variant.stock <= 0) { setErrors({ size: c.errNoSize }); return; }
+    if (!variant || variant.stock <= 0) { setErrors({ size: c.errNoSize }); sizeSectionRef.current?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "center" }); return; }
     const image = colorImage(product, color);
     addItem({ productId: product.id, variantId: variant.id, title: product.title, price: variant.price ?? product.price, image, color, size, qty: 1, stock: variant.stock, customization: { message: clean } }, { open: false });
     setAdded(count => count + 1);
@@ -242,7 +301,7 @@ export default function EncryptClient({ product }: { product: Product }) {
 
         <div className="mt-7 grid gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-12 md:gap-y-6">
           {/* message first: on phones you write before you see the hoodie */}
-          <section className="md:col-start-2 md:row-start-1">
+          <section className="order-2 md:order-none md:col-start-2 md:row-start-1">
               <div className="flex items-center justify-between">
                 <p className="font-[family-name:var(--font-terminal)] text-[16px] tracking-[.16em] text-bone/50">{c.step1}</p>
                 <p dir="ltr" className="flex items-center gap-1.5 rounded-full border border-[#262626] px-2.5 py-0.5 text-[13px]"><span className="font-[family-name:var(--font-terminal)] tracking-[.1em] text-neon" style={{ color: "#00f23a" }}>EN</span><span className="text-bone/30">·</span><span lang="ar" style={{ ...AR, color: "#ff3ec8" }}>عربي</span></p>
@@ -276,7 +335,8 @@ export default function EncryptClient({ product }: { product: Product }) {
             </section>
 
           {/* preview */}
-          <div className="md:col-start-1 md:row-span-2 md:row-start-1 md:sticky md:top-24 md:self-start">
+          <div className="order-1 md:order-none md:col-start-1 md:row-span-2 md:row-start-1 md:sticky md:top-24 md:self-start">
+            <ProductPhotoSlider lang={lang} />
             <div className="mb-3 flex gap-1.5 rounded-lg border border-[#1d1d1d] p-1 font-[family-name:var(--font-terminal)] text-[16px] tracking-[.12em]" role="tablist" aria-label={c.tabsLabel}>
               {(["code", "key", "both"] as View[]).map((v) => [v, c.tabs[v]] as const).map(([v, label]) => (
                 <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className="h-9 flex-1 rounded-md transition" style={{ background: view === v ? `${t.color}1f` : "transparent", color: view === v ? t.color : "#8f897f" }}>{label}</button>
@@ -293,7 +353,7 @@ export default function EncryptClient({ product }: { product: Product }) {
           </div>
 
           {/* thread, size, cart */}
-          <div className="md:col-start-2 md:row-start-2">
+          <div className="order-3 md:order-none md:col-start-2 md:row-start-2">
             <section>
               <p className="font-[family-name:var(--font-terminal)] text-[16px] tracking-[.16em] text-bone/50">{c.step2} <span className="text-bone/30">{c.hoodie}</span></p>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -310,7 +370,7 @@ export default function EncryptClient({ product }: { product: Product }) {
               </div>
             </section>
 
-            <section className="mt-6">
+            <section ref={sizeSectionRef} className="mt-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-[family-name:var(--font-terminal)] text-[16px] tracking-[.16em] text-bone/50">{c.step3}</p>
                 <FitAdvisor title={product.title} image={product.images[0] ?? ""} guide={product.fitGuide}
